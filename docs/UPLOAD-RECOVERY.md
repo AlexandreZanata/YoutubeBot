@@ -40,7 +40,7 @@ retry the Codex thumbnail.
 | Draft scheduled without a custom thumbnail | a recovery used the upload dialog and skipped the details pass | `video_details.apply_thumbnail` on the edit page and save | Reapply before the slot; never schedule a recovered draft without it |
 | Description empty | edit-page description empty | Same details pass | Block; regenerate metadata |
 | Description starts with hashtags | generated browser output omits the description heading | Preserve the prose between the three title options and hashtags | Verify against the saved `metadata.txt` before uploading |
-| SEO tags empty | `input[aria-label=Tags]` empty | Description keeps the `TAGS:` line; report tags separately | Fill tags manually when the UI allows |
+| SEO tags missing | Studio tag chips omit one or more requested tags | Accept documentary tag lists and comma-separated metadata, add the missing tags, and verify the chips after save | Retry details on the existing video ID |
 | Thumbnail missing/invalid | preflight fails | Stop; retry the Codex thumbnail | Regenerate the run thumbnail |
 | Thumbnail upload missing | no `studiothumbnail` 200 | Never save early; `UploadBlocked` | Retry the details pass |
 | Thumbnail still default | editor shows a different image after save | Reapply and verify the image | Stop; do not schedule without it |
