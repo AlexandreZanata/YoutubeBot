@@ -5,6 +5,13 @@ that would previously last 30 minutes must end with a clear `UploadBlocked`, a r
 draft (video ID and slot) or a verified success. Never re-upload a video that already has
 an `upload.json` video ID; schedule the existing draft.
 
+Immediately before the file is handed to Studio, the bot writes a private
+`upload-attempt.json` with the channel, title and attempt time. If the run loses its
+connection before recording the video ID, reconcile the existing Studio draft by
+title and attempt time. An existing attempt with no `upload.json` blocks a new transfer.
+The attempt record stays with the run, including after successful scheduling. A failure
+while opening Studio or preparing the staged file leaves the run eligible for a retry.
+
 ## Preflight
 
 `upload_guard.preflight` checks before touching Studio:
