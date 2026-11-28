@@ -70,10 +70,11 @@ python3 -m tools.ytbot distribute-shorts --count 10
 python3 -m tools.ytbot distribute-shorts --count 10 --dry-run
 ```
 
-The same water-fill as the long-video distribution: count the scheduled Shorts of each
-Shorts-enabled channel and give the next Short to the channel with fewer scheduled ones. The
-new slots skip every slot already taken, so a batch never overwrites an existing Short. Each
-channel keeps its own protocol, language and style.
+The distributor compares the last future slot confirmed for each channel and gives the next
+Short to the earliest-ending queue. It advances that queue using the channel's Short hours
+and cadence, and skips channels whose unused topic lists are exhausted. Each channel keeps
+its protocol, language and style. A topic with an existing run marker is left for explicit
+reconciliation so a missing upload acknowledgement cannot trigger a duplicate.
 
 ## Command
 

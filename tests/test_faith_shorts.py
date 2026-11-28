@@ -1,7 +1,11 @@
+import json
+import tempfile
 import unittest
-from datetime import date
+from datetime import date, datetime
+from pathlib import Path
+from unittest.mock import patch
 
-from tools.ytbot import faith_shorts
+from tools.ytbot import faith_shorts, logic, shorts_distribute
 
 
 class FaithShortsTests(unittest.TestCase):
@@ -77,6 +81,44 @@ class FaithShortsTests(unittest.TestCase):
     def test_each_channel_has_a_topic_queue(self):
         for spec in faith_shorts.CHANNELS.values():
             self.assertGreaterEqual(len(spec["topics"]), 5)
+
+    def test_distribution_ignores_expired_uploads_and_unconfirmed_drafts(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name, scheduled, slot, video_id in (
+                ("old", True, "2026-11-27 09:00", "old"),
+                ("current", True, "2026-11-30 09:00", "current"),
+                ("draft", False, "2026-12-10 09:00", "draft"),
+                ("missing-id", True, "2026-12-12 09:00", ""),
+            ):
+                path = root / name / "upload.json"
+                path.parent.mkdir()
+                path.write_text(json.dumps({"scheduled": scheduled, "slot": slot, "videoId": video_id}))
+            with patch.object(shorts_distribute, "shorts_root", return_value=root):
+                latest = shorts_distribute.last_scheduled("zaflas", datetime(2026, 11, 28, 11))
+        self.assertEqual(latest, datetime(2026, 11, 30, 9))
+
+    def test_distribution_advances_by_channel_cadence_and_caps_at_available_topics(self):
+        ends = {"zaflas": datetime(2026, 11, 28, 18),
+                "sepia-atlas": datetime(2026, 11, 29, 9),
+                "reflection": datetime(2026, 11, 29, 20),
+                "fallem-prince": None}
+        capacity = {"zaflas": 1, "sepia-atlas": 3, "reflection": 3, "fallem-prince": 0}
+        plan = shorts_distribute.allocate_by_date(4, ends, capacity, datetime(2026, 11, 28, 11))
+        self.assertEqual(plan, {"zaflas": 1, "sepia-atlas": 1, "reflection": 2, "fallem-prince": 0})
+
+    def test_fresh_topics_skip_attempts_without_skipping_unrelated_history(self):
+        topics = faith_shorts.CHANNELS["zaflas"]["topics"]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            uncertain = root / logic.slug(topics[0])
+            uncertain.mkdir()
+            (uncertain / "topic.txt").write_text(topics[0])
+            (root / "outside-the-queue").mkdir()
+            (root / logic.slug(topics[1])).mkdir()  # Dry-run scaffolding only.
+            selected = faith_shorts.queued_topics("zaflas", root)
+        self.assertEqual(selected[0], topics[1])
+        self.assertNotIn(topics[0], selected)
 
 
 if __name__ == "__main__":

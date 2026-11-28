@@ -398,20 +398,19 @@ def occupied_slots(root: Path) -> set[tuple[int, int, int, int]]:
 def short_slots(count: int, hours: tuple[int, ...], start: date,
                 skip: int = 0,
                 occupied: set[tuple[int, int, int, int]] | None = None,
-                interval_days: int = 1) -> list[datetime]:
+                interval_days: int = 1, *, now: datetime | None = None) -> list[datetime]:
     slots = []
     day = start
-    index = 0
+    earliest = (now or datetime.now()) + timedelta(minutes=config.MIN_LEAD_MINUTES)
     while len(slots) < count + skip:
         for hour in hours:
             slot = datetime.combine(day, dtime(hour=hour))
-            if slot > datetime.now() + timedelta(minutes=60) and not (
+            if slot > earliest and not (
                     occupied and (slot.year, slot.month, slot.day, slot.hour) in occupied):
                 slots.append(slot)
                 if len(slots) == count + skip:
                     return slots[skip:]
         day += timedelta(days=interval_days)
-        index += 1
     return slots
 
 
@@ -590,6 +589,18 @@ def link_related_video(context, video_id: str, title: str) -> bool:
         page.close()
 
 
+def queued_topics(channel_slug: str, root: Path, start_index: int = 0) -> list[str]:
+    """Return distinct topics with no existing production attempt."""
+    topics = {}
+    for topic in CHANNELS[channel_slug]["topics"][start_index:]:
+        key = logic.slug(topic)
+        run_dir = root / key
+        if not any((run_dir / name).exists()
+                   for name in ("topic.txt", "record.json", "upload.json")):
+            topics.setdefault(key, topic)
+    return list(topics.values())
+
+
 def run(channel_slug: str, count: int = 5, start: date | None = None,
         skip_slots: int = 0, start_index: int = 0, engine: str = "chatgpt",
         *,
@@ -619,21 +630,14 @@ def run(channel_slug: str, count: int = 5, start: date | None = None,
     if effective_mode == "ai-video":
         assert_channel_policy(channel_slug, resolved)
 
-    topics = []
-    for candidate in list(spec["topics"])[start_index:]:
-        run_dir = config.DATA_DIR / "shorts" / logic.slug(candidate)
-        if (run_dir / "upload.json").is_file():
-            continue
-        topics.append(candidate)
-        if len(topics) == count:
-            break
+    root = config.DATA_DIR / "shorts"
+    topics = queued_topics(channel_slug, root, start_index)[:count]
     if len(topics) < count:
         raise RuntimeError(f"only {len(topics)} unused Short topics left for {channel_slug}")
     slots = short_slots(len(topics), spec["hours"],
                         start or (date.today() + timedelta(days=1)), skip_slots,
                         occupied_slots(config.DATA_DIR / "shorts"),
                         spec.get("interval_days", 1))
-    root = config.DATA_DIR / "shorts"
     if dry_run:
         for topic, slot in zip(topics, slots):
             run_dir = root / logic.slug(topic)
