@@ -8,8 +8,11 @@ from . import config
 
 
 def clear_login_marker() -> None:
+    from . import runtime
+
     try:
-        (config.DATA / "needs-login.json").unlink(missing_ok=True)
+        runtime.clear_login_request("https://www.youtube.com/")
+        runtime.clear_login_request("https://studio.youtube.com/")
     except OSError:
         pass
 

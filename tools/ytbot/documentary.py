@@ -715,40 +715,70 @@ def exact_duration(path: Path) -> float:
     return float(probe.stdout.strip())
 
 
+def _media_digest(path: Path) -> str:
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
 def slow_narration(run_dir: Path, factor: float = 0.9) -> Path:
-    """Render a slower, calmer narration track without touching the original.
-
-    The slowdown runs on decoded PCM so the result is exactly
-    ``1 / factor`` times the true sample count, regardless of container
-    timestamp gaps in the captured audio.
-    """
-    destination = run_dir / f"narration-{int(factor * 100):02d}x.aac"
-    if destination.is_file():
-        return destination
-    import tempfile
-
+    """Reuse a verified slowed track or rebuild it atomically from the original audio."""
     source = run_dir / "narration.aac"
-    with tempfile.TemporaryDirectory() as tmp:
-        raw = Path(tmp) / "raw.wav"
-        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(source),
-                        "-c:a", "pcm_s16le", "-ar", "24000", str(raw)],
-                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
-        slowed = Path(tmp) / "slowed.wav"
-        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(raw),
-                        "-filter:a", f"atempo={factor}",
-                        "-c:a", "pcm_s16le", "-ar", "24000", str(slowed)],
-                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
-        probe = subprocess.run(
-            ["ffprobe", "-v", "error", "-show_entries", "stream=duration",
-             "-of", "default=nw=1:nk=1", str(slowed)],
-            capture_output=True, text=True, check=True)
-        ratio = float(probe.stdout.strip()) / exact_duration(source)
-        if abs(ratio - 1 / factor) > 0.02:
-            raise RuntimeError(f"slowdown ratio {ratio:.3f} is not 1/{factor}")
-        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(slowed),
-                        "-c:a", "aac", "-b:a", "192k", str(destination)],
-                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
-    destination.chmod(0o600)
+    destination = run_dir / f"narration-{int(factor * 100):02d}x.aac"
+    receipt = destination.with_suffix(".json")
+    source_digest = _media_digest(source)
+
+    def proof(track: Path) -> dict:
+        return {"source": source_digest, "track": _media_digest(track), "factor": factor}
+
+    known_track_changed = False
+    if destination.is_file() and receipt.is_file():
+        try:
+            saved = json.loads(receipt.read_text(encoding="utf-8"))
+            if saved == proof(destination):
+                return destination
+            known_track_changed = isinstance(saved, dict) and {"source", "track", "factor"} <= saved.keys()
+        except (OSError, ValueError):
+            pass  # Older or damaged receipts are checked against the decoded audio below.
+
+    source_duration = exact_duration(source)
+    if source_duration <= 0:
+        raise RuntimeError("original narration contains no audio samples")
+    expected_duration = source_duration / factor
+    # Allow a few AAC frames and small atempo rounding without accepting a cut ending.
+    tolerance = max(0.25, expected_duration * 0.0002)
+    with TemporaryDirectory(dir=run_dir) as directory:
+        temp = Path(directory)
+        pending_receipt = temp / receipt.name
+        if destination.is_file() and not known_track_changed:
+            try:
+                existing_duration = exact_duration(destination)
+            except (subprocess.CalledProcessError, ValueError):
+                existing_duration = 0.0
+            if abs(existing_duration - expected_duration) <= tolerance:
+                pending_receipt.write_text(json.dumps(proof(destination)) + "\n", encoding="utf-8")
+                pending_receipt.chmod(0o600)
+                pending_receipt.replace(receipt)
+                return destination
+
+        partial = temp / destination.name
+        raw = temp / "raw.wav"
+        _encode_documentary_video(
+            ["ffmpeg", "-y", "-v", "error", "-i", str(source),
+             "-c:a", "pcm_s16le", "-ar", "24000", str(raw)], "narration decode",
+        )
+        _encode_documentary_video(
+            ["ffmpeg", "-y", "-v", "error", "-i", str(raw),
+             "-af", f"atempo={factor}", "-c:a", "aac", "-b:a", "192k",
+             str(partial)], "narration slowdown",
+        )
+        result_duration = exact_duration(partial)
+        if not abs(result_duration - expected_duration) <= tolerance:
+            raise RuntimeError(f"slowdown produced {result_duration:.3f}s (expected {expected_duration:.3f}s)")
+        pending_receipt.write_text(json.dumps(proof(partial)) + "\n", encoding="utf-8")
+        pending_receipt.chmod(0o600)
+        partial.chmod(0o600)
+        partial.replace(destination)
+        pending_receipt.replace(receipt)
     return destination
 
 
@@ -961,6 +991,7 @@ DOCUMENTARY_VOICE_FILTER = (
 def mux_audio(silent: Path, narration: Path, output: Path, total_dur: float, *,
               voice_filter: bool = True, analog_texture: bool = True) -> Path:
     """Mux silent video with narration in one lightweight pass (-c:v copy)."""
+    command = ["ffmpeg", "-y", "-v", "error", "-i", str(silent), "-i", str(narration)]
     if analog_texture:
         fade_out_at = max(total_dur - 2.0, 0.0)
         # Warm, barely audible analog room-tone (filtered pink noise, 90 Hz -
@@ -974,28 +1005,17 @@ def mux_audio(silent: Path, narration: Path, output: Path, total_dur: float, *,
             f"afade=t=in:st=0:d=1.5,afade=t=out:st={fade_out_at:.2f}:d=2.0[tex];"
             f"{voice_label}[tex]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[aout]"
         )
-        subprocess.run(
-            ["ffmpeg", "-y", "-v", "error", "-i", str(silent), "-i", str(narration),
-             "-f", "lavfi", "-t", f"{total_dur + 1.0:.2f}",
-             "-i", "anoisesrc=color=pink:sample_rate=24000:amplitude=0.004",
-             "-filter_complex", af,
-             "-map", "0:v", "-map", "[aout]",
-             "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", str(output)],
-            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
-        )
+        command.extend(["-f", "lavfi", "-t", f"{total_dur + 1.0:.2f}",
+                        "-i", "anoisesrc=color=pink:sample_rate=24000:amplitude=0.004",
+                        "-filter_complex", af, "-map", "0:v", "-map", "[aout]"])
     elif voice_filter:
-        subprocess.run(
-            ["ffmpeg", "-y", "-v", "error", "-i", str(silent), "-i", str(narration),
-             "-af", DOCUMENTARY_VOICE_FILTER,
-             "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", str(output)],
-            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
-        )
-    else:
-        subprocess.run(
-            ["ffmpeg", "-y", "-v", "error", "-i", str(silent), "-i", str(narration),
-             "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", str(output)],
-            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
-        )
+        command.extend(["-af", DOCUMENTARY_VOICE_FILTER])
+
+    with TemporaryDirectory(dir=output.parent) as directory:
+        partial = Path(directory) / output.name
+        command.extend(["-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", str(partial)])
+        _encode_documentary_video(command, "documentary audio mux")
+        partial.replace(output)
     return output
 
 

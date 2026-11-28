@@ -84,6 +84,14 @@ class UploadAttemptTests(unittest.TestCase):
         page.close.assert_called_once()
         self.assertFalse(self.attempt.exists())
 
+    def test_ambiguous_exact_titles_do_not_yield_a_recovery_id(self):
+        page = self.context.new_page.return_value
+        first = "https://studio.youtube.com/video/abc12345678/edit"
+        second = "https://studio.youtube.com/video/xyz12345678/edit"
+        page.evaluate.side_effect = [[first, first], [first, second]]
+        self.assertEqual(youtube.lookup_video_id(self.context, self.meta["title"]), "abc12345678")
+        self.assertEqual(youtube.lookup_video_id(self.context, self.meta["title"]), "")
+
     def test_concurrent_attempts_admit_only_one_writer(self):
         def claim(index):
             try:

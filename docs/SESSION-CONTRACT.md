@@ -17,6 +17,9 @@ community post), the bot checks whether the page is the signed-out screen. If it
 
 The owner completes the login (and any two-step verification) by hand. The marker clears on the
 next successful channel check for that profile.
+Concurrent production also keeps a marker per profile. A successful check clears only
+that profile's matching login request. A recorded visible login window blocks hidden Chrome
+for that profile until the owner closes it.
 
 ## Where it is enforced
 

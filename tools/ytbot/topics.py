@@ -34,12 +34,13 @@ def prepare_topics(context, count: int, scheduled_titles: list[str] | None = Non
         if len(chosen) >= count:
             break
         requested = min(count - len(chosen) + 2, 12)
-        try:
-            generated = (codex_media.generate_topics(requested, existing + chosen)
-                         if codex_media.available()
-                         else chat.generate_topics(context, requested, existing + chosen))
-        except Exception as error:
-            print(f"[topics] Codex topics failed ({error}); using ChatGPT web", flush=True)
+        if codex_media.available():
+            try:
+                generated = codex_media.generate_topics(requested, existing + chosen)
+            except Exception as error:
+                print(f"[topics] Codex topics failed ({error}); using ChatGPT web", flush=True)
+                generated = chat.generate_topics(context, requested, existing + chosen)
+        else:
             generated = chat.generate_topics(context, requested, existing + chosen)
         _add_new_topics(generated, existing, chosen, count)
     if len(chosen) < count:

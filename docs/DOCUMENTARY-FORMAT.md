@@ -43,6 +43,12 @@ error. Rerun the same render command after resolving the reported issue. Complet
 reused when their photo and exact FFmpeg settings match and their media probe passes. A change
 in timing, photo, filter, or encoder invalidates the affected clips.
 
+The 0.9x narration is verified against the decoded original. On resume, an intact track
+with a matching receipt skips decoding. An older track without a receipt is measured once,
+and an incomplete track is rebuilt from the captured `narration.aac`. Narration, the final
+mux, and the upload copy are written to temporary files on the same filesystem and installed
+only once their respective operations succeed.
+
 ## Where this is enforced
 
 - `channels.DOCUMENTARY_CHANNELS`: the only two slugs treated this way.

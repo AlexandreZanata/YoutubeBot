@@ -531,11 +531,12 @@ def _gemini_fallback(stages: set[str], stage: str, error: Exception) -> None:
     log(f"Gemini {stage} failed ({error}); using ChatGPT web")
 
 
-def _generate_narration(gen, playwright, topic: str, run_dir: Path, stages: set[str]) -> str:
+def _generate_narration(gen, playwright, topic: str, run_dir: Path, stages: set[str],
+                        *, saved_text: str = "") -> str:
     if "narration" in stages:
         language = config.CHANNEL.language if config.CHANNEL else "en"
         try:
-            text = _validate_script(chat.clean_article(
+            text = saved_text or _validate_script(chat.clean_article(
                 gemini.generate_script(topic, language, playwright=playwright)), language)
             (run_dir / "short.txt").write_text(text, encoding="utf-8")
             gemini.read_aloud(text, run_dir / "narration.aac", playwright=playwright)
@@ -545,7 +546,19 @@ def _generate_narration(gen, playwright, topic: str, run_dir: Path, stages: set[
             _gemini_fallback(stages, "narration", error)
     page = gen.new_page()
     try:
-        text = generate_script(page, topic, run_dir)
+        if saved_text:
+            from .documentary_commands import _spoken_words
+
+            page.goto(config.GPT_URL, wait_until="domcontentloaded", timeout=90000)
+            chat.dismiss_notice(page)
+            chat.ensure_logged_in(page)
+            chat.send_text(page, "Repeat this narration verbatim without commentary:\n\n" + saved_text)
+            chat.wait_for_assistant(page, timeout=300)
+            if _spoken_words(chat.extract_assistant_text(page)) != _spoken_words(saved_text):
+                raise RuntimeError("ChatGPT did not return the saved Short narration verbatim")
+            text = saved_text
+        else:
+            text = generate_script(page, topic, run_dir)
         chat.capture_audio(page, gen, run_dir)
         return text
     finally:
@@ -659,8 +672,14 @@ def link_related_video(context, video_id: str, title: str) -> bool:
     """Attach an already-published long video to a Short in the Studio editor."""
     page = youtube.open_edit(context, video_id)
     try:
-        body = " ".join(page.locator("body").inner_text().split())
-        if title[:40] in body:
+        expected = " ".join(title.split())
+
+        def selected_title() -> bool:
+            lines = page.locator("body").inner_text().splitlines()
+            return (page.get_by_text(title, exact=True).count() == 1
+                    and any(" ".join(line.split()) == expected for line in lines))
+
+        if selected_title():
             return True
         opened = False
         for label in ("Related video", "Vídeo relacionado"):
@@ -676,7 +695,10 @@ def link_related_video(context, video_id: str, title: str) -> bool:
         if search.count():
             search.first.fill(title[:70])
             page.wait_for_timeout(2500)
-        card = page.locator("ytcp-entity-card").filter(has_text=title[:40]).first
+        match = page.get_by_text(title, exact=True)
+        if match.count() != 1:
+            return False
+        card = page.locator("ytcp-entity-card").filter(has=match).first
         if not card.count():
             return False
         card.click()
@@ -691,7 +713,7 @@ def link_related_video(context, video_id: str, title: str) -> bool:
         page.wait_for_timeout(4000)
         page.reload(wait_until="domcontentloaded")
         page.wait_for_timeout(7000)
-        return title[:40] in " ".join(page.locator("body").inner_text().split())
+        return selected_title()
     finally:
         page.close()
 

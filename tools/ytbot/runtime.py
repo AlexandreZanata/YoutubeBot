@@ -3,6 +3,7 @@
 from __future__ import annotations
 import contextlib
 import fcntl
+import hashlib
 import json
 import os
 import shlex
@@ -102,13 +103,41 @@ def stop_hidden_chrome() -> None:
 
 
 def record_login_request(url: str, reason: str, profile: Path) -> dict:
+    from .accounts_store import write_private
+
     entry = {"profile": str(profile), "name": profile.name, "url": url,
              "reason": reason, "at": datetime.now().isoformat(timespec="seconds")}
+    write_private(_profile_login_marker(profile), entry)
     marker = config.DATA / "needs-login.json"
     marker.parent.mkdir(parents=True, exist_ok=True)
     marker.write_text(json.dumps(entry, indent=2), encoding="utf-8")
     marker.chmod(0o600)
     return entry
+
+
+def _profile_login_marker(profile: Path) -> Path:
+    key = hashlib.sha256(os.fsencode(profile)).hexdigest()[:24]
+    return config.DATA / "login-requests" / f"{key}.json"
+
+
+def _read_login_marker(path: Path) -> dict:
+    try:
+        entry = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return entry if isinstance(entry, dict) else {}
+
+
+def clear_login_request(url_prefix: str) -> None:
+    paths = (_profile_login_marker(config.PROFILE), config.DATA / "needs-login.json")
+    if not any(path.is_file() for path in paths):
+        return
+    with _browser_start_lock():
+        for path in paths:
+            entry = _read_login_marker(path)
+            if (entry.get("profile") == str(config.PROFILE)
+                    and str(entry.get("url", "")).startswith(url_prefix)):
+                path.unlink(missing_ok=True)
 
 
 class DeferredLogin(RuntimeError):
@@ -134,7 +163,15 @@ def request_login(url: str, reason: str) -> dict:
     """Only for an expired session: stop the hidden browser and open a visible window."""
     if _DEFER_LOGIN.get():
         raise DeferredLogin(url, reason)
+    with _browser_start_lock():
+        return _open_login_window(url, reason)
+
+
+def _open_login_window(url: str, reason: str) -> dict:
     profile = config.PROFILE
+    existing = _visible_login_request()
+    if existing:
+        return existing
     try:
         stop_hidden_chrome()
     except RuntimeError:
@@ -154,6 +191,17 @@ def request_login(url: str, reason: str) -> dict:
         pass
     print(f"[login] {reason}: a visible window opened for {profile}", flush=True)
     return entry
+
+
+def _visible_login_request() -> dict:
+    existing = (_read_login_marker(_profile_login_marker(config.PROFILE))
+                or _read_login_marker(config.DATA / "needs-login.json"))
+    profile_arg = _profile_argument()
+    if (existing.get("profile") == str(config.PROFILE) and
+            any(profile_arg in args and b"--new-window" in args
+                for _pid, args in _browser_processes())):
+        return existing
+    return {}
 
 
 def chrome_running() -> bool:
@@ -203,19 +251,27 @@ def _chrome_env() -> dict:
     )
 
 
-def start_hidden_chrome() -> None:
+@contextlib.contextmanager
+def _browser_start_lock():
     config.DATA.mkdir(parents=True, exist_ok=True)
     descriptor = os.open(
         config.DATA / "browser-start.lock", os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600,
     )
     try:
         fcntl.flock(descriptor, fcntl.LOCK_EX)
-        _start_hidden_chrome()
+        yield
     finally:
         os.close(descriptor)
 
 
+def start_hidden_chrome() -> None:
+    with _browser_start_lock():
+        _start_hidden_chrome()
+
+
 def _start_hidden_chrome() -> None:
+    if _visible_login_request():
+        raise RuntimeError("Session expired; finish sign-in and close the visible window to resume")
     ensure_xvfb()
     if chrome_running():
         return

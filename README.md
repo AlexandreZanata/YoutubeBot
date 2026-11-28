@@ -101,6 +101,20 @@ Optional read-only OAuth discovers channel identity using a Google Desktop clien
 system-browser consent with PKCE/state. It does not replace the existing Studio uploader.
 See [account setup](docs/ACCOUNTS.md).
 
+## Production with automatic recovery
+
+```bash
+python3 -m tools.ytbot produce --id next-edition --long 10 --shorts 10
+python3 -m tools.ytbot produce --id next-edition --status
+python3 -m tools.ytbot produce --id next-edition
+```
+
+The first invocation fixes the topics and slots in a private edition record. The job runs
+up to two channels at once, retries interrupted stages, and resumes a Studio draft by video
+ID. The status command returns JSON. Reuse the same edition ID after a restart or after
+signing in. Add a prepared documentary with `--documentary CHANNEL/RUN` in the same
+invocation. See [production and recovery](docs/UPLOAD-RECOVERY.md#production-editions).
+
 ## ZaturoBot service and private migration
 
 `python3 -m tools.ytbot.service capabilities` exposes the bounded local adapter.

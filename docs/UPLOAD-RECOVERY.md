@@ -13,6 +13,45 @@ The attempt record stays with the run, including after successful scheduling. Th
 verifies the exact Studio channel before opening the upload dialog. A failure while
 opening Studio or preparing the staged file leaves the run eligible for a retry.
 
+## Production editions
+
+Run `python3 -m tools.ytbot produce --id <edition> --long 10 --shorts 10`.
+The planner stores the selected topics and slots under `.local/ytbot/production/<edition>`.
+It draws from channel queues, fills any long-form topic shortage through the existing
+signed-in topic workflow, and prioritizes channels whose local future schedule ends first.
+Before mutation, the workers verify the Studio channel and check its live schedule.
+Each worker uses the existing channel policies and upload profile. Mixed editions run up to
+two channels in parallel. Documentary-only editions admit up to four episodes so narration
+can overlap rendering. The shared browser slot, documentary render lock and Studio channel
+lock still serialize the resources each stage needs.
+
+The same command with just `--id <edition>` resumes the saved work after an interruption.
+`--status` reads JSON with each item's last stage, attempt count, retry time and Studio ID.
+Stage or Studio-check failures get two automatic retries per invocation, separated by
+30 and 60 seconds. Each retry uses the existing assets and a saved Studio ID. Upload receipts
+use atomic writes. A second coordinator cannot take over a live edition. If the coordinator
+exits, a replacement waits for any surviving worker for that edition.
+
+The edition continues with independent items when an item reaches `login_required`,
+`uncertain_upload`, `slot_conflict`, `waiting_input` or `quality_control`. Read the
+private per-item log for diagnosis. For a real session expiration, finish sign-in in the
+visible browser and close its window before resuming. An upload attempt without a verified
+video ID requires Studio reconciliation by title and attempt time. Keep the attempt record.
+The edition exits nonzero until all planned items are confirmed in Studio.
+
+Add each prepared archival episode with `--documentary <bathylora|sepia-atlas>/<run>`.
+Supply the researched scenes or source records, English `article.txt`, topic and
+metadata in the canonical run directory. Optional `production-cover.json` accepts
+`photo` (three-digit verified photo ID), `title` and `template`. Omit the photo to
+use the first verified source. The worker calls the documentary collection, audit, Cove
+narration, render and QC steps, then schedules the existing episode through Studio.
+It requires a previously public episode on the channel to protect the private pilot.
+Changes to audited render inputs require review before scheduling an older render.
+
+For an isolated Git checkout on the same machine, set `YTBOT_WORKSPACE` to the installed
+workspace path. The edition uses that installation's browser identity, media and saved state,
+and runs the checkout's code and prompts.
+
 ## Preflight
 
 `upload_guard.preflight` checks before touching Studio:
