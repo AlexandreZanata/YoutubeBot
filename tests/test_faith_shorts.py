@@ -1,5 +1,9 @@
 import unittest
+from contextlib import contextmanager
 from datetime import date
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import MagicMock, patch
 
 from tools.ytbot import faith_shorts
 
@@ -77,6 +81,44 @@ class FaithShortsTests(unittest.TestCase):
     def test_each_channel_has_a_topic_queue(self):
         for spec in faith_shorts.CHANNELS.values():
             self.assertGreaterEqual(len(spec["topics"]), 5)
+
+    def test_live_batch_starts_under_shared_leases_and_keeps_generation_browser(self):
+        held = set()
+
+        @contextmanager
+        def lease(name):
+            held.add(name)
+            try:
+                yield
+            finally:
+                held.remove(name)
+
+        def start():
+            self.assertEqual(held, {"generation", "profile", "channel"})
+
+        store = MagicMock()
+        store.account.return_value = {"cdp_port": 9301}
+        store.generation_slots.side_effect = lambda: lease("generation")
+        store.profile_lock.side_effect = lambda _account: lease("profile")
+        with TemporaryDirectory() as directory, \
+             patch.object(faith_shorts.config, "DATA", Path(directory)), \
+             patch.object(faith_shorts, "AccountStore", return_value=store), \
+             patch.object(faith_shorts, "channel_lock", lambda _channel: lease("channel")), \
+             patch.object(faith_shorts, "sync_playwright"), \
+             patch.object(faith_shorts.runtime, "start_hidden_chrome", side_effect=start) as launch, \
+             patch.object(faith_shorts.runtime, "stop_hidden_chrome") as stop, \
+             patch.object(faith_shorts.runtime, "connect_hidden", return_value=(MagicMock(), MagicMock())), \
+             patch.object(faith_shorts.runtime, "configure_downloads"), \
+             patch.object(faith_shorts.runtime, "configure_extension"), \
+             patch.object(faith_shorts.account, "ensure_channel"), \
+             patch.object(faith_shorts, "published_longs", return_value=[]), \
+             patch.object(faith_shorts, "generate_script", side_effect=RuntimeError("test asset error")):
+            failures = faith_shorts.run("reflection", count=1)
+        self.assertEqual([error for _topic, error in failures], ["test asset error"])
+        self.assertEqual(launch.call_count, 2)
+        store.profile_lock.assert_called_once_with("reflection")
+        stop.assert_not_called()
+        self.assertEqual(held, set())
 
 
 if __name__ == "__main__":

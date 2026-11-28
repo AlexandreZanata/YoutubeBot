@@ -79,6 +79,7 @@ def run_distribution(
     visual_mode: str | None = None,
     video_provider: str | None = None,
     video_model: str | None = None,
+    skip_comment_replies: bool = False,
 ) -> list:
     scheduled = {slug: scheduled_shorts(slug) for slug in SHORTS_CHANNELS}
     plan = allocate(count, scheduled)
@@ -87,11 +88,12 @@ def run_distribution(
     failures: list = []
     if dry_run:
         return failures
-    from .comments import answer_all
-    try:
-        answer_all()
-    except Exception as error:
-        log(f"comments check warning: {error}")
+    if not skip_comment_replies:
+        from .comments import answer_all
+        try:
+            answer_all()
+        except Exception as error:
+            log(f"comments check warning: {error}")
     for slug in SHORTS_CHANNELS:
         amount = plan[slug]
         if not amount:

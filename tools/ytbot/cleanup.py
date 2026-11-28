@@ -6,7 +6,7 @@ import json
 import shutil
 from pathlib import Path
 
-from . import config
+from . import config, upload_staging
 
 TRASH = Path.home() / ".local" / "share" / "Trash"
 CACHE_TARGETS = (Path.home() / ".cache" / "go-build",)
@@ -70,13 +70,16 @@ def clean_staging(dry_run: bool = False) -> tuple[int, int]:
     freed = 0
     if not staging.is_dir():
         return files, freed
-    for path in staging.iterdir():
-        if not path.is_file():
-            continue
-        freed += path.stat().st_size
-        files += 1
-        if not dry_run:
-            path.unlink(missing_ok=True)
+    with upload_staging.staging_lock(cleanup=True) as locked:
+        if not locked:
+            return files, freed
+        for path in staging.iterdir():
+            if not path.is_file():
+                continue
+            freed += path.stat().st_size
+            files += 1
+            if not dry_run:
+                path.unlink(missing_ok=True)
     return files, freed
 
 

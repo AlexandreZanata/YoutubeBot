@@ -1,6 +1,7 @@
 """Hidden Xvfb Chrome runtime and profile setup for the YouTube bot."""
 
 from __future__ import annotations
+import fcntl
 import json
 import os
 import shlex
@@ -180,6 +181,18 @@ def _chrome_env() -> dict:
 
 
 def start_hidden_chrome() -> None:
+    config.DATA.mkdir(parents=True, exist_ok=True)
+    descriptor = os.open(
+        config.DATA / "browser-start.lock", os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600,
+    )
+    try:
+        fcntl.flock(descriptor, fcntl.LOCK_EX)
+        _start_hidden_chrome()
+    finally:
+        os.close(descriptor)
+
+
+def _start_hidden_chrome() -> None:
     ensure_xvfb()
     if chrome_running():
         return

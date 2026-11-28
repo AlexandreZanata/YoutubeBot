@@ -68,12 +68,18 @@ and slot hours, and no Short receives a custom thumbnail:
 ```bash
 python3 -m tools.ytbot distribute-shorts --count 10
 python3 -m tools.ytbot distribute-shorts --count 10 --dry-run
+python3 -m tools.ytbot distribute-shorts --count 10 --skip-comment-replies
 ```
 
 The same water-fill as the long-video distribution: count the scheduled Shorts of each
 Shorts-enabled channel and give the next Short to the channel with fewer scheduled ones. The
 new slots skip every slot already taken, so a batch never overwrites an existing Short. Each
 channel keeps its own protocol, language and style.
+
+`--skip-comment-replies` starts Shorts production without opening the Studio inboxes.
+Shorts share the generation slots with long-form jobs and acquire the upload profile and
+channel locks before starting Chrome. Finishing a Shorts run leaves the shared generation
+browser available to other jobs.
 
 ## Command
 

@@ -79,6 +79,7 @@ def command_distribute_shorts(args) -> None:
         visual_mode=getattr(args, "visual_mode", None),
         video_provider=getattr(args, "video_provider", None),
         video_model=getattr(args, "video_model", None),
+        skip_comment_replies=args.skip_comment_replies,
     )
     print("[ytbot] shorts distribution finished")
     if failures:
@@ -302,7 +303,8 @@ def command_reschedule(args) -> None:
 
 def command_distribute(args) -> None:
     from .distribute import run_distribution
-    failures = run_distribution(args.count, args.dry_run, args.concurrency)
+    failures = run_distribution(
+        args.count, args.dry_run, args.concurrency, skip_comment_replies=args.skip_comment_replies)
     print("[ytbot] distribution finished")
     if failures:
         print(f"[ytbot] channel failures: {failures}")
@@ -324,12 +326,8 @@ def command_run(args) -> None:
     store = AccountStore()
     upload_cdp = args.upload_cdp or 0
     if args.upload_account:
-        upload = store.account(args.upload_account)
-        upload_cdp = upload["cdp_port"]
-        store.activate(args.upload_account)
-        runtime.start_hidden_chrome()
+        upload_cdp = store.account(args.upload_account)["cdp_port"]
     selected = apply_bound_account(args.channel, args.account)
-    runtime.start_hidden_chrome()
     with contextlib.ExitStack() as stack:
         # The legacy profile is the shared generation browser: concurrent channel
         # batches bound it through generation slots instead of one exclusive lock.
@@ -337,12 +335,21 @@ def command_run(args) -> None:
             stack.enter_context(store.generation_slots())
         else:
             stack.enter_context(store.profile_lock(selected))
-        if args.upload_account and args.upload_account != selected:
-            stack.enter_context(store.profile_lock(args.upload_account))
+        upload_profile = args.upload_account or (selected if not args.upload_cdp else None)
+        if upload_profile and (upload_profile != selected or selected == "legacy"):
+            stack.enter_context(store.profile_lock(upload_profile))
         stack.enter_context(channel_lock(args.channel))
+        if args.upload_account and args.upload_account != selected:
+            store.activate(args.upload_account)
+            runtime.start_hidden_chrome()
+            store.activate(selected)
+        runtime.start_hidden_chrome()
         try:
-            failures = run_batch(args.count, args.parallel, upload_cdp or None, start_date,
-                                 args.topic or None, args.upload_parallel)
+            failures = run_batch(
+                args.count, args.parallel, upload_cdp or None, start_date,
+                args.topic or None, args.upload_parallel,
+                skip_comment_replies=args.skip_comment_replies,
+            )
         except RuntimeError as error:
             print(f"[ytbot] {error}")
             raise SystemExit(1)
@@ -390,6 +397,8 @@ def build_parser() -> argparse.ArgumentParser:
         help="spread Shorts over the channels that use them")
     distribute_shorts.add_argument("--count", type=int, default=10)
     distribute_shorts.add_argument("--dry-run", action="store_true")
+    distribute_shorts.add_argument("--skip-comment-replies", action="store_true",
+                                   help="start production without processing Studio comments")
     distribute_shorts.add_argument("--visual-mode", choices=("static", "ai-video"), default=None)
     distribute_shorts.add_argument("--video-provider", choices=("google-flow", "gemini-api", "manual-import"), default=None)
     distribute_shorts.add_argument("--video-model", choices=("veo-2-fast", "veo-3-fast", "veo-2-quality", "veo-3-quality"), default=None)
@@ -458,6 +467,8 @@ def build_parser() -> argparse.ArgumentParser:
     distribute.add_argument("--concurrency", type=int, default=2,
                             help="channels produced at once (1 = sequential)")
     distribute.add_argument("--dry-run", action="store_true")
+    distribute.add_argument("--skip-comment-replies", action="store_true",
+                            help="start production without processing Studio comments")
     distribute.set_defaults(func=command_distribute)
     reschedule = sub.add_parser(
         "reschedule",
@@ -482,6 +493,8 @@ def build_parser() -> argparse.ArgumentParser:
                      help="separate upload-only account/profile; generation stays in --account")
     run.add_argument("--upload-parallel", type=int, default=2,
                      help="concurrent Studio upload tabs; 1 keeps the sequential path")
+    run.add_argument("--skip-comment-replies", action="store_true",
+                     help="start production without processing Studio comments")
     run.add_argument("--flow-profile", choices=flow_profiles.NAMES, default=None,
                      help="ASR/render execution profile (or YTBOT_FLOW_PROFILE; default standard)")
     run.set_defaults(func=command_run)

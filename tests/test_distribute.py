@@ -1,6 +1,9 @@
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import Mock, patch
 
-from tools.ytbot import distribute
+from tools.ytbot import distribute, shorts_distribute
 
 
 class AllocationTests(unittest.TestCase):
@@ -44,6 +47,30 @@ class DocumentaryChannelTests(unittest.TestCase):
         with patch.object(config, "CHANNEL", fake):
             with self.assertRaisesRegex(RuntimeError, "documentary"):
                 batch.run_batch(1)
+
+
+class CommentRepliesTests(unittest.TestCase):
+    def test_long_distribution_skips_inbox_and_passes_option_to_channel(self):
+        with TemporaryDirectory() as root, \
+             patch.object(distribute.config, "DATA", Path(root)), \
+             patch.object(distribute, "audit", return_value={}), \
+             patch.object(distribute, "audit_dates", return_value={}), \
+             patch.object(distribute, "allocate_by_date", return_value={"vocal-pages": 1}), \
+             patch.object(distribute.subprocess, "run", return_value=Mock(returncode=0)) as run, \
+             patch("tools.ytbot.comments.answer_all") as comments:
+            self.assertEqual(distribute.run_distribution(1, skip_comment_replies=True), [])
+        self.assertIn("--skip-comment-replies", run.call_args.args[0])
+        comments.assert_not_called()
+
+    def test_shorts_distribution_skips_inbox_and_starts_production(self):
+        with patch.object(shorts_distribute, "scheduled_shorts", return_value=0), \
+             patch.object(shorts_distribute, "used_topics", return_value=0), \
+             patch.object(shorts_distribute.subprocess, "run", return_value=Mock(returncode=0)) as run, \
+             patch("tools.ytbot.comments.answer_all") as comments:
+            self.assertEqual(shorts_distribute.run_distribution(1, skip_comment_replies=True), [])
+        run.assert_called_once()
+        self.assertIn("faith-shorts", run.call_args.args[0])
+        comments.assert_not_called()
 
 
 if __name__ == "__main__":

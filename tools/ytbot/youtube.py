@@ -3,13 +3,11 @@
 from __future__ import annotations
 
 import json
-import os
 import re
-import shutil
 import time
 from pathlib import Path
 
-from . import config, logic, runtime, upload_dialog, upload_guard, video_details
+from . import config, logic, runtime, upload_dialog, upload_guard, upload_staging, video_details
 
 
 def log(message: str) -> None:
@@ -117,27 +115,19 @@ def open_upload(context, run_dir: Path, meta: dict, require_id: bool = True):
     click_text(page, ["Enviar vídeos", "Upload videos"])
     page.wait_for_timeout(1500)
     page.wait_for_selector('input[type=file][name="Filedata"]', state="attached", timeout=60000)
-    staging = config.ROOT / ".local/ytbot/upload-tmp"
-    staging.mkdir(parents=True, exist_ok=True)
-    upload_file = staging / f"upload-{run_dir.name}.mp4"
-    upload_file.unlink(missing_ok=True)
     try:
-        os.link(run_dir / "video.mp4", upload_file)
-    except OSError:
-        # Different filesystem or a filesystem without hard links.
-        shutil.copy2(run_dir / "video.mp4", upload_file)
-    upload_dialog.set_file_input(page, str(upload_file))
-    page.wait_for_selector("#textbox", state="attached", timeout=120000)
-    page.wait_for_timeout(4000)
-    upload_dialog.fill_editable(page, 0, meta["title"])
-    upload_dialog.fill_editable(page, 1, meta["description"])
-    try:
-        upload_dialog.answer_audience(page)
-        log("audience set to not made for kids")
-    except Exception as error:
-        log(f"audience pending on the draft: {error}")
-    try:
-        upload_guard.wait_upload(page)
+        with upload_staging.staged_upload(run_dir) as upload_file:
+            upload_dialog.set_file_input(page, str(upload_file))
+            page.wait_for_selector("#textbox", state="attached", timeout=120000)
+            page.wait_for_timeout(4000)
+            upload_dialog.fill_editable(page, 0, meta["title"])
+            upload_dialog.fill_editable(page, 1, meta["description"])
+            try:
+                upload_dialog.answer_audience(page)
+                log("audience set to not made for kids")
+            except Exception as error:
+                log(f"audience pending on the draft: {error}")
+            upload_guard.wait_upload(page)
         try:
             upload_dialog.ensure_title(page, meta["title"])
         except Exception as error:
@@ -150,8 +140,6 @@ def open_upload(context, run_dir: Path, meta: dict, require_id: bool = True):
     except Exception:
         page.close()
         raise
-    finally:
-        upload_file.unlink(missing_ok=True)
     log(f"uploaded video id: {video_id}")
     return page, video_id
 

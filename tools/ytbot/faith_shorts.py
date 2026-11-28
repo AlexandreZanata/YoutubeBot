@@ -11,6 +11,7 @@ from playwright.sync_api import sync_playwright
 
 from . import account, assets, catalog, channels, chat, config, logic, render, runtime, youtube
 from .accounts_store import AccountStore
+from .service_jobs import channel_lock
 
 CHANNELS = {
     "reflection": {
@@ -664,13 +665,18 @@ def run(channel_slug: str, count: int = 5, start: date | None = None,
         return []
 
     store = AccountStore()
-    store.activate(spec["upload"])
-    runtime.start_hidden_chrome()
     upload_cdp = store.account(spec["upload"])["cdp_port"]
-    store.activate("legacy")
-    runtime.start_hidden_chrome()
     failures = []
-    with sync_playwright() as playwright:
+    with (
+        store.generation_slots(),
+        store.profile_lock(spec["upload"]),
+        channel_lock(channel_slug),
+        sync_playwright() as playwright,
+    ):
+        store.activate(spec["upload"])
+        runtime.start_hidden_chrome()
+        store.activate("legacy")
+        runtime.start_hidden_chrome()
         gen_browser, gen = runtime.connect_hidden(playwright)
         upload_browser = playwright.chromium.connect_over_cdp(f"http://127.0.0.1:{upload_cdp}")
         up = upload_browser.contexts[0]
@@ -777,6 +783,5 @@ def run(channel_slug: str, count: int = 5, start: date | None = None,
             except Exception as error:
                 failures.append((topic, str(error)))
                 log(f"upload/render failure for {topic}: {error}")
-    runtime.stop_hidden_chrome()
     return failures
 

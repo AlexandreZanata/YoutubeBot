@@ -65,17 +65,19 @@ class BatchDefaultsTests(TestCase):
              patch.object(batch.catalog, "fetch_creator_videos", return_value={}), \
              patch.object(batch, "_local_state", return_value=(set(), [])), \
              patch.object(batch, "prepare_topics", return_value=topics), \
+             patch.object(batch.comments, "answer") as comments, \
              patch.object(batch, "_asset_phase", return_value=[]) as assets, \
              patch.object(batch, "_upload_phase", return_value=[]) as uploads, \
              patch.object(batch.community, "ensure_post"), \
              patch.object(batch.logic, "write_records_markdown"), \
              patch.object(batch, "_summary"):
-            batch.run_batch(3)
+            batch.run_batch(3, skip_comment_replies=True)
         # documented shape: 0 means one asset tab per video
         self.assertEqual(assets.call_args.args[2], 3)
         # upload pool receives the upload cdp so each worker connects itself
         self.assertIsNone(uploads.call_args.args[1])
         self.assertEqual(uploads.call_args.args[3], 2)
+        comments.assert_not_called()
 
 
 class RenderJobsTests(TestCase):
