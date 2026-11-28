@@ -6,6 +6,8 @@ import json
 import re
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from datetime import date, datetime, time as dtime, timedelta
 from pathlib import Path
 
@@ -687,6 +689,77 @@ def queued_topics(channel_slug: str, root: Path, start_index: int = 0) -> list[s
     return list(topics.values())
 
 
+def _open_studio(cdp_port):
+    playwright = sync_playwright().start()
+    try:
+        browser = playwright.chromium.connect_over_cdp(f"http://127.0.0.1:{cdp_port}")
+        context = browser.contexts[0]
+        with runtime.defer_login_requests():
+            account.ensure_channel(context)
+            return playwright, browser, context, published_longs(context)
+    except Exception:
+        playwright.stop()
+        raise
+
+
+@contextmanager
+def _studio_connection(cdp_port):
+    with ThreadPoolExecutor(max_workers=1, thread_name_prefix="shorts-studio") as studio:
+        playwright, _browser, context, longs = studio.submit(_open_studio, cdp_port).result()
+        try:
+            yield studio, context, longs
+        finally:
+            studio.submit(playwright.stop).result()
+
+
+def _publish_short(context, run_dir, meta, slot, topic, started, longs, used_links):
+    with runtime.defer_login_requests():
+        result = youtube.upload_and_schedule_with_context(
+            context, run_dir, meta, slot, custom_thumbnail=False, end_screen=False)
+        video_id = result.get("videoId")
+        if not video_id or not result.get("scheduled"):
+            raise RuntimeError("Studio did not confirm the scheduled Short")
+        log(f"scheduled {topic} at {logic.slot_label(slot)} ({time.time() - started:.0f}s)")
+        if longs:
+            target = longs[len(used_links) % len(longs)]
+            try:
+                linked = link_related_video(context, video_id, target["title"])
+            except runtime.DeferredLogin:
+                raise
+            except Exception as error:
+                log(f"related video warning for {topic}: {error}")
+            else:
+                if linked:
+                    used_links.append(target["videoId"])
+                    log(f"related {video_id} -> {target['videoId']}")
+                else:
+                    log(f"related video not linked for {video_id}")
+
+
+def _record_failure(failures, topic, stage, error):
+    failures.append((topic, str(error)))
+    log(f"{stage} failure for {topic}: {error}")
+    detail = " ".join(str(error).split())
+    try:
+        with (config.DATA / "incidents.log").open("a", encoding="utf-8") as incidents:
+            incidents.write(f"{datetime.now().isoformat(timespec='seconds')} "
+                            f"faith-shorts {config.CHANNEL.slug} {stage} {topic}: {detail}\n")
+    except OSError as journal_error:
+        log(f"could not record Short incident: {journal_error}")
+
+
+def _finish_upload(pending, failures):
+    if pending is None:
+        return
+    topic, future = pending
+    try:
+        future.result()
+    except Exception as error:
+        _record_failure(failures, topic, "upload", error)
+        if isinstance(error, runtime.DeferredLogin):
+            raise
+
+
 def run(channel_slug: str, count: int = 5, start: date | None = None,
         skip_slots: int = 0, start_index: int = 0, engine: str = "chatgpt",
         *,
@@ -754,88 +827,85 @@ def run(channel_slug: str, count: int = 5, start: date | None = None,
         return []
 
     store = AccountStore()
-    upload_cdp = store.account(spec["upload"])["cdp_port"]
+    upload_account = spec["upload"]
+    upload_cdp = store.account(upload_account)["cdp_port"]
     failures = []
     with (
         store.generation_slots(),
-        store.profile_lock(spec["upload"]),
+        store.profile_lock(upload_account),
         channel_lock(channel_slug),
         sync_playwright() as playwright,
     ):
-        store.activate(spec["upload"])
+        store.activate(upload_account)
         runtime.start_hidden_chrome()
         store.activate("legacy")
         runtime.start_hidden_chrome()
         gen_browser, gen = runtime.connect_hidden(playwright)
-        upload_browser = playwright.chromium.connect_over_cdp(f"http://127.0.0.1:{upload_cdp}")
-        up = upload_browser.contexts[0]
-        account.ensure_channel(up)
-        longs = published_longs(up)
-        used_links: list[str] = []
-        runtime.configure_downloads(gen_browser)
-        runtime.configure_extension(gen)
-        stages = {"narration", "background"} if engine == "gemini" else set()
-        for topic, slot in zip(topics, slots):
-            run_dir = root / logic.slug(topic)
-            run_dir.mkdir(parents=True, exist_ok=True)
-            run_dir.chmod(0o700)
-            (run_dir / "topic.txt").write_text(topic, encoding="utf-8")
-            logic.set_run_field(run_dir, topic=topic)
-            started = time.time()
-            try:
-                text = _generate_narration(gen, playwright, topic, run_dir, stages)
-            except Exception as error:
-                failures.append((topic, str(error)))
-                log(f"asset failure for {topic}: {error}")
-                continue
-            try:
-                _generate_background(gen, playwright, topic, text, run_dir, root, stages,
-                                     browser_only=engine == "gemini")
-                ai_result = None
-                if effective_mode == "ai-video":
-                    ai_result = render_ai_short(
-                        run_dir,
-                        channel_slug,
-                        topic,
-                        text,
-                        visual_mode=effective_mode,
-                        video_provider=video_provider,
-                        video_model=video_model,
-                        max_credits_per_short=max_credits,
-                        max_scenes=max_scenes,
-                        fallback_to_static=fallback_to_static,
-                        static_fallback_fn=render_short,
-                    )
-                else:
-                    render_short(run_dir)
-                meta = metadata(topic, text, spec)
-                if ai_result and ai_result.get("visual_mode") == "ai-video":
-                    meta["visual_mode"] = "ai-video"
-                    meta["video_provider"] = ai_result.get("provider", "")
-                    meta["video_model"] = ai_result.get("model", "")
-                    meta["synthetic_media_disclosure"] = bool(
-                        ai_result.get("synthetic_disclosure_required", True)
-                    )
-                (run_dir / "metadata.json").write_text(
-                    json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
-                youtube.upload_and_schedule_with_context(
-                    up, run_dir, meta, slot, custom_thumbnail=False, end_screen=False)
-                log(f"scheduled {topic} at {logic.slot_label(slot)} "
-                    f"({time.time() - started:.0f}s)")
-                try:
-                    upload = json.loads((run_dir / "upload.json").read_text(encoding="utf-8"))
-                    video_id = upload.get("videoId")
-                    if video_id and longs:
-                        target = longs[len(used_links) % len(longs)]
-                        if link_related_video(up, video_id, target["title"]):
-                            used_links.append(target["videoId"])
-                            log(f"related {video_id} -> {target['videoId']}")
+        studio_opened = False
+        try:
+            with _studio_connection(upload_cdp) as (studio, up, longs):
+                studio_opened = True
+                used_links: list[str] = []
+                runtime.configure_downloads(gen_browser)
+                runtime.configure_extension(gen)
+                stages = {"narration", "background"} if engine == "gemini" else set()
+                pending = None
+                for topic, slot in zip(topics, slots):
+                    if pending is not None and pending[1].done():
+                        _finish_upload(pending, failures)
+                        pending = None
+                    run_dir = root / logic.slug(topic)
+                    run_dir.mkdir(parents=True, exist_ok=True)
+                    run_dir.chmod(0o700)
+                    (run_dir / "topic.txt").write_text(topic, encoding="utf-8")
+                    logic.set_run_field(run_dir, topic=topic)
+                    started = time.time()
+                    try:
+                        text = _generate_narration(gen, playwright, topic, run_dir, stages)
+                    except Exception as error:
+                        _record_failure(failures, topic, "asset", error)
+                        continue
+                    try:
+                        _generate_background(gen, playwright, topic, text, run_dir, root, stages,
+                                             browser_only=engine == "gemini")
+                        ai_result = None
+                        if effective_mode == "ai-video":
+                            ai_result = render_ai_short(
+                                run_dir,
+                                channel_slug,
+                                topic,
+                                text,
+                                visual_mode=effective_mode,
+                                video_provider=video_provider,
+                                video_model=video_model,
+                                max_credits_per_short=max_credits,
+                                max_scenes=max_scenes,
+                                fallback_to_static=fallback_to_static,
+                                static_fallback_fn=render_short,
+                            )
                         else:
-                            log(f"related video not linked for {video_id}")
-                except Exception as error:
-                    log(f"related video warning for {topic}: {error}")
-            except Exception as error:
-                failures.append((topic, str(error)))
-                log(f"upload/render failure for {topic}: {error}")
+                            render_short(run_dir)
+                        meta = metadata(topic, text, spec)
+                        if ai_result and ai_result.get("visual_mode") == "ai-video":
+                            meta["visual_mode"] = "ai-video"
+                            meta["video_provider"] = ai_result.get("provider", "")
+                            meta["video_model"] = ai_result.get("model", "")
+                            meta["synthetic_media_disclosure"] = bool(
+                                ai_result.get("synthetic_disclosure_required", True)
+                            )
+                        (run_dir / "metadata.json").write_text(
+                            json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+                    except Exception as error:
+                        _record_failure(failures, topic, "render", error)
+                        continue
+                    log(f"assets ready for {topic} ({time.time() - started:.0f}s)")
+                    _finish_upload(pending, failures)
+                    pending = (topic, studio.submit(_publish_short, up, run_dir, meta, slot,
+                                                    topic, started, longs, used_links))
+                _finish_upload(pending, failures)
+        except runtime.DeferredLogin as error:
+            if not studio_opened:
+                _record_failure(failures, channel_slug, "upload-profile", error)
+            store.activate(upload_account)
+            runtime.request_login(error.url, str(error))
     return failures
-
