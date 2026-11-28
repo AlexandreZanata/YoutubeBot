@@ -1,10 +1,13 @@
 """Bounded upload concurrency and bounded render concurrency behave as contracted."""
 import os
 import threading
+from contextlib import ExitStack, contextmanager
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import MagicMock, Mock, patch
 
-from tools.ytbot import batch, channels, render
+from tools.ytbot import account_commands, accounts_store, batch, channels, cleanup, cli, render, service_jobs
 
 
 class UploadPhaseTests(TestCase):
@@ -78,6 +81,81 @@ class BatchDefaultsTests(TestCase):
         self.assertIsNone(uploads.call_args.args[1])
         self.assertEqual(uploads.call_args.args[3], 2)
         comments.assert_not_called()
+
+
+class BatchLeaseTests(TestCase):
+    def test_long_cli_releases_generation_only_for_a_separate_named_upload_profile(self):
+        parser = cli.build_parser()
+        for channel, upload, keep_generation in (
+            ("reflection", "reflection", False),
+            ("fallem-prince", None, True),
+        ):
+            with self.subTest(channel=channel):
+                held = set()
+                phases = []
+                upload_profile = f"profile:{upload or 'legacy'}"
+                studio_leases = {upload_profile, "channel"}
+                all_leases = studio_leases | {"generation"}
+
+                @contextmanager
+                def lease(name):
+                    held.add(name)
+                    try:
+                        yield
+                    finally:
+                        held.remove(name)
+
+                def assets(*_args):
+                    self.assertEqual(held, all_leases)
+                    phases.append("assets")
+                    return []
+
+                def community(*_args, **_kwargs):
+                    self.assertEqual(held, all_leases)
+                    phases.append("community")
+
+                def studio(_context, topic, _slot):
+                    self.assertEqual(held, all_leases if keep_generation else studio_leases)
+                    phases.append(f"studio:{topic}")
+
+                args = ["run", "--channel", channel, "--account", "legacy", "--topic", "Fixture",
+                        "--skip-comment-replies", "--upload-parallel", "1"]
+                if upload:
+                    args += ["--upload-account", upload]
+                parsed = parser.parse_args(args)
+                store = Mock()
+                store.generation_slots.side_effect = lambda: lease("generation")
+                store.profile_lock.side_effect = lambda name: lease(f"profile:{name}")
+                store.account.return_value = {"cdp_port": 9301}
+                with TemporaryDirectory() as root, ExitStack() as mocks:
+                    for replacement in (
+                        patch.object(cleanup, "before_run"),
+                        patch.object(cli.flow_profiles, "activate"),
+                        patch.object(batch.config, "RUNS", Path(root) / "runs"),
+                        patch.object(batch.config, "CHANNEL", channels.get(channel)),
+                        patch.object(cli.channels, "apply"),
+                        patch.object(accounts_store, "AccountStore", return_value=store),
+                        patch.object(account_commands, "apply_bound_account", return_value="legacy"),
+                        patch.object(service_jobs, "channel_lock", lambda _name: lease("channel")),
+                        patch.object(batch.runtime, "setup_profile"),
+                        patch.object(batch.runtime, "start_hidden_chrome"),
+                        patch.object(batch, "sync_playwright"),
+                        patch.object(batch.runtime, "connect_hidden", return_value=(Mock(), Mock())),
+                        patch.object(batch.runtime, "configure_downloads"),
+                        patch.object(batch.runtime, "configure_extension"),
+                        patch.object(batch.account, "ensure_channel"),
+                        patch.object(batch, "_refresh_catalog"),
+                        patch.object(batch.catalog, "fetch_creator_videos", return_value={}),
+                        patch.object(batch, "_asset_phase", side_effect=assets),
+                        patch.object(batch.community, "ensure_post", side_effect=community),
+                        patch.object(batch.pipeline, "upload_stage", side_effect=studio),
+                        patch.object(batch.logic, "write_records_markdown"),
+                        patch.object(batch, "_summary"),
+                    ):
+                        mocks.enter_context(replacement)
+                    parsed.func(parsed)
+                self.assertEqual(phases, ["assets", "community", "studio:Fixture"])
+                self.assertEqual(held, set())
 
 
 class RenderJobsTests(TestCase):
