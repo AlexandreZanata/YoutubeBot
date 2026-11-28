@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
@@ -134,7 +135,8 @@ def _upload_context(playwright, context, upload_cdp):
 def run_batch(count: int, parallel: int = 0, upload_cdp: int | None = None,
               start_date=None, topics: list[str] | None = None,
               upload_parallel: int = 2,
-              visual_mode: str = "static", *, skip_comment_replies: bool = False) -> list:
+              visual_mode: str = "static", *, skip_comment_replies: bool = False,
+              release_generation_slot: Callable[[], None] | None = None) -> list:
     from . import channels
     if visual_mode != "static":
         from .shorts_video.models import assert_shorts_scope
@@ -186,6 +188,9 @@ def run_batch(count: int, parallel: int = 0, upload_cdp: int | None = None,
             community.ensure_post(upload_context, topics, art_context=context)
         except Exception as error:
             log(f"community post warning: {error}")
+        if release_generation_slot is not None:
+            release_generation_slot()
+            log("generation slot released before Studio uploads")
         failed_topics = {topic for topic, _error in asset_failures}
         jobs = [(topic, slot) for topic, slot in zip(topics, slots)
                 if topic not in failed_topics]

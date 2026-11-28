@@ -329,26 +329,30 @@ def command_run(args) -> None:
         upload_cdp = store.account(args.upload_account)["cdp_port"]
     selected = apply_bound_account(args.channel, args.account)
     with contextlib.ExitStack() as stack:
+        generation = stack.enter_context(contextlib.ExitStack())
         # The legacy profile is the shared generation browser: concurrent channel
         # batches bound it through generation slots instead of one exclusive lock.
         if selected == "legacy":
-            stack.enter_context(store.generation_slots())
+            generation.enter_context(store.generation_slots())
         else:
             stack.enter_context(store.profile_lock(selected))
         upload_profile = args.upload_account or (selected if not args.upload_cdp else None)
         if upload_profile and (upload_profile != selected or selected == "legacy"):
             stack.enter_context(store.profile_lock(upload_profile))
         stack.enter_context(channel_lock(args.channel))
-        if args.upload_account and args.upload_account != selected:
+        separate_upload = bool(args.upload_account and args.upload_account != selected)
+        if separate_upload:
             store.activate(args.upload_account)
             runtime.start_hidden_chrome()
             store.activate(selected)
         runtime.start_hidden_chrome()
+        release_slot = generation.close if selected == "legacy" and separate_upload else None
         try:
             failures = run_batch(
                 args.count, args.parallel, upload_cdp or None, start_date,
                 args.topic or None, args.upload_parallel,
                 skip_comment_replies=args.skip_comment_replies,
+                release_generation_slot=release_slot,
             )
         except RuntimeError as error:
             print(f"[ytbot] {error}")
