@@ -39,6 +39,7 @@ retry the Codex thumbnail.
 | Details do not persist on a draft | title/description revert on the edit page | schedule first, then re-apply the details on the scheduled video | Never edit a draft inline; the wizard is the only editable surface |
 | Draft scheduled without a custom thumbnail | a recovery used the upload dialog and skipped the details pass | `video_details.apply_thumbnail` on the edit page and save | Reapply before the slot; never schedule a recovered draft without it |
 | Description empty | edit-page description empty | Same details pass | Block; regenerate metadata |
+| Description starts with hashtags | generated browser output omits the description heading | Preserve the prose between the three title options and hashtags | Verify against the saved `metadata.txt` before uploading |
 | SEO tags empty | `input[aria-label=Tags]` empty | Description keeps the `TAGS:` line; report tags separately | Fill tags manually when the UI allows |
 | Thumbnail missing/invalid | preflight fails | Stop; retry the Codex thumbnail | Regenerate the run thumbnail |
 | Thumbnail upload missing | no `studiothumbnail` 200 | Never save early; `UploadBlocked` | Retry the details pass |
