@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 from . import config, logic, runtime, upload_dialog, upload_guard, upload_staging, video_details
@@ -96,7 +98,34 @@ def lookup_video_id(context, title: str, timeout: int = 90) -> str:
     return ""
 
 
+def _check_new_upload(run_dir: Path) -> Path:
+    attempt = run_dir / "upload-attempt.json"
+    if os.path.lexists(run_dir / "upload.json") or os.path.lexists(attempt):
+        raise upload_guard.UploadBlocked(
+            "upload already recorded or unconfirmed; use the existing Studio draft before retrying")
+    return attempt
+
+
+def _record_upload_attempt(run_dir: Path, title: str) -> None:
+    attempt = _check_new_upload(run_dir)
+    try:
+        descriptor = os.open(attempt, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    except FileExistsError:
+        raise upload_guard.UploadBlocked("another attempt already selected the upload file") from None
+    with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+        json.dump({"channelId": config.CHANNEL_ID, "title": title,
+                   "startedAt": datetime.now(timezone.utc).isoformat(timespec="seconds")}, handle)
+        handle.flush()
+        os.fsync(handle.fileno())
+    directory = os.open(run_dir, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(directory)
+    finally:
+        os.close(directory)
+
+
 def open_upload(context, run_dir: Path, meta: dict, require_id: bool = True):
+    _check_new_upload(run_dir)
     page = context.new_page()
     page.goto(config.STUDIO_UPLOAD, timeout=90000)
     _clear_backdrops(page)
@@ -117,6 +146,7 @@ def open_upload(context, run_dir: Path, meta: dict, require_id: bool = True):
     page.wait_for_selector('input[type=file][name="Filedata"]', state="attached", timeout=60000)
     try:
         with upload_staging.staged_upload(run_dir) as upload_file:
+            _record_upload_attempt(run_dir, meta["title"])
             upload_dialog.set_file_input(page, str(upload_file))
             page.wait_for_selector("#textbox", state="attached", timeout=120000)
             page.wait_for_timeout(4000)
