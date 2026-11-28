@@ -38,9 +38,10 @@ processed videos so two Shorts in the same batch do not reuse the same target.
 
 Every Short generates its own 1080x1920 image from that story's subject and place. Never reuse
 a background, character or composition from another Short. The image request leads with the
-topic and asks for a scene specific to it; after generation the bot compares a perceptual
-signature with the channel's other Shorts and, when a new image is too similar, keeps the old
-attempt and generates a different scene once.
+topic and asks for a scene specific to it. After generation, the bot checks each image's
+16×16 brightness signature against the channel's other Shorts. The bot keeps the old attempt
+and generates a different scene once when fewer than 24 brightness bits and fewer than 96
+horizontal edge bits differ.
 
 Zaflas is the only Portuguese channel. A short script that comes back in English is rejected
 and rewritten once; a second English result fails the asset before audio, render or upload.

@@ -78,7 +78,42 @@ class FaithShortsTests(unittest.TestCase):
             image2 = Image.new("RGB", (108, 192), "gray")
             image2.paste("white", (0, 96, 108, 192))
             image2.save(second / "thumbnail.png")
-            self.assertIsNone(faith_shorts.similar_background(root, first))
+            with patch.object(faith_shorts, "_background_edge_signature") as edges:
+                self.assertIsNone(faith_shorts.similar_background(root, first))
+            edges.assert_not_called()
+
+    def test_background_check_distinguishes_shapes_with_the_same_coarse_brightness(self):
+        from PIL import Image
+
+        ridge = (0, 14, 28, 42, 56, 70, 56, 42, 28, 14, 0, 14, 28, 42, 56, 70, 84)
+
+        def save_pattern(path, profile):
+            image = Image.new("L", (17, 16))
+            image.putdata([value + (140 if row < 8 else 0)
+                           for row in range(16) for value in profile])
+            image.resize((170, 320), Image.Resampling.NEAREST).save(path)
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            previous = root / "previous"
+            current = root / "current"
+            previous.mkdir()
+            current.mkdir()
+            original = previous / "thumbnail.png"
+            candidate = current / "thumbnail.png"
+            save_pattern(original, ridge)
+            save_pattern(candidate, [84 - value for value in ridge])
+            self.assertEqual(faith_shorts.background_signature(original),
+                             faith_shorts.background_signature(candidate))
+            self.assertIsNone(faith_shorts.similar_background(root, current))
+
+            near = [value + 5 for value in ridge]
+            near[8] = 54
+            save_pattern(candidate, near)
+            edge_distance = (faith_shorts._background_edge_signature(original) ^
+                             faith_shorts._background_edge_signature(candidate)).bit_count()
+            self.assertGreater(edge_distance, 0)
+            self.assertEqual(faith_shorts.similar_background(root, current), original)
 
     def test_each_channel_has_a_topic_queue(self):
         for spec in faith_shorts.CHANNELS.values():

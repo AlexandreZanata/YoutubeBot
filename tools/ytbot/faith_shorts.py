@@ -429,19 +429,38 @@ def background_signature(path: Path) -> int:
     return sum(1 << index for index, value in enumerate(pixels) if value > mean)
 
 
+def _background_edge_signature(path: Path) -> int:
+    from PIL import Image
+
+    with Image.open(path) as image:
+        pixels = image.convert("L").resize((17, 16), Image.Resampling.LANCZOS).tobytes()
+    signature = 0
+    for row in range(16):
+        for column in range(16):
+            offset = row * 17 + column
+            if pixels[offset] > pixels[offset + 1]:
+                signature |= 1 << (row * 16 + column)
+    return signature
+
+
 def similar_background(root: Path, run_dir: Path, limit: int = 24) -> Path | None:
     current = run_dir / "thumbnail.png"
     if not current.is_file():
         return None
     signature = background_signature(current)
+    edges = None
     for other in root.glob("*/thumbnail.png"):
         if other.parent == run_dir or not other.is_file():
             continue
         try:
-            distance = (signature ^ background_signature(other)).bit_count()
+            if (signature ^ background_signature(other)).bit_count() >= limit:
+                continue
+            if edges is None:
+                edges = _background_edge_signature(current)
+            edge_distance = (edges ^ _background_edge_signature(other)).bit_count()
         except OSError:
             continue
-        if distance < limit:
+        if edge_distance < 96:
             return other
     return None
 
