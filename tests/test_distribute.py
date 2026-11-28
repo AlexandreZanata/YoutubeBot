@@ -63,7 +63,9 @@ class CommentRepliesTests(unittest.TestCase):
         comments.assert_not_called()
 
     def test_shorts_distribution_skips_inbox_and_starts_production(self):
-        with patch.object(shorts_distribute, "plan_distribution", return_value={"zaflas": 1}), \
+        plan = dict.fromkeys(shorts_distribute.SHORTS_CHANNELS, 0)
+        plan["zaflas"] = 1
+        with patch.object(shorts_distribute, "plan_distribution", return_value=plan), \
              patch.object(shorts_distribute.subprocess, "run", return_value=Mock(returncode=0)) as run, \
              patch("tools.ytbot.comments.answer_all") as comments:
             self.assertEqual(shorts_distribute.run_distribution(1, skip_comment_replies=True), [])
