@@ -103,8 +103,8 @@ def image_data_url(page) -> str | None:
 
 
 def generate_thumbnail(context, run_dir: Path, style: str = "dense", timeout: int = 1200,
-                       variation: str = "") -> Path | None:
-    if codex_media.available():
+                       variation: str = "", *, browser_only: bool = False) -> Path | None:
+    if not (browser_only or config.BROWSER_IMAGES) and codex_media.available():
         for attempt in range(2):
             try:
                 thumb = codex_media.generate_thumbnail(run_dir, style, variation)

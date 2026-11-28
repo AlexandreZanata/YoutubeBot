@@ -5,6 +5,10 @@ ChatGPT remains the article and Read aloud path. Sign in to the owner's installe
 no separate image API key is required. The Codex build/account must expose its native
 image-generation tool. This was verified on the work PC with codex-cli 0.169.0-alpha.11.1.
 
+`run --browser-images` and `distribute --browser-images` select the signed-in generation
+Chrome profile for new long-form thumbnails and Community artwork. The existing provider
+selection still applies to topics and metadata. Resumed runs reuse their saved assets.
+
 The coordinator is **gpt-6.1-terra, reasoning effort low**. The owner can instead choose
 **gpt-6-luna, low** in the account window's **Codex · temas, thumbnails e metadados** selector.
 The coordinator sends the request; the native image-generation engine produces the image.

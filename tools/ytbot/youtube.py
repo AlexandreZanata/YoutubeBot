@@ -5,11 +5,11 @@ from __future__ import annotations
 import json
 import os
 import re
-import shutil
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
-from . import config, logic, runtime, upload_dialog, upload_guard, video_details
+from . import account, config, logic, runtime, upload_dialog, upload_guard, upload_staging, video_details
 
 
 def log(message: str) -> None:
@@ -98,46 +98,66 @@ def lookup_video_id(context, title: str, timeout: int = 90) -> str:
     return ""
 
 
+def _check_new_upload(run_dir: Path) -> Path:
+    attempt = run_dir / "upload-attempt.json"
+    if os.path.lexists(run_dir / "upload.json") or os.path.lexists(attempt):
+        raise upload_guard.UploadBlocked(
+            "upload already recorded or unconfirmed; use the existing Studio draft before retrying")
+    return attempt
+
+
+def _record_upload_attempt(run_dir: Path, title: str) -> None:
+    attempt = _check_new_upload(run_dir)
+    try:
+        descriptor = os.open(attempt, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    except FileExistsError:
+        raise upload_guard.UploadBlocked("another attempt already selected the upload file") from None
+    with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+        json.dump({"channelId": config.CHANNEL_ID, "title": title,
+                   "startedAt": datetime.now(timezone.utc).isoformat(timespec="seconds")}, handle)
+        handle.flush()
+        os.fsync(handle.fileno())
+    directory = os.open(run_dir, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(directory)
+    finally:
+        os.close(directory)
+
+
 def open_upload(context, run_dir: Path, meta: dict, require_id: bool = True):
+    _check_new_upload(run_dir)
     page = context.new_page()
-    page.goto(config.STUDIO_UPLOAD, timeout=90000)
-    _clear_backdrops(page)
-    runtime.select_channel(page)
-    upload_guard.page_blocked(page)
-    opened = False
-    for name in ("Criar", "Create"):
-        button = page.get_by_role("button", name=name, exact=True)
-        if button.count():
-            button.first.evaluate("el => el.click()")
-            opened = True
-            break
-    if not opened:
-        raise RuntimeError("Studio Create button was not found")
-    page.wait_for_timeout(1200)
-    click_text(page, ["Enviar vídeos", "Upload videos"])
-    page.wait_for_timeout(1500)
-    page.wait_for_selector('input[type=file][name="Filedata"]', state="attached", timeout=60000)
-    staging = config.ROOT / ".local/ytbot/upload-tmp"
-    staging.mkdir(parents=True, exist_ok=True)
-    upload_file = staging / f"upload-{run_dir.name}.mp4"
-    upload_file.unlink(missing_ok=True)
     try:
-        os.link(run_dir / "video.mp4", upload_file)
-    except OSError:
-        # Different filesystem or a filesystem without hard links.
-        shutil.copy2(run_dir / "video.mp4", upload_file)
-    upload_dialog.set_file_input(page, str(upload_file))
-    page.wait_for_selector("#textbox", state="attached", timeout=120000)
-    page.wait_for_timeout(4000)
-    upload_dialog.fill_editable(page, 0, meta["title"])
-    upload_dialog.fill_editable(page, 1, meta["description"])
-    try:
-        upload_dialog.answer_audience(page)
-        log("audience set to not made for kids")
-    except Exception as error:
-        log(f"audience pending on the draft: {error}")
-    try:
-        upload_guard.wait_upload(page)
+        page.goto(config.STUDIO_UPLOAD, timeout=90000)
+        _clear_backdrops(page)
+        runtime.select_channel(page)
+        upload_guard.page_blocked(page)
+        account.verify_channel_identity(page.url, config.CHANNEL_ID)
+        for name in ("Criar", "Create"):
+            button = page.get_by_role("button", name=name, exact=True)
+            if button.count():
+                button.first.evaluate("el => el.click()")
+                break
+        else:
+            raise RuntimeError("Studio Create button was not found")
+        page.wait_for_timeout(1200)
+        click_text(page, ["Enviar vídeos", "Upload videos"])
+        page.wait_for_timeout(1500)
+        page.wait_for_selector('input[type=file][name="Filedata"]', state="attached", timeout=60000)
+        with upload_staging.staged_upload(run_dir) as upload_file:
+            _record_upload_attempt(run_dir, meta["title"])
+            upload_dialog.set_file_input(page, str(upload_file))
+            page.wait_for_selector("#textbox", state="attached", timeout=120000)
+            dialog_seen = upload_guard.upload_dialog_visible(page)
+            page.wait_for_timeout(4000)
+            upload_dialog.fill_editable(page, 0, meta["title"])
+            upload_dialog.fill_editable(page, 1, meta["description"])
+            try:
+                upload_dialog.answer_audience(page)
+                log("audience set to not made for kids")
+            except Exception as error:
+                log(f"audience pending on the draft: {error}")
+            upload_guard.wait_upload(page, dialog_seen=dialog_seen)
         try:
             upload_dialog.ensure_title(page, meta["title"])
         except Exception as error:
@@ -150,8 +170,6 @@ def open_upload(context, run_dir: Path, meta: dict, require_id: bool = True):
     except Exception:
         page.close()
         raise
-    finally:
-        upload_file.unlink(missing_ok=True)
     log(f"uploaded video id: {video_id}")
     return page, video_id
 
@@ -277,6 +295,8 @@ def schedule_existing(context, run_dir, result: dict, slot) -> dict:
         page = open_upload_dialog(context, result["videoId"], title)
         try:
             upload_dialog.schedule_in_dialog(page, slot)
+        except upload_dialog.ChecksPending:
+            raise
         except Exception as error:
             log(f"schedule attempt {attempt + 1} failed: {error}")
         finally:

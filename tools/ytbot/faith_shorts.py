@@ -3,14 +3,19 @@
 from __future__ import annotations
 
 import json
+import re
+import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from datetime import date, datetime, time as dtime, timedelta
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-from . import account, assets, catalog, channels, chat, config, logic, render, runtime, youtube
+from . import account, assets, catalog, channels, chat, config, gemini, logic, render, runtime, youtube
 from .accounts_store import AccountStore
+from .service_jobs import channel_lock
 
 CHANNELS = {
     "reflection": {
@@ -398,20 +403,19 @@ def occupied_slots(root: Path) -> set[tuple[int, int, int, int]]:
 def short_slots(count: int, hours: tuple[int, ...], start: date,
                 skip: int = 0,
                 occupied: set[tuple[int, int, int, int]] | None = None,
-                interval_days: int = 1) -> list[datetime]:
+                interval_days: int = 1, *, now: datetime | None = None) -> list[datetime]:
     slots = []
     day = start
-    index = 0
+    earliest = (now or datetime.now()) + timedelta(minutes=config.MIN_LEAD_MINUTES)
     while len(slots) < count + skip:
         for hour in hours:
             slot = datetime.combine(day, dtime(hour=hour))
-            if slot > datetime.now() + timedelta(minutes=60) and not (
+            if slot > earliest and not (
                     occupied and (slot.year, slot.month, slot.day, slot.hour) in occupied):
                 slots.append(slot)
                 if len(slots) == count + skip:
                     return slots[skip:]
         day += timedelta(days=interval_days)
-        index += 1
     return slots
 
 
@@ -425,62 +429,164 @@ def background_signature(path: Path) -> int:
     return sum(1 << index for index, value in enumerate(pixels) if value > mean)
 
 
+def _background_edge_signature(path: Path) -> int:
+    from PIL import Image
+
+    with Image.open(path) as image:
+        pixels = image.convert("L").resize((17, 16), Image.Resampling.LANCZOS).tobytes()
+    signature = 0
+    for row in range(16):
+        for column in range(16):
+            offset = row * 17 + column
+            if pixels[offset] > pixels[offset + 1]:
+                signature |= 1 << (row * 16 + column)
+    return signature
+
+
 def similar_background(root: Path, run_dir: Path, limit: int = 24) -> Path | None:
     current = run_dir / "thumbnail.png"
     if not current.is_file():
         return None
     signature = background_signature(current)
+    edges = None
     for other in root.glob("*/thumbnail.png"):
         if other.parent == run_dir or not other.is_file():
             continue
-        if bin(signature ^ background_signature(other)).count("1") < limit:
+        try:
+            if (signature ^ background_signature(other)).bit_count() >= limit:
+                continue
+            if edges is None:
+                edges = _background_edge_signature(current)
+            edge_distance = (edges ^ _background_edge_signature(other)).bit_count()
+        except OSError:
+            continue
+        if edge_distance < 96:
             return other
     return None
 
 
-def ensure_unique_background(gen, run_dir: Path, root: Path) -> None:
-    """Every Short owns one image; a near-duplicate is replaced once."""
-    for _attempt in range(2):
-        duplicate = similar_background(root, run_dir)
-        if duplicate is None:
-            return
-        log(f"background too similar to {duplicate.parent.name}; generating a new scene")
-        stamp = int(time.time())
-        (run_dir / "thumbnail.png").rename(run_dir / f"thumbnail-similar-{stamp}.png")
-        state = run_dir / ".codex-media" / "thumbnail"
-        if state.is_dir():
-            state.rename(state.with_name(f"thumbnail-attempt-{stamp}"))
-        assets.generate_thumbnail(
-            gen, run_dir, "short-background",
-            variation="Create a clearly different scene from the previous attempt: change the "
-                      "place, the objects, the light and the composition.")
+def ensure_unique_background(gen, run_dir: Path, root: Path, *, regenerate=None) -> None:
+    """Keep a near-duplicate attempt and generate one different scene."""
+    duplicate = similar_background(root, run_dir)
+    if duplicate is None:
+        return
+    log(f"background too similar to {duplicate.parent.name}; generating a new scene")
+    stamp = time.time_ns()
+    (run_dir / "thumbnail.png").rename(run_dir / f"thumbnail-similar-{stamp}.png")
+    state = run_dir / ".codex-media" / "thumbnail"
+    if state.is_dir():
+        state.rename(state.with_name(f"thumbnail-attempt-{stamp}"))
+    variation = ("Create a clearly different scene from the previous attempt: change the "
+                 "place, the objects, the light and the composition.")
+    if regenerate is None:
+        assets.generate_thumbnail(gen, run_dir, "short-background", variation=variation)
+    else:
+        regenerate(variation)
     if similar_background(root, run_dir) is not None:
-        log("background still resembles another Short; kept for review")
+        raise RuntimeError("the replacement background is also too similar to another Short")
+
+
+def _validate_script(text: str, language: str) -> str:
+    words = len(text.split())
+    if not 60 <= words <= 180:
+        raise RuntimeError(f"short narration has an unexpected length ({words} words)")
+    if language == "pt-BR":
+        if not chat.is_brazilian_portuguese(text):
+            raise RuntimeError("short narration is not in Brazilian Portuguese")
+    else:
+        english = {"the", "and", "you", "your", "was", "were", "with", "this", "from", "of", "in"}
+        words_in_text = set(re.findall(r"[a-z]+", text.lower()))
+        if len(english & words_in_text) < 3 or chat.is_brazilian_portuguese(text):
+            raise RuntimeError("short narration is not in English")
+    return text
 
 
 def generate_script(page, topic: str, run_dir: Path) -> str:
+    if config.CHANNEL and config.CHANNEL.language == "pt-BR":
+        return chat.generate_short(page, topic, run_dir)
     page.goto(config.GPT_URL, timeout=90000)
     page.wait_for_timeout(7000)
     chat.dismiss_notice(page)
+    chat.ensure_logged_in(page)
     header = config.prompt("shorts.txt")
-    language = config.CHANNEL.language if config.CHANNEL else "en"
-    if language == "pt-BR":
-        header += ("\n\nIDIOMA OBRIGATÓRIO: português do Brasil. Escreva todo o texto falado "
-                   "nesse idioma, sem nenhuma palavra em inglês. Responda apenas com a narração.")
-    else:
-        header += ("\n\nMANDATORY NARRATION LANGUAGE: English. Write the entire spoken short in "
-                   "English, regardless of the operator message or the browser language. Return "
-                   "only the narration text.")
+    header += ("\n\nMANDATORY NARRATION LANGUAGE: English. Write the entire spoken short in "
+               "English, regardless of the operator message or the browser language. Return "
+               "only the narration text.")
     chat.send_text(page, header + "\n\nTheme: " + topic)
     log(f"script prompt sent: {topic}")
     chat.wait_for_assistant(page)
-    text = chat.clean_article(chat.copy_last(page))
-    words = len(text.split())
-    if words < 60 or words > 180:
-        raise RuntimeError(f"short narration has an unexpected length ({words} words)")
+    text = _validate_script(chat.clean_article(chat.copy_last(page)), "en")
     (run_dir / "short.txt").write_text(text, encoding="utf-8")
-    log(f"short saved: {len(text)} chars, {words} words")
+    log(f"short saved: {len(text)} chars, {len(text.split())} words")
     return text
+
+
+def _gemini_fallback(stages: set[str], stage: str, error: Exception) -> None:
+    if isinstance(error, gemini.GeminiProfileUnavailableError):
+        stages.clear()
+        log("Gemini profile unavailable; using ChatGPT web for the rest of this channel batch")
+    elif isinstance(error, gemini.GeminiCaptureUnavailableError):
+        stages.discard("narration")
+        log("Gemini audio capture unavailable; using ChatGPT web narration for this channel batch")
+    log(f"Gemini {stage} failed ({error}); using ChatGPT web")
+
+
+def _generate_narration(gen, playwright, topic: str, run_dir: Path, stages: set[str]) -> str:
+    if "narration" in stages:
+        language = config.CHANNEL.language if config.CHANNEL else "en"
+        try:
+            text = _validate_script(chat.clean_article(
+                gemini.generate_script(topic, language, playwright=playwright)), language)
+            (run_dir / "short.txt").write_text(text, encoding="utf-8")
+            gemini.read_aloud(text, run_dir / "narration.aac", playwright=playwright)
+            log(f"Gemini short saved: {len(text.split())} words")
+            return text
+        except Exception as error:
+            _gemini_fallback(stages, "narration", error)
+    page = gen.new_page()
+    try:
+        text = generate_script(page, topic, run_dir)
+        chat.capture_audio(page, gen, run_dir)
+        return text
+    finally:
+        page.close()
+
+
+def _gemini_background(playwright, brief: str, variation: str, run_dir: Path) -> None:
+    from PIL import Image, ImageOps
+
+    with tempfile.TemporaryDirectory(dir=run_dir) as temporary:
+        raw = Path(temporary) / "generated.png"
+        gemini.generate_image(f"{brief}\n\n{variation}", raw, playwright=playwright)
+        with Image.open(raw) as master:
+            if master.width >= master.height:
+                raise gemini.GeminiUnavailableError("Gemini image is not portrait")
+            final = ImageOps.fit(master.convert("RGB"), (1080, 1920),
+                                 Image.Resampling.LANCZOS)
+            final.save(raw, format="PNG", optimize=True)
+        raw.replace(run_dir / "thumbnail.png")
+
+
+def _generate_background(gen, playwright, topic: str, text: str, run_dir: Path,
+                         root: Path, stages: set[str], *, browser_only: bool) -> None:
+    use_gemini = "background" in stages
+
+    def generate(variation=""):
+        nonlocal use_gemini
+        if use_gemini:
+            brief = (f"{topic}\n\n{config.prompt('shorts_background.txt')}\n\n"
+                     f"Story context: {text[:400]}\n\nGenerate the final image now.")
+            try:
+                _gemini_background(playwright, brief, variation, run_dir)
+                return
+            except Exception as error:
+                _gemini_fallback(stages, "background", error)
+                use_gemini = False
+        assets.generate_thumbnail(gen, run_dir, "short-background", variation=variation,
+                                  browser_only=browser_only)
+
+    generate()
+    ensure_unique_background(gen, run_dir, root, regenerate=generate)
 
 
 def metadata(topic: str, text: str, spec: dict | None = None) -> dict:
@@ -583,11 +689,94 @@ def link_related_video(context, video_id: str, title: str) -> bool:
                 break
         page.evaluate("()=>document.querySelector('#save')?.click()")
         page.wait_for_timeout(4000)
-        page.reload()
+        page.reload(wait_until="domcontentloaded")
         page.wait_for_timeout(7000)
         return title[:40] in " ".join(page.locator("body").inner_text().split())
     finally:
         page.close()
+
+
+def queued_topics(channel_slug: str, root: Path, start_index: int = 0) -> list[str]:
+    """Return distinct topics with no existing production attempt."""
+    topics = {}
+    for topic in CHANNELS[channel_slug]["topics"][start_index:]:
+        key = logic.slug(topic)
+        run_dir = root / key
+        if not any((run_dir / name).exists()
+                   for name in ("topic.txt", "record.json", "upload.json")):
+            topics.setdefault(key, topic)
+    return list(topics.values())
+
+
+def _open_studio(cdp_port):
+    playwright = sync_playwright().start()
+    try:
+        browser = playwright.chromium.connect_over_cdp(f"http://127.0.0.1:{cdp_port}")
+        context = browser.contexts[0]
+        with runtime.defer_login_requests():
+            account.ensure_channel(context)
+            return playwright, browser, context, published_longs(context)
+    except Exception:
+        playwright.stop()
+        raise
+
+
+@contextmanager
+def _studio_connection(cdp_port):
+    with ThreadPoolExecutor(max_workers=1, thread_name_prefix="shorts-studio") as studio:
+        playwright, _browser, context, longs = studio.submit(_open_studio, cdp_port).result()
+        try:
+            yield studio, context, longs
+        finally:
+            studio.submit(playwright.stop).result()
+
+
+def _publish_short(context, run_dir, meta, slot, topic, started, longs, used_links):
+    with runtime.defer_login_requests():
+        result = youtube.upload_and_schedule_with_context(
+            context, run_dir, meta, slot, custom_thumbnail=False, end_screen=False)
+        video_id = result.get("videoId")
+        if not video_id or not result.get("scheduled"):
+            raise RuntimeError("Studio did not confirm the scheduled Short")
+        log(f"scheduled {topic} at {logic.slot_label(slot)} ({time.time() - started:.0f}s)")
+        if longs:
+            target = longs[len(used_links) % len(longs)]
+            try:
+                linked = link_related_video(context, video_id, target["title"])
+            except runtime.DeferredLogin:
+                raise
+            except Exception as error:
+                log(f"related video warning for {topic}: {error}")
+            else:
+                if linked:
+                    used_links.append(target["videoId"])
+                    log(f"related {video_id} -> {target['videoId']}")
+                else:
+                    log(f"related video not linked for {video_id}")
+
+
+def _record_failure(failures, topic, stage, error):
+    failures.append((topic, str(error)))
+    log(f"{stage} failure for {topic}: {error}")
+    detail = " ".join(str(error).split())
+    try:
+        with (config.DATA / "incidents.log").open("a", encoding="utf-8") as incidents:
+            incidents.write(f"{datetime.now().isoformat(timespec='seconds')} "
+                            f"faith-shorts {config.CHANNEL.slug} {stage} {topic}: {detail}\n")
+    except OSError as journal_error:
+        log(f"could not record Short incident: {journal_error}")
+
+
+def _finish_upload(pending, failures):
+    if pending is None:
+        return
+    topic, future = pending
+    try:
+        future.result()
+    except Exception as error:
+        _record_failure(failures, topic, "upload", error)
+        if isinstance(error, runtime.DeferredLogin):
+            raise
 
 
 def run(channel_slug: str, count: int = 5, start: date | None = None,
@@ -619,21 +808,14 @@ def run(channel_slug: str, count: int = 5, start: date | None = None,
     if effective_mode == "ai-video":
         assert_channel_policy(channel_slug, resolved)
 
-    topics = []
-    for candidate in list(spec["topics"])[start_index:]:
-        run_dir = config.DATA_DIR / "shorts" / logic.slug(candidate)
-        if (run_dir / "upload.json").is_file():
-            continue
-        topics.append(candidate)
-        if len(topics) == count:
-            break
+    root = config.DATA_DIR / "shorts"
+    topics = queued_topics(channel_slug, root, start_index)[:count]
     if len(topics) < count:
         raise RuntimeError(f"only {len(topics)} unused Short topics left for {channel_slug}")
     slots = short_slots(len(topics), spec["hours"],
                         start or (date.today() + timedelta(days=1)), skip_slots,
                         occupied_slots(config.DATA_DIR / "shorts"),
                         spec.get("interval_days", 1))
-    root = config.DATA_DIR / "shorts"
     if dry_run:
         for topic, slot in zip(topics, slots):
             run_dir = root / logic.slug(topic)
@@ -664,119 +846,85 @@ def run(channel_slug: str, count: int = 5, start: date | None = None,
         return []
 
     store = AccountStore()
-    store.activate(spec["upload"])
-    runtime.start_hidden_chrome()
-    upload_cdp = store.account(spec["upload"])["cdp_port"]
-    store.activate("legacy")
-    runtime.start_hidden_chrome()
+    upload_account = spec["upload"]
+    upload_cdp = store.account(upload_account)["cdp_port"]
     failures = []
-    with sync_playwright() as playwright:
+    with (
+        store.generation_slots(),
+        store.profile_lock(upload_account),
+        channel_lock(channel_slug),
+        sync_playwright() as playwright,
+    ):
+        store.activate(upload_account)
+        runtime.start_hidden_chrome()
+        store.activate("legacy")
+        runtime.start_hidden_chrome()
         gen_browser, gen = runtime.connect_hidden(playwright)
-        upload_browser = playwright.chromium.connect_over_cdp(f"http://127.0.0.1:{upload_cdp}")
-        up = upload_browser.contexts[0]
-        account.ensure_channel(up)
-        longs = published_longs(up)
-        used_links: list[str] = []
-        runtime.configure_downloads(gen_browser)
-        runtime.configure_extension(gen)
-        for topic, slot in zip(topics, slots):
-            run_dir = root / logic.slug(topic)
-            run_dir.mkdir(parents=True, exist_ok=True)
-            run_dir.chmod(0o700)
-            (run_dir / "topic.txt").write_text(topic, encoding="utf-8")
-            logic.set_run_field(run_dir, topic=topic)
-            started = time.time()
-            page = gen.new_page()
-            try:
-                if engine == "gemini":
-                    from . import gemini
-                    language = config.CHANNEL.language if config.CHANNEL else "en"
+        studio_opened = False
+        try:
+            with _studio_connection(upload_cdp) as (studio, up, longs):
+                studio_opened = True
+                used_links: list[str] = []
+                runtime.configure_downloads(gen_browser)
+                runtime.configure_extension(gen)
+                stages = {"narration", "background"} if engine == "gemini" else set()
+                pending = None
+                for topic, slot in zip(topics, slots):
+                    if pending is not None and pending[1].done():
+                        _finish_upload(pending, failures)
+                        pending = None
+                    run_dir = root / logic.slug(topic)
+                    run_dir.mkdir(parents=True, exist_ok=True)
+                    run_dir.chmod(0o700)
+                    (run_dir / "topic.txt").write_text(topic, encoding="utf-8")
+                    logic.set_run_field(run_dir, topic=topic)
+                    started = time.time()
                     try:
-                        text = gemini.generate_script(topic, language, playwright=playwright)
-                        (run_dir / "short.txt").write_text(text, encoding="utf-8")
-                        gemini.read_aloud(text, run_dir / "narration.aac",
-                                          playwright=playwright)
-                        log(f"gemini short saved: {len(text.split())} words")
-                    except Exception as gemini_error:
-                        log(f"Gemini failed ({gemini_error}); falling back to ChatGPT web")
-                        text = generate_script(page, topic, run_dir)
-                        chat.capture_audio(page, gen, run_dir)
-                else:
-                    text = generate_script(page, topic, run_dir)
-                    chat.capture_audio(page, gen, run_dir)
-            except Exception as error:
-                failures.append((topic, str(error)))
-                log(f"asset failure for {topic}: {error}")
-                page.close()
-                continue
-            finally:
-                try:
-                    page.close()
-                except Exception:
-                    pass
-            try:
-                if engine == "gemini":
-                    from . import gemini
-                    prompt = (
-                        f"Crie uma imagem vertical 9:16 cinematográfica para este Short: {topic}. "
-                        f"Cena: {text[:400]}. Sem texto, sem letras, sem marca d'água. "
-                        f"A imagem deve preencher um quadro 1080x1920.")
+                        text = _generate_narration(gen, playwright, topic, run_dir, stages)
+                    except Exception as error:
+                        _record_failure(failures, topic, "asset", error)
+                        continue
                     try:
-                        gemini.generate_image(prompt, run_dir / "thumbnail.png",
-                                              playwright=playwright)
-                    except Exception as gemini_error:
-                        log(f"Gemini image failed ({gemini_error}); using ChatGPT web")
-                        assets.generate_thumbnail(gen, run_dir, "short-background")
-                        ensure_unique_background(gen, run_dir, root)
-                else:
-                    assets.generate_thumbnail(gen, run_dir, "short-background")
-                    ensure_unique_background(gen, run_dir, root)
-                ai_result = None
-                if effective_mode == "ai-video":
-                    ai_result = render_ai_short(
-                        run_dir,
-                        channel_slug,
-                        topic,
-                        text,
-                        visual_mode=effective_mode,
-                        video_provider=video_provider,
-                        video_model=video_model,
-                        max_credits_per_short=max_credits,
-                        max_scenes=max_scenes,
-                        fallback_to_static=fallback_to_static,
-                        static_fallback_fn=render_short,
-                    )
-                else:
-                    render_short(run_dir)
-                meta = metadata(topic, text, spec)
-                if ai_result and ai_result.get("visual_mode") == "ai-video":
-                    meta["visual_mode"] = "ai-video"
-                    meta["video_provider"] = ai_result.get("provider", "")
-                    meta["video_model"] = ai_result.get("model", "")
-                    meta["synthetic_media_disclosure"] = bool(
-                        ai_result.get("synthetic_disclosure_required", True)
-                    )
-                (run_dir / "metadata.json").write_text(
-                    json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
-                youtube.upload_and_schedule_with_context(
-                    up, run_dir, meta, slot, custom_thumbnail=False, end_screen=False)
-                log(f"scheduled {topic} at {logic.slot_label(slot)} "
-                    f"({time.time() - started:.0f}s)")
-                try:
-                    upload = json.loads((run_dir / "upload.json").read_text(encoding="utf-8"))
-                    video_id = upload.get("videoId")
-                    if video_id and longs:
-                        target = longs[len(used_links) % len(longs)]
-                        if link_related_video(up, video_id, target["title"]):
-                            used_links.append(target["videoId"])
-                            log(f"related {video_id} -> {target['videoId']}")
+                        _generate_background(gen, playwright, topic, text, run_dir, root, stages,
+                                             browser_only=engine == "gemini")
+                        ai_result = None
+                        if effective_mode == "ai-video":
+                            ai_result = render_ai_short(
+                                run_dir,
+                                channel_slug,
+                                topic,
+                                text,
+                                visual_mode=effective_mode,
+                                video_provider=video_provider,
+                                video_model=video_model,
+                                max_credits_per_short=max_credits,
+                                max_scenes=max_scenes,
+                                fallback_to_static=fallback_to_static,
+                                static_fallback_fn=render_short,
+                            )
                         else:
-                            log(f"related video not linked for {video_id}")
-                except Exception as error:
-                    log(f"related video warning for {topic}: {error}")
-            except Exception as error:
-                failures.append((topic, str(error)))
-                log(f"upload/render failure for {topic}: {error}")
-    runtime.stop_hidden_chrome()
+                            render_short(run_dir)
+                        meta = metadata(topic, text, spec)
+                        if ai_result and ai_result.get("visual_mode") == "ai-video":
+                            meta["visual_mode"] = "ai-video"
+                            meta["video_provider"] = ai_result.get("provider", "")
+                            meta["video_model"] = ai_result.get("model", "")
+                            meta["synthetic_media_disclosure"] = bool(
+                                ai_result.get("synthetic_disclosure_required", True)
+                            )
+                        (run_dir / "metadata.json").write_text(
+                            json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+                    except Exception as error:
+                        _record_failure(failures, topic, "render", error)
+                        continue
+                    log(f"assets ready for {topic} ({time.time() - started:.0f}s)")
+                    _finish_upload(pending, failures)
+                    pending = (topic, studio.submit(_publish_short, up, run_dir, meta, slot,
+                                                    topic, started, longs, used_links))
+                _finish_upload(pending, failures)
+        except runtime.DeferredLogin as error:
+            if not studio_opened:
+                _record_failure(failures, channel_slug, "upload-profile", error)
+            store.activate(upload_account)
+            runtime.request_login(error.url, str(error))
     return failures
-

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import contextlib
+import fcntl
 import json
 import os
 import re
@@ -22,6 +24,7 @@ FLOW_URL = "https://labs.google/fx/tools/flow"
 FLOW_HOSTS = ("labs.google", "flow.google")
 FLOW_CDP_PORT = 9345
 FLOW_DISPLAY = ":94"
+FLOW_STATE_PATH = Path(".local/video-providers/google-flow")
 
 
 def log(message: str) -> None:
@@ -33,7 +36,7 @@ class FlowStore:
 
     def __init__(self, root: Path | None = None):
         self.root = private_directory(
-            root or (config.ROOT / ".local" / "video-providers" / "google-flow")
+            root or (config.ROOT / FLOW_STATE_PATH)
         )
 
     @property
@@ -141,9 +144,28 @@ def stop_flow_browser(store: FlowStore | None = None) -> None:
     store.pid_path.unlink(missing_ok=True)
 
 
+@contextlib.contextmanager
+def _browser_start_lock(store: FlowStore):
+    descriptor = os.open(store.root / "browser-start.lock",
+                         os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+    try:
+        try:
+            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise RuntimeError("the Google Flow browser is already starting") from None
+        yield
+    finally:
+        os.close(descriptor)
+
+
 def open_visible_login(store: FlowStore | None = None, url: str = FLOW_URL) -> int:
     """Open one visible dedicated browser window for owner login on Google Flow."""
     store = store or FlowStore()
+    with _browser_start_lock(store):
+        return _open_visible_login(store, url)
+
+
+def _open_visible_login(store: FlowStore, url: str) -> int:
     if cdp_alive(FLOW_CDP_PORT):
         if current_mode(store) == "hidden":
             stop_flow_browser(store)
@@ -224,16 +246,64 @@ def _start_display(store: FlowStore, display: str) -> None:
     raise RuntimeError("the Google Flow Xvfb display did not start in time")
 
 
+def _matches_profile(arguments: list[bytes], profile: Path) -> bool:
+    prefix = b"--user-data-dir="
+    return any(Path(os.fsdecode(arg[len(prefix):])).resolve() == profile
+               for arg in arguments if arg.startswith(prefix))
+
+
+def _flow_port_owner(profile: Path) -> bool:
+    port = os.fsencode(f"--remote-debugging-port={FLOW_CDP_PORT}")
+    owners = [arguments for _, arguments in runtime._browser_processes() if port in arguments]
+    return len(owners) == 1 and _matches_profile(owners[0], profile.resolve())
+
+
+def configured_flow_browser_running() -> bool:
+    """Inspect the configured profile and its CDP without starting Chrome."""
+    profile = config.ROOT / FLOW_STATE_PATH / "profile"
+    return (profile / "Default").is_dir() and cdp_alive() and _flow_port_owner(profile)
+
+
+def ensure_configured_flow_browser(url: str) -> int:
+    """Reuse or start the existing dedicated profile without changing its login."""
+    root = config.ROOT / FLOW_STATE_PATH
+    if not (root / "profile" / "Default").is_dir():
+        raise RuntimeError("the Google Flow profile is not configured")
+    pid = ensure_hidden_flow_browser(FlowStore(root), url=url, preserve_running=True)
+    if pid:
+        log("started hidden Chrome for the dedicated Gemini profile")
+    return pid
+
+
 def ensure_hidden_flow_browser(
     store: FlowStore | None = None,
     url: str = FLOW_URL,
     display: str = FLOW_DISPLAY,
+    *,
+    preserve_running: bool = False,
 ) -> int:
     store = store or FlowStore()
-    if cdp_alive(FLOW_CDP_PORT) and current_mode(store) == "hidden":
-        return 0
+    with _browser_start_lock(store):
+        return _ensure_hidden_flow_browser(store, url, display, preserve_running)
+
+
+def _ensure_hidden_flow_browser(store: FlowStore, url: str, display: str,
+                                preserve_running: bool) -> int:
+    profile = store.root / "profile"
     if cdp_alive(FLOW_CDP_PORT):
+        if preserve_running:
+            if not _flow_port_owner(profile):
+                raise RuntimeError("the Google Flow debug port belongs to an unverified browser")
+            return 0
+        if current_mode(store) == "hidden":
+            return 0
         stop_flow_browser(store)
+    if preserve_running:
+        canonical_profile = profile.resolve()
+        port = os.fsencode(f"--remote-debugging-port={FLOW_CDP_PORT}")
+        if any(port in arguments or _matches_profile(arguments, canonical_profile)
+               for _, arguments in runtime._browser_processes()):
+            raise RuntimeError("the Google Flow browser or debug port is already in use")
     if _running_pid(store):
         raise RuntimeError(
             "the Google Flow browser is still running without a debug port; close it and retry"
@@ -280,6 +350,8 @@ def ensure_hidden_flow_browser(
         if process.poll() is not None:
             raise RuntimeError("the hidden Google Flow browser exited before opening")
         if cdp_alive(FLOW_CDP_PORT):
+            if preserve_running and not _flow_port_owner(profile):
+                raise RuntimeError("the Google Flow debug port belongs to an unverified browser")
             return process.pid
         time.sleep(0.5)
     raise RuntimeError("the hidden Google Flow browser did not expose a debug port in time")
@@ -362,7 +434,7 @@ def check_flow_readiness(
 ) -> dict[str, Any]:
     """Return bounded public readiness info for Google Flow without exposing secrets."""
     if store is None and not probe_browser:
-        base = config.ROOT / ".local" / "video-providers" / "google-flow"
+        base = config.ROOT / FLOW_STATE_PATH
         if not (base / "profile" / "Default").is_dir():
             return {
                 "provider": "google-flow",

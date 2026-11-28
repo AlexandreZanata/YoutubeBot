@@ -5,6 +5,14 @@ that would previously last 30 minutes must end with a clear `UploadBlocked`, a r
 draft (video ID and slot) or a verified success. Never re-upload a video that already has
 an `upload.json` video ID; schedule the existing draft.
 
+Immediately before the file is handed to Studio, the bot writes a private
+`upload-attempt.json` with the channel, title and attempt time. If the run loses its
+connection before recording the video ID, reconcile the existing Studio draft by
+title and attempt time. An existing attempt with no `upload.json` blocks a new transfer.
+The attempt record stays with the run, including after successful scheduling. The bot
+verifies the exact Studio channel before opening the upload dialog. A failure while
+opening Studio or preparing the staged file leaves the run eligible for a retry.
+
 ## Preflight
 
 `upload_guard.preflight` checks before touching Studio:
@@ -25,17 +33,20 @@ retry the Codex thumbnail.
 | Page blank or Create/Upload missing | goto timeout or missing button | Retry the page once; log the URL | Stop; check Studio/session/layout |
 | Upload dialog does not open | no `#textbox`/draft dialog after `Editar rascunho` | Reopen the edit page or `?d=ud`; if a video ID exists, schedule it | Do not upload a second copy; report the ID |
 | Upload stuck | no `Envio concluído` for 15 minutes | Log every 60s; `UploadBlocked` | Check connection/Studio; record any ID |
+| Upload dialog closes during transfer | The previously visible wizard is absent from the page for three consecutive polls before a completion message | Report uncertainty and retain `upload-attempt.json` | Find the existing Studio draft before any retry |
 | Video ID missing | edit URL and share link both lack an ID | Poll both for 90 seconds; log the page URL | Open Studio content and find the draft |
 | Title becomes the filename | edit-page title differs after reload | `video_details` reapplies title/description and verifies | Block; fix in Studio manually |
+| Details or Related video verification stalls after Save | editor navigation reaches the video but a secondary page asset holds the full load event | Reopen through DOM readiness and check the saved fields | Verify the existing ID in Studio |
 | Details do not persist on a draft | title/description revert on the edit page | schedule first, then re-apply the details on the scheduled video | Never edit a draft inline; the wizard is the only editable surface |
 | Draft scheduled without a custom thumbnail | a recovery used the upload dialog and skipped the details pass | `video_details.apply_thumbnail` on the edit page and save | Reapply before the slot; never schedule a recovered draft without it |
 | Description empty | edit-page description empty | Same details pass | Block; regenerate metadata |
-| SEO tags empty | `input[aria-label=Tags]` empty | Description keeps the `TAGS:` line; report tags separately | Fill tags manually when the UI allows |
+| Description starts with hashtags | generated browser output omits the description heading | Preserve the prose between the three title options and hashtags | Verify against the saved `metadata.txt` before uploading |
+| SEO tags missing | Studio tag chips omit one or more requested tags | Accept documentary tag lists and comma-separated metadata, add the missing tags, and verify the chips after save | Retry details on the existing video ID |
 | Thumbnail missing/invalid | preflight fails | Stop; retry the Codex thumbnail | Regenerate the run thumbnail |
 | Thumbnail upload missing | no `studiothumbnail` 200 | Never save early; `UploadBlocked` | Retry the details pass |
 | Thumbnail still default | editor shows a different image after save | Reapply and verify the image | Stop; do not schedule without it |
 | Audience question rejected | `madeForKids` validation remains | Set both components + handler; verify | Leave the draft and report |
-| Checks do not finish | no `Verificações concluídas` | Wait at most 5 minutes; close and verify the slot | Leave the draft with video ID/slot; rerun later |
+| Checks do not finish | Studio still reports check progress | Wait at most 5 minutes and leave the recorded draft | Verify the completed checks and schedule the existing video ID |
 | Date picker changed | input absent, calendar present | `_set_date` supports both; verify the model | Block with the slot |
 | Done button label changed | `Concluir`/`Done`/`Publish` | Accept the known labels; click via JS | Block; inspect the dialog |
 | Video already scheduled | `scheduled_at` true | Return success; no dialog | None |

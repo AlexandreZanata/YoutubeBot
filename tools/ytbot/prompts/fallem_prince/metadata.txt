@@ -15,7 +15,9 @@ TITLE OPTIONS:
 2. [Title option 2]
 3. [Title option 3]
 
-[DESCRIPTION]
+DESCRIPTION:
+
+[Description prose]
 
 [5–8 HASHTAGS]
 

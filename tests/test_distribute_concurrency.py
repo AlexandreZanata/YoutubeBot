@@ -13,45 +13,51 @@ from tools.ytbot.accounts_store import AccountStore
 
 class GenerationSlotsTests(unittest.TestCase):
     def setUp(self):
-        self.store = AccountStore()
-        for index in range(4):
-            path = self.store.root / "locks" / f"generation-slot-{index}.lock"
-            if path.exists():
-                path.unlink()
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.store = AccountStore(Path(directory.name))
 
-    def test_two_batches_share_the_generation_browser_and_a_third_queues(self):
+    def test_queued_batch_takes_slot_one_while_slot_zero_is_still_held(self):
         both = threading.Barrier(2, timeout=30)
-        release = threading.Event()
+        release = [threading.Event(), threading.Event()]
         acquired = []
 
         def first_two():
-            with self.store.generation_slots() as slot:
+            with self.store.generation_slots(2) as slot:
                 acquired.append(slot)
-                both.wait()            # proves both slots are held at once
-                release.wait(timeout=30)
+                both.wait()
+                release[slot].wait(timeout=30)
 
         threads = [threading.Thread(target=first_two) for _ in range(2)]
         for thread in threads:
             thread.start()
-        deadline = time.time() + 30
-        while len(acquired) < 2 and time.time() < deadline:
-            time.sleep(0.1)
-        self.assertEqual(sorted(acquired), [0, 1])   # both slots held at once
-
         third = []
+
         def queued():
-            with self.store.generation_slots() as slot:
+            with self.store.generation_slots(2) as slot:
                 third.append(slot)
 
         waiter = threading.Thread(target=queued)
-        waiter.start()
-        time.sleep(1.0)
-        self.assertFalse(third)          # every slot busy: the third batch waits
-        release.set()
-        for thread in threads:
-            thread.join(timeout=30)
-        waiter.join(timeout=30)
-        self.assertEqual(third, [0])     # queued on slot 0 like the old exclusive lock
+        try:
+            deadline = time.monotonic() + 5
+            while len(acquired) < 2 and time.monotonic() < deadline:
+                time.sleep(0.05)
+            self.assertEqual(sorted(acquired), [0, 1])
+
+            waiter.start()
+            waiter.join(timeout=0.4)
+            self.assertTrue(waiter.is_alive())
+            self.assertEqual(third, [])
+            release[1].set()
+            waiter.join(timeout=3)
+            self.assertEqual(third, [1])
+        finally:
+            for event in release:
+                event.set()
+            for thread in threads:
+                thread.join(timeout=5)
+            if waiter.ident is not None:
+                waiter.join(timeout=5)
 
     def test_slot_count_env_is_bounded_to_one(self):
         with patch.dict("os.environ", {"YTBOT_GENERATION_SLOTS": "1"}):
@@ -105,6 +111,37 @@ class DistributionConcurrencyTests(unittest.TestCase):
              patch("tools.ytbot.comments.answer_all"):
             distribute.run_distribution(2, concurrency=1)
         self.assertEqual(max(peak), 1)
+
+    def test_queued_channels_wait_only_for_the_remaining_start_interval(self):
+        clock = 0
+        starts = []
+        durations = iter((0, 65, 5, 0))
+
+        def sleep(seconds):
+            nonlocal clock
+            clock += seconds
+
+        def run_channel(_slug, _amount, **_options):
+            starts.append(clock)
+            sleep(next(durations))
+            return 0
+
+        pool = unittest.mock.MagicMock()
+        pool.__enter__.return_value = pool
+        pool.submit.side_effect = lambda fn, *args: unittest.mock.Mock(
+            result=unittest.mock.Mock(return_value=fn(*args)))
+        plan = dict.fromkeys(list(channels.CHANNELS)[:4], 1)
+        with patch.object(distribute, "audit", return_value={}), \
+             patch.object(distribute, "audit_dates", return_value={}), \
+             patch.object(distribute, "allocate_by_date", return_value=plan), \
+             patch.object(distribute, "_run_channel", side_effect=run_channel), \
+             patch.object(distribute, "ThreadPoolExecutor", return_value=pool), \
+             patch.object(distribute.time, "monotonic", lambda: clock), \
+             patch.object(distribute.time, "sleep", sleep), \
+             patch("tools.ytbot.comments.answer_all") as comments:
+            self.assertEqual(distribute.run_distribution(4, skip_comment_replies=True), [])
+        self.assertEqual(starts, [0, 30, 95, 125])
+        comments.assert_not_called()
 
     def test_a_failed_channel_is_reported(self):
         def fake_run(command, cwd=None, stdout=None, stderr=None):

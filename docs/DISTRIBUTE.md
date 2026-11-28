@@ -10,7 +10,7 @@ where a block of new videos should be produced. The owner never has to pick the 
 3. Advances that channel's end date using its own slot hours and `interval_days`.
 4. Repeats until the requested count is allocated, so the channels that would run out first
    are extended before a channel with a long queue receives anything.
-5. Runs one batch per channel, in sequence, each with its own profile.
+5. Runs one batch per channel under the concurrency limit, each with its own upload profile.
 
 The allocation is a water fill by queue end date, not just by count: two channels with the
 same number of videos can end weeks apart, and the earlier one is served first. A channel with
@@ -21,9 +21,12 @@ a long queue can receive zero. That is intentional.
 ```bash
 python3 -m tools.ytbot distribute --count 20
 python3 -m tools.ytbot distribute --count 20 --dry-run
+python3 -m tools.ytbot distribute --count 20 --skip-comment-replies
 ```
 
 `--dry-run` prints the audit and the plan without generating anything.
+`--skip-comment-replies` skips the Studio inbox pass and passes the same flag to each
+channel's `run` command. Use it for a production-only run, or run `comments` separately.
 
 ## Audit
 
@@ -68,9 +71,16 @@ fully sequential plan). Isolation is preserved:
 
 - each channel batch keeps its own `channel_lock` and its own upload-profile lock;
 - the shared legacy generation browser is bounded by generation slot locks
-  (`YTBOT_GENERATION_SLOTS`, default 2): a third concurrent batch queues on a slot instead
-  of failing, exactly like the old exclusive lock;
-- channel starts are staggered 30 seconds so hidden Chrome and ChatGPT never race;
+  (`YTBOT_GENERATION_SLOTS`, default 2). A queued batch checks for a free slot every
+  quarter second while all slots are occupied;
+- a long batch with a separate named upload profile releases its legacy generation
+  slot after assets and the Community check. Its upload profile and channel locks
+  cover Studio uploads and scheduling. Batches that upload in the legacy profile
+  hold their generation slot through scheduling;
+- hidden Chrome and Xvfb startup is serialized across production processes. Once the
+  browser is ready, other batches can reuse it;
+- parallel channel starts are at least 30 seconds apart so hidden Chrome and ChatGPT
+  can initialize. A worker reaching the queue after that interval starts immediately;
 - each channel's full output goes to `.local/ytbot/distribute-<channel>.log`, and the plan
   log carries one `exit=` line per channel.
 

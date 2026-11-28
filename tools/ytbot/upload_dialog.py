@@ -9,6 +9,10 @@ from pathlib import Path
 from . import config, logic
 
 
+class ChecksPending(RuntimeError):
+    """Leave the existing Studio draft available for schedule recovery."""
+
+
 def answer_audience(page) -> None:
     if not page.locator('ytkc-made-for-kids-select').count():
         return
@@ -200,7 +204,7 @@ def schedule_in_dialog(page, slot) -> None:
     log("waiting for checks")
     import re
 
-    deadline = time.time() + 600
+    deadline = time.time() + 300
     started = time.time()
     while time.time() < deadline:
         body = page.locator("body").inner_text()
@@ -212,16 +216,13 @@ def schedule_in_dialog(page, slot) -> None:
         running = re.search(r"Verifica(?:ç|c)[aã]o\s+\d+%", body, re.I) is not None
         if done_enabled and (complete or not running):
             break
-        # Scheduling is allowed while a slow check is still finishing; don't
-        # block the whole queue for 15 minutes on a cosmetic progress label.
         if done_enabled and time.time() - started > 240:
-            log("checks still running; scheduling with the current result")
-            break
+            raise ChecksPending("Studio checks are still running; existing draft retained")
         if not page.locator("#step-badge-3").count() and not page.locator("#datepicker-trigger").count():
             raise RuntimeError("the dialog closed during checks")
         page.wait_for_timeout(5000)
     else:
-        raise RuntimeError("video checks did not finish")
+        raise ChecksPending("Studio checks did not finish; existing draft retained")
     log("setting schedule date")
     if not page.locator("#datepicker-trigger").count() and not page.locator("ytcp-date-picker input").count():
         page.evaluate("()=>{const e=[...document.querySelectorAll('*')].find(x=>x.children.length===0 && ['Programar','Schedule'].includes((x.innerText||'').trim())); if(e){const c=e.closest('#second-container')||e.parentElement; if(c)c.click()}}")

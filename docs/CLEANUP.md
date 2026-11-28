@@ -8,7 +8,7 @@ batch calls the cleanup rule before it touches a browser, a render or Studio.
 | Target | Detail |
 | --- | --- |
 | Trash | everything under `~/.local/share/Trash/files` and `info` |
-| Upload staging | leftovers in `.local/ytbot/upload-tmp` |
+| Upload staging | leftovers in `.local/ytbot/upload-tmp` when no file handoffs are active |
 | Scheduled media | `video.mp4`, `narration.wav`, `thumbnail.frame.png` and `upload-*.mp4` in runs whose `upload.json` has `scheduled: true` and a video ID |
 | Build cache | `~/.cache/go-build` when the free space is below 20 GB |
 
@@ -44,6 +44,6 @@ the end.
 ## Integration
 
 `command_run` and `command_shorts` call `cleanup.before_run()` before starting. The
-distribution mode calls the normal `run` command, so it inherits the rule. The cleanup is
-idempotent and does not need a lock: it only touches runs that already have a scheduled
-upload record.
+distribution mode calls the normal `run` command, so it inherits the rule. Each upload keeps
+a shared staging lock until Studio confirms the file transfer and uses its own staging
+filename. Cleanup tries an exclusive lock and skips staging while those transfers are active.

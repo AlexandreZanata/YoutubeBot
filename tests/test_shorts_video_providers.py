@@ -514,8 +514,7 @@ class StoryboardCreditsAndResumablePipelineTests(unittest.TestCase):
         plan = {slug: 0 for slug in shorts_distribute.SHORTS_CHANNELS}
         plan.update({"zaflas": 1, "sepia-atlas": 1})
         with (
-            patch.object(shorts_distribute, "scheduled_shorts", return_value=0),
-            patch.object(shorts_distribute, "allocate", return_value=plan),
+            patch.object(shorts_distribute, "plan_distribution", return_value=plan),
             patch("tools.ytbot.comments.answer_all"),
             patch.object(shorts_distribute.subprocess, "run", side_effect=fake_run),
         ):

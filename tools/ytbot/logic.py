@@ -58,7 +58,16 @@ def parse_metadata(text: str) -> dict:
         raise ValueError("metadata has no title options")
     title = strip_dashes(titles[0].strip(), title=True)
     match = re.search(r"DESCRIPTION:\s*(.*?)(?:\n\s*\\?#|\n\s*TAGS:)", text, re.S | re.I)
-    description = strip_dashes(match.group(1).strip()) if match else ""
+    description = match.group(1).strip() if match else ""
+    if not description:
+        heading = re.search(r"^TITLE OPTIONS:[ \t]*$", text, re.M | re.I)
+        if heading:
+            body = re.split(r"\n[ \t]*(?=#|TAGS:)", text[heading.end():], maxsplit=1, flags=re.I)[0]
+            lines = body.splitlines()
+            content_lines = [index for index, line in enumerate(lines) if line.strip()]
+            if len(content_lines) > 3:
+                description = "\n".join(lines[content_lines[3]:]).strip()
+    description = strip_dashes(description)
     hashtags = " ".join(
         line.replace("\\#", "#").strip().lower()
         for line in text.splitlines() if line.strip().startswith(("#", "\\#"))

@@ -46,6 +46,14 @@ class MetadataTests(unittest.TestCase):
         parsed = logic.parse_metadata(META)
         self.assertLessEqual(len(parsed["tags"]), 425)
 
+    def test_unlabeled_description_survives_browser_list_rendering(self):
+        browser = META.replace("DESCRIPTION:", "").replace("1. ", "").replace("2. ", "").replace("3. ", "")
+        browser = browser.replace("like this.", "like this.\n\nSecond paragraph remains separate.")
+        parsed = logic.parse_metadata(browser)
+        self.assertTrue(parsed["description"].startswith("First paragraph with an em dash, like this."))
+        self.assertIn("\n\nSecond paragraph remains separate.\n\n#psychology", parsed["description"])
+        self.assertNotIn("Third title", parsed["description"])
+
 
 class ScheduleTests(unittest.TestCase):
     def setUp(self):

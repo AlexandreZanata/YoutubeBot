@@ -9,8 +9,11 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from pathlib import Path
+from threading import Lock
 
 from . import channels, config, logic
+
+CHANNEL_START_INTERVAL = 30
 
 UPLOAD_ACCOUNTS = {
     "whispers-from-heaven": "youtube-2",
@@ -126,29 +129,37 @@ def audit() -> dict[str, int]:
             if slug not in channels.DOCUMENTARY_CHANNELS}
 
 
-def command_for(slug: str, count: int) -> list[str]:
+def command_for(slug: str, count: int, *, skip_comment_replies: bool = False,
+                browser_images: bool = False) -> list[str]:
     command = [sys.executable, "-m", "tools.ytbot", "run", "--channel", slug,
                "--account", "legacy", "--count", str(count)]
     upload = UPLOAD_ACCOUNTS.get(slug)
     if upload:
         command += ["--upload-account", upload]
+    if skip_comment_replies:
+        command.append("--skip-comment-replies")
+    if browser_images:
+        command.append("--browser-images")
     return command
 
 
-def _run_channel(slug: str, amount: int, delay: int = 0) -> int:
-    """Run one channel batch into its own log; staggered start avoids browser races."""
-    if delay:
-        time.sleep(delay)
+def _run_channel(slug: str, amount: int, *, skip_comment_replies: bool = False,
+                 browser_images: bool = False) -> int:
+    """Run one channel batch into its own log."""
     log_path = config.DATA / f"distribute-{slug}.log"
     log_path.parent.mkdir(parents=True, exist_ok=True)
     with log_path.open("w", encoding="utf-8") as handle:
-        result = subprocess.run(command_for(slug, amount), cwd=config.ROOT,
+        command = command_for(slug, amount, skip_comment_replies=skip_comment_replies,
+                              browser_images=browser_images)
+        result = subprocess.run(command, cwd=config.ROOT,
                                  stdout=handle, stderr=subprocess.STDOUT)
     log(f"{slug}: exit={result.returncode} (log: {log_path.name})")
     return result.returncode
 
 
-def run_distribution(count: int, dry_run: bool = False, concurrency: int = 2) -> list:
+def run_distribution(count: int, dry_run: bool = False, concurrency: int = 2,
+                     *, skip_comment_replies: bool = False,
+                     browser_images: bool = False) -> list:
     scheduled = audit()
     dates = audit_dates()
     plan = allocate_by_date(count, dates)
@@ -160,23 +171,38 @@ def run_distribution(count: int, dry_run: bool = False, concurrency: int = 2) ->
     failures: list = []
     if dry_run:
         return failures
-    from .comments import answer_all
-    try:
-        answer_all()
-    except Exception as error:
-        log(f"comments check warning: {error}")
+    if not skip_comment_replies:
+        from .comments import answer_all
+        try:
+            answer_all()
+        except Exception as error:
+            log(f"comments check warning: {error}")
     jobs = [(slug, plan[slug]) for slug in channels.CHANNELS if plan.get(slug)]
     if concurrency <= 1 or len(jobs) <= 1:
         for slug, amount in jobs:
             log(f"{slug}: generating {amount}")
-            if _run_channel(slug, amount):
+            if _run_channel(slug, amount, skip_comment_replies=skip_comment_replies,
+                            browser_images=browser_images):
                 failures.append((slug, 1))
         return failures
     workers = min(concurrency, len(jobs))
     log(f"channel tabs: {workers}")
+    start_lock = Lock()
+    last_start = None
+
+    def run_staggered(slug: str, amount: int) -> int:
+        nonlocal last_start
+        with start_lock:
+            if last_start is not None:
+                delay = last_start + CHANNEL_START_INTERVAL - time.monotonic()
+                if delay > 0:
+                    time.sleep(delay)
+            last_start = time.monotonic()
+        return _run_channel(slug, amount, skip_comment_replies=skip_comment_replies,
+                            browser_images=browser_images)
+
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        futures = {pool.submit(_run_channel, slug, amount, index * 30): slug
-                   for index, (slug, amount) in enumerate(jobs)}
+        futures = {pool.submit(run_staggered, slug, amount): slug for slug, amount in jobs}
         for future, slug in futures.items():
             if future.result():
                 failures.append((slug, 1))
