@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 import json
+import re
+import tempfile
 import time
 from datetime import date, datetime, time as dtime, timedelta
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-from . import account, assets, catalog, channels, chat, config, logic, render, runtime, youtube
+from . import account, assets, catalog, channels, chat, config, gemini, logic, render, runtime, youtube
 from .accounts_store import AccountStore
 
 CHANNELS = {
@@ -433,54 +435,137 @@ def similar_background(root: Path, run_dir: Path, limit: int = 24) -> Path | Non
     for other in root.glob("*/thumbnail.png"):
         if other.parent == run_dir or not other.is_file():
             continue
-        if bin(signature ^ background_signature(other)).count("1") < limit:
+        try:
+            distance = (signature ^ background_signature(other)).bit_count()
+        except OSError:
+            continue
+        if distance < limit:
             return other
     return None
 
 
-def ensure_unique_background(gen, run_dir: Path, root: Path) -> None:
-    """Every Short owns one image; a near-duplicate is replaced once."""
-    for _attempt in range(2):
-        duplicate = similar_background(root, run_dir)
-        if duplicate is None:
-            return
-        log(f"background too similar to {duplicate.parent.name}; generating a new scene")
-        stamp = int(time.time())
-        (run_dir / "thumbnail.png").rename(run_dir / f"thumbnail-similar-{stamp}.png")
-        state = run_dir / ".codex-media" / "thumbnail"
-        if state.is_dir():
-            state.rename(state.with_name(f"thumbnail-attempt-{stamp}"))
-        assets.generate_thumbnail(
-            gen, run_dir, "short-background",
-            variation="Create a clearly different scene from the previous attempt: change the "
-                      "place, the objects, the light and the composition.")
+def ensure_unique_background(gen, run_dir: Path, root: Path, *, regenerate=None) -> None:
+    """Keep a near-duplicate attempt and generate one different scene."""
+    duplicate = similar_background(root, run_dir)
+    if duplicate is None:
+        return
+    log(f"background too similar to {duplicate.parent.name}; generating a new scene")
+    stamp = time.time_ns()
+    (run_dir / "thumbnail.png").rename(run_dir / f"thumbnail-similar-{stamp}.png")
+    state = run_dir / ".codex-media" / "thumbnail"
+    if state.is_dir():
+        state.rename(state.with_name(f"thumbnail-attempt-{stamp}"))
+    variation = ("Create a clearly different scene from the previous attempt: change the "
+                 "place, the objects, the light and the composition.")
+    if regenerate is None:
+        assets.generate_thumbnail(gen, run_dir, "short-background", variation=variation)
+    else:
+        regenerate(variation)
     if similar_background(root, run_dir) is not None:
-        log("background still resembles another Short; kept for review")
+        raise RuntimeError("the replacement background is also too similar to another Short")
+
+
+def _validate_script(text: str, language: str) -> str:
+    words = len(text.split())
+    if not 60 <= words <= 180:
+        raise RuntimeError(f"short narration has an unexpected length ({words} words)")
+    if language == "pt-BR":
+        if not chat.is_brazilian_portuguese(text):
+            raise RuntimeError("short narration is not in Brazilian Portuguese")
+    else:
+        english = {"the", "and", "you", "your", "was", "were", "with", "this", "from", "of", "in"}
+        words_in_text = set(re.findall(r"[a-z]+", text.lower()))
+        if len(english & words_in_text) < 3 or chat.is_brazilian_portuguese(text):
+            raise RuntimeError("short narration is not in English")
+    return text
 
 
 def generate_script(page, topic: str, run_dir: Path) -> str:
+    if config.CHANNEL and config.CHANNEL.language == "pt-BR":
+        return chat.generate_short(page, topic, run_dir)
     page.goto(config.GPT_URL, timeout=90000)
     page.wait_for_timeout(7000)
     chat.dismiss_notice(page)
+    chat.ensure_logged_in(page)
     header = config.prompt("shorts.txt")
-    language = config.CHANNEL.language if config.CHANNEL else "en"
-    if language == "pt-BR":
-        header += ("\n\nIDIOMA OBRIGATÓRIO: português do Brasil. Escreva todo o texto falado "
-                   "nesse idioma, sem nenhuma palavra em inglês. Responda apenas com a narração.")
-    else:
-        header += ("\n\nMANDATORY NARRATION LANGUAGE: English. Write the entire spoken short in "
-                   "English, regardless of the operator message or the browser language. Return "
-                   "only the narration text.")
+    header += ("\n\nMANDATORY NARRATION LANGUAGE: English. Write the entire spoken short in "
+               "English, regardless of the operator message or the browser language. Return "
+               "only the narration text.")
     chat.send_text(page, header + "\n\nTheme: " + topic)
     log(f"script prompt sent: {topic}")
     chat.wait_for_assistant(page)
-    text = chat.clean_article(chat.copy_last(page))
-    words = len(text.split())
-    if words < 60 or words > 180:
-        raise RuntimeError(f"short narration has an unexpected length ({words} words)")
+    text = _validate_script(chat.clean_article(chat.copy_last(page)), "en")
     (run_dir / "short.txt").write_text(text, encoding="utf-8")
-    log(f"short saved: {len(text)} chars, {words} words")
+    log(f"short saved: {len(text)} chars, {len(text.split())} words")
     return text
+
+
+def _gemini_fallback(stages: set[str], stage: str, error: Exception) -> None:
+    if isinstance(error, gemini.GeminiProfileUnavailableError):
+        stages.clear()
+        log("Gemini profile unavailable; using ChatGPT web for the rest of this channel batch")
+    elif isinstance(error, gemini.GeminiCaptureUnavailableError):
+        stages.discard("narration")
+        log("Gemini audio capture unavailable; using ChatGPT web narration for this channel batch")
+    log(f"Gemini {stage} failed ({error}); using ChatGPT web")
+
+
+def _generate_narration(gen, playwright, topic: str, run_dir: Path, stages: set[str]) -> str:
+    if "narration" in stages:
+        language = config.CHANNEL.language if config.CHANNEL else "en"
+        try:
+            text = _validate_script(chat.clean_article(
+                gemini.generate_script(topic, language, playwright=playwright)), language)
+            (run_dir / "short.txt").write_text(text, encoding="utf-8")
+            gemini.read_aloud(text, run_dir / "narration.aac", playwright=playwright)
+            log(f"Gemini short saved: {len(text.split())} words")
+            return text
+        except Exception as error:
+            _gemini_fallback(stages, "narration", error)
+    page = gen.new_page()
+    try:
+        text = generate_script(page, topic, run_dir)
+        chat.capture_audio(page, gen, run_dir)
+        return text
+    finally:
+        page.close()
+
+
+def _gemini_background(playwright, brief: str, variation: str, run_dir: Path) -> None:
+    from PIL import Image, ImageOps
+
+    with tempfile.TemporaryDirectory(dir=run_dir) as temporary:
+        raw = Path(temporary) / "generated.png"
+        gemini.generate_image(f"{brief}\n\n{variation}", raw, playwright=playwright)
+        with Image.open(raw) as master:
+            if master.width >= master.height:
+                raise gemini.GeminiUnavailableError("Gemini image is not portrait")
+            final = ImageOps.fit(master.convert("RGB"), (1080, 1920),
+                                 Image.Resampling.LANCZOS)
+            final.save(raw, format="PNG", optimize=True)
+        raw.replace(run_dir / "thumbnail.png")
+
+
+def _generate_background(gen, playwright, topic: str, text: str, run_dir: Path,
+                         root: Path, stages: set[str], *, browser_only: bool) -> None:
+    use_gemini = "background" in stages
+
+    def generate(variation=""):
+        nonlocal use_gemini
+        if use_gemini:
+            brief = (f"{topic}\n\n{config.prompt('shorts_background.txt')}\n\n"
+                     f"Story context: {text[:400]}\n\nGenerate the final image now.")
+            try:
+                _gemini_background(playwright, brief, variation, run_dir)
+                return
+            except Exception as error:
+                _gemini_fallback(stages, "background", error)
+                use_gemini = False
+        assets.generate_thumbnail(gen, run_dir, "short-background", variation=variation,
+                                  browser_only=browser_only)
+
+    generate()
+    ensure_unique_background(gen, run_dir, root, regenerate=generate)
 
 
 def metadata(topic: str, text: str, spec: dict | None = None) -> dict:
@@ -679,6 +764,7 @@ def run(channel_slug: str, count: int = 5, start: date | None = None,
         used_links: list[str] = []
         runtime.configure_downloads(gen_browser)
         runtime.configure_extension(gen)
+        stages = {"narration", "background"} if engine == "gemini" else set()
         for topic, slot in zip(topics, slots):
             run_dir = root / logic.slug(topic)
             run_dir.mkdir(parents=True, exist_ok=True)
@@ -686,51 +772,15 @@ def run(channel_slug: str, count: int = 5, start: date | None = None,
             (run_dir / "topic.txt").write_text(topic, encoding="utf-8")
             logic.set_run_field(run_dir, topic=topic)
             started = time.time()
-            page = gen.new_page()
             try:
-                if engine == "gemini":
-                    from . import gemini
-                    language = config.CHANNEL.language if config.CHANNEL else "en"
-                    try:
-                        text = gemini.generate_script(topic, language, playwright=playwright)
-                        (run_dir / "short.txt").write_text(text, encoding="utf-8")
-                        gemini.read_aloud(text, run_dir / "narration.aac",
-                                          playwright=playwright)
-                        log(f"gemini short saved: {len(text.split())} words")
-                    except Exception as gemini_error:
-                        log(f"Gemini failed ({gemini_error}); falling back to ChatGPT web")
-                        text = generate_script(page, topic, run_dir)
-                        chat.capture_audio(page, gen, run_dir)
-                else:
-                    text = generate_script(page, topic, run_dir)
-                    chat.capture_audio(page, gen, run_dir)
+                text = _generate_narration(gen, playwright, topic, run_dir, stages)
             except Exception as error:
                 failures.append((topic, str(error)))
                 log(f"asset failure for {topic}: {error}")
-                page.close()
                 continue
-            finally:
-                try:
-                    page.close()
-                except Exception:
-                    pass
             try:
-                if engine == "gemini":
-                    from . import gemini
-                    prompt = (
-                        f"Crie uma imagem vertical 9:16 cinematográfica para este Short: {topic}. "
-                        f"Cena: {text[:400]}. Sem texto, sem letras, sem marca d'água. "
-                        f"A imagem deve preencher um quadro 1080x1920.")
-                    try:
-                        gemini.generate_image(prompt, run_dir / "thumbnail.png",
-                                              playwright=playwright)
-                    except Exception as gemini_error:
-                        log(f"Gemini image failed ({gemini_error}); using ChatGPT web")
-                        assets.generate_thumbnail(gen, run_dir, "short-background")
-                        ensure_unique_background(gen, run_dir, root)
-                else:
-                    assets.generate_thumbnail(gen, run_dir, "short-background")
-                    ensure_unique_background(gen, run_dir, root)
+                _generate_background(gen, playwright, topic, text, run_dir, root, stages,
+                                     browser_only=engine == "gemini")
                 ai_result = None
                 if effective_mode == "ai-video":
                     ai_result = render_ai_short(
