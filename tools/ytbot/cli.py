@@ -518,6 +518,8 @@ def build_parser() -> argparse.ArgumentParser:
     add_commercial_parser(sub)
     from .documentary_commands import add_parser as add_documentary_parser
     add_documentary_parser(sub)
+    from .production import add_parser as add_production_parser
+    add_production_parser(sub)
     return parser
 
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import tempfile
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -78,20 +79,26 @@ def upload_video(context, run_dir: Path, meta: dict) -> str:
 
 
 def lookup_video_id(context, title: str, timeout: int = 90) -> str:
-    """Find the draft by its unique title when the dialog link stays pending."""
+    """Read a unique exact title in the verified channel when the dialog ID is absent."""
     deadline = time.time() + timeout
     while time.time() < deadline:
         page = context.new_page()
         try:
             page.goto(config.STUDIO_UPLOAD, timeout=90000)
             page.wait_for_timeout(6000)
-            rows = page.evaluate("""(title) => [...document.querySelectorAll('ytcp-video-row')]
-                .filter(r => (r.innerText || '').includes(title))
-                .map(r => (r.querySelector('a') || {}).href || '')""", title)
-            for href in rows:
-                found = re.search(r"/video/([A-Za-z0-9_-]{11})/", href or "")
-                if found:
-                    return found.group(1)
+            account.verify_channel_identity(page.url, config.CHANNEL_ID)
+            rows = page.evaluate("""(title) => {
+                const normalize = text => text.trim().replace(/\\s+/g, ' ');
+                return [...document.querySelectorAll('ytcp-video-row a[href*="/video/"]')]
+                    .filter(a => normalize(a.innerText || '') === normalize(title))
+                    .map(a => a.href);
+            }""", title)
+            ids = {match.group(1) for href in rows
+                   if (match := re.search(r"/video/([A-Za-z0-9_-]{11})/", href or ""))}
+            if len(ids) == 1:
+                return ids.pop()
+            if len(ids) > 1:
+                return ""
         finally:
             page.close()
         time.sleep(4)
@@ -224,7 +231,22 @@ def wait_for_checks(page, timeout: int = 1800) -> None:
 
 
 def write_result(run_dir: Path, result: dict) -> None:
-    (run_dir / "upload.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
+    # A crash during an edit must not erase the only durable copy of the Studio ID.
+    with tempfile.NamedTemporaryFile(dir=run_dir, prefix=".upload-", delete=False,
+                                     mode="w", encoding="utf-8") as stream:
+        temporary = Path(stream.name)
+        try:
+            json.dump(result, stream, indent=2)
+            stream.flush()
+            os.fsync(stream.fileno())
+            os.replace(temporary, run_dir / "upload.json")
+        finally:
+            temporary.unlink(missing_ok=True)
+    descriptor = os.open(run_dir, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
 
 
 def open_upload_dialog(context, video_id: str, title: str = ""):

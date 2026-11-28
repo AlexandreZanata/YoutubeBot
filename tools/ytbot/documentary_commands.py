@@ -23,6 +23,7 @@ import shutil
 import subprocess
 from contextlib import contextmanager
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from PIL import Image
 
@@ -223,6 +224,10 @@ def cmd_audit(args) -> None:
     print(f"[doc] Next command: python3 -m tools.ytbot documentary narrate --channel {args.channel} --run {args.run}")
 
 
+def _spoken_words(text: str) -> list[str]:
+    return re.findall(r"\w+", text.casefold())
+
+
 def cmd_narrate(args) -> None:
     run_dir = _run_dir(args.channel, args.run)
     article_path = run_dir / "article.txt"
@@ -236,29 +241,36 @@ def cmd_narrate(args) -> None:
         from .accounts_store import AccountStore
 
         article = article_path.read_text(encoding="utf-8").strip()
-        AccountStore().activate("legacy")
-        runtime.start_hidden_chrome()
-        with sync_playwright() as pw:
+        store = AccountStore()
+        store.activate("legacy")
+        with store.generation_slots(), sync_playwright() as pw:
+            runtime.start_hidden_chrome()
             browser, context = runtime.connect_hidden(pw)
             runtime.configure_downloads(browser)
             runtime.configure_extension(context)
             page = context.new_page()
             try:
-                page.goto("https://chatgpt.com/", timeout=90000)
-                page.wait_for_timeout(5000)
-                prompt = (
-                    "Repeat the following English documentary narration verbatim, word for word, "
-                    "from the first word to the last word. Do not add any introduction, headings, "
-                    "notes, or closing remarks. Output only the narration text itself:\n\n"
-                    + article
-                )
-                chat.send_text(page, prompt)
-                print("[doc] prompt sent to ChatGPT; waiting for full response...", flush=True)
+                record_path = run_dir / "record.json"
+                record = json.loads(record_path.read_text(encoding="utf-8")) if record_path.is_file() else {}
+                conversation = str(record.get("conversation", ""))
+                reusable = re.fullmatch(r"https://chatgpt\.com/c/[a-z0-9-]+", conversation)
+                page.goto(conversation if reusable else "https://chatgpt.com/",
+                          wait_until="domcontentloaded", timeout=90000)
+                chat.ensure_logged_in(page)
+                if not reusable:
+                    prompt = (
+                        "Repeat the following English documentary narration verbatim, word for word, "
+                        "from the first word to the last word. Do not add any introduction, headings, "
+                        "notes, or closing remarks. Output only the narration text itself:\n\n"
+                        + article
+                    )
+                    chat.send_text(page, prompt)
                 chat.wait_for_assistant(page, timeout=900)
                 spoken = chat.extract_assistant_text(page)
-                if len(spoken) >= int(len(article) * 0.85):
-                    article_path.write_text(spoken + "\n", encoding="utf-8")
-                    (run_dir / "article.md").write_text(spoken + "\n", encoding="utf-8")
+                if _spoken_words(spoken) != _spoken_words(article):
+                    if reusable:
+                        logic.set_run_field(run_dir, conversation="")
+                    raise RuntimeError("ChatGPT did not return the audited narration verbatim")
                 logic.set_run_field(run_dir, conversation=page.url)
                 chat.capture_audio(page, context, run_dir, timeout=1800)
             finally:
@@ -293,16 +305,21 @@ def cmd_render(args) -> None:
         _render_episode(args)
 
 
+def copy_rendered_video(original: Path, destination: Path) -> None:
+    """Install the finished documentary upload file without exposing a partial copy."""
+    with TemporaryDirectory(dir=destination.parent) as directory:
+        partial = Path(directory) / destination.name
+        shutil.copy2(original, partial)
+        partial.replace(destination)
+
+
 def _render_episode(args) -> None:
     run_dir = _run_dir(args.channel, args.run)
     article_path = run_dir / "article.txt"
     sources_path = run_dir / "sources.json"
-    narration_90x = run_dir / "narration-90x.aac"
-    if not narration_90x.is_file():
-        if (run_dir / "narration.aac").is_file():
-            narration_90x = documentary.slow_narration(run_dir, factor=0.9)
-        else:
-            raise SystemExit(f"missing {narration_90x}; run narrate first")
+    if not (run_dir / "narration.aac").is_file():
+        raise SystemExit("missing original narration.aac; run narrate first")
+    narration_90x = documentary.slow_narration(run_dir, factor=0.9)
 
     article = article_path.read_text(encoding="utf-8").strip()
     sources = json.loads(sources_path.read_text(encoding="utf-8"))
@@ -363,7 +380,10 @@ def _render_episode(args) -> None:
         run_dir, rows, narration=narration_90x, output_name="video-09x.mp4",
         crossfade=1.2, analog_texture=True, voice_filter=True,
     )
-    shutil.copy2(out, run_dir / "video.mp4")
+    on_rendered = getattr(args, "on_rendered", None)
+    if on_rendered is not None:
+        on_rendered(out)
+    copy_rendered_video(out, run_dir / "video.mp4")
     print(f"[doc] rendered {out} and video.mp4")
     print(f"[doc] Next command: python3 -m tools.ytbot documentary qc --channel {args.channel} --run {args.run}")
 

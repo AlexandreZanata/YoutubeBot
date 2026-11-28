@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import hashlib
+import os
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+CODE_ROOT = Path(__file__).resolve().parents[2]
+# Keep the capture extension ID and browser ownership tied to the installation.
+ROOT = Path(os.environ.get("YTBOT_WORKSPACE") or CODE_ROOT).resolve()
 DATA = ROOT / ".local" / "ytbot"
 LEGACY_PROFILE = ROOT / ".local" / "bot" / "profile"
 PROFILE = LEGACY_PROFILE if LEGACY_PROFILE.is_dir() else DATA / "profile"

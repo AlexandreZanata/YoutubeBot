@@ -30,7 +30,7 @@ def jobs_root() -> Path:
 
 
 @contextlib.contextmanager
-def channel_lock(slug: str):
+def channel_lock(slug: str, *, wait: bool = False):
     channels.get(slug)
     directory = private_directory(
         config.ROOT / ".local" / "ytbot-service" / "channel-locks"
@@ -40,7 +40,8 @@ def channel_lock(slug: str):
     )
     try:
         try:
-            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            mode = fcntl.LOCK_EX if wait else fcntl.LOCK_EX | fcntl.LOCK_NB
+            fcntl.flock(descriptor, mode)
         except BlockingIOError:
             raise ValueError("this channel already has an active batch") from None
         yield

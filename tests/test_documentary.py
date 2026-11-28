@@ -147,6 +147,94 @@ class DocumentaryTests(unittest.TestCase):
                 self.assertEqual(encoder.call_count, 4)
                 self.assertEqual(output.read_bytes(), b"complete video")
 
+    def test_slow_narration_repairs_truncated_legacy_track_and_reuses_verified_result(self):
+        import subprocess
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as directory:
+            run = Path(directory)
+            source = run / "narration.aac"
+            subprocess.run(
+                ["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i",
+                 "sine=frequency=440:duration=40", "-c:a", "aac", str(source)],
+                check=True,
+            )
+            original = source.read_bytes()
+            destination = run / "narration-90x.aac"
+            receipt = destination.with_suffix(".json")
+            truncated = original[:len(original) // 3]
+            destination.write_bytes(truncated)
+
+            def interrupted(command, stage):
+                if stage == "narration slowdown":
+                    Path(command[-1]).write_bytes(b"interrupted output")
+                    raise RuntimeError("interrupted encode")
+                subprocess.run(command, check=True)
+
+            with patch.object(documentary, "_encode_documentary_video", side_effect=interrupted):
+                with self.assertRaisesRegex(RuntimeError, "interrupted encode"):
+                    documentary.slow_narration(run)
+            self.assertEqual(destination.read_bytes(), truncated)
+            self.assertFalse(receipt.exists())
+
+            self.assertEqual(documentary.slow_narration(run), destination)
+            self.assertAlmostEqual(documentary.exact_duration(destination),
+                                   documentary.exact_duration(source) / 0.9, delta=0.08)
+            self.assertEqual(source.read_bytes(), original)
+            with patch.object(documentary, "exact_duration", side_effect=AssertionError("extra decode")):
+                self.assertEqual(documentary.slow_narration(run), destination)
+
+            receipt.unlink()  # Existing installations have complete tracks but no receipt.
+            with patch.object(documentary, "_encode_documentary_video",
+                              side_effect=AssertionError("unnecessary encode")):
+                self.assertEqual(documentary.slow_narration(run), destination)
+            self.assertTrue(receipt.is_file())
+
+            receipt.unlink()
+            complete_track = destination.read_bytes()
+            # A quiet missing end can still leave enough valid AAC frames to decode.
+            cut = run / "cut.aac"
+            subprocess.run(
+                ["ffmpeg", "-y", "-v", "error", "-i", str(destination), "-t", "43.9",
+                 "-c:a", "copy", str(cut)], check=True,
+            )
+            cut.replace(destination)
+            self.assertLess(documentary.exact_duration(destination), 44.0)
+            self.assertEqual(documentary.slow_narration(run), destination)
+            self.assertEqual(destination.read_bytes(), complete_track)
+
+    def test_mux_and_upload_copy_preserve_previous_output_on_interruption(self):
+        from unittest.mock import patch
+        from tools.ytbot import documentary_commands
+
+        with tempfile.TemporaryDirectory() as directory:
+            run = Path(directory)
+            original = run / "video-09x.mp4"
+            upload = run / "video.mp4"
+            original.write_bytes(b"previous complete render")
+            upload.write_bytes(b"previous complete upload")
+
+            def interrupted_encode(command, _stage):
+                Path(command[-1]).write_bytes(b"partial mux")
+                raise RuntimeError("interrupted mux")
+
+            def interrupted_copy(_source, target):
+                target.write_bytes(b"partial copy")
+                raise OSError("interrupted copy")
+
+            with patch.object(documentary, "_encode_documentary_video", side_effect=interrupted_encode):
+                with self.assertRaisesRegex(RuntimeError, "interrupted mux"):
+                    documentary.mux_audio(run / "silent.mp4", run / "narration.aac", original, 10)
+            self.assertEqual(original.read_bytes(), b"previous complete render")
+
+            with patch.object(documentary_commands.shutil, "copy2", side_effect=interrupted_copy):
+                with self.assertRaisesRegex(OSError, "interrupted copy"):
+                    documentary_commands.copy_rendered_video(original, upload)
+            self.assertEqual(upload.read_bytes(), b"previous complete upload")
+            documentary_commands.copy_rendered_video(original, upload)
+            self.assertEqual(original.read_bytes(), b"previous complete render")
+            self.assertEqual(upload.read_bytes(), original.read_bytes())
+
     def test_sepia_atlas_defaults_lock_speed_voice_filter_and_duration_bounds(self):
         import inspect
         from tools.ytbot import channels

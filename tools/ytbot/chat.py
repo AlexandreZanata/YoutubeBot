@@ -115,6 +115,8 @@ def clean_article(text: str) -> str:
 
 def ensure_logged_in(page) -> None:
     """Only fires when the ChatGPT session is really gone."""
+    from . import runtime
+
     url = page.url if isinstance(page.url, str) else ""
     try:
         body = page.locator("body").inner_text()
@@ -122,9 +124,10 @@ def ensure_logged_in(page) -> None:
         body = ""
     body = body[:600] if isinstance(body, str) else ""
     if url.startswith("https://chatgpt.com/auth") or "Log in" in body or "Entrar" in body:
-        from . import runtime
         runtime.request_login("https://chatgpt.com/auth/login", "ChatGPT session expired")
         raise RuntimeError("ChatGPT session expired; finish the sign-in in the window that opened")
+    if url.startswith("https://chatgpt.com/") and body:
+        runtime.clear_login_request("https://chatgpt.com/")
 
 
 def generate_article(page, topic: str, run_dir: Path, extra_header: str = "") -> str:
@@ -366,6 +369,7 @@ def generate_topics(context, count: int, existing: list[str]) -> list[str]:
             page.goto("https://chatgpt.com/", timeout=90000)
             page.wait_for_timeout(7000)
             dismiss_notice(page)
+            ensure_logged_in(page)
             titles = "\n".join(existing[-120:])
             request = config.prompt("topics.txt").replace("{titles}", titles)
             send_text(page, request + f"\n\nRequested number of topics: {count}"
