@@ -71,8 +71,8 @@ fully sequential plan). Isolation is preserved:
 
 - each channel batch keeps its own `channel_lock` and its own upload-profile lock;
 - the shared legacy generation browser is bounded by generation slot locks
-  (`YTBOT_GENERATION_SLOTS`, default 2): a third concurrent batch queues on a slot instead
-  of failing, exactly like the old exclusive lock;
+  (`YTBOT_GENERATION_SLOTS`, default 2). A queued batch checks for a free slot every
+  quarter second while all slots are occupied;
 - hidden Chrome and Xvfb startup is serialized across production processes. Once the
   browser is ready, other batches can reuse it;
 - parallel channel starts are at least 30 seconds apart so hidden Chrome and ChatGPT
