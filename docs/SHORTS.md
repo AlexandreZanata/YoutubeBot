@@ -139,12 +139,18 @@ never use AI video clips. See [Google Flow Shorts](GOOGLE-FLOW-SHORTS.md).
 Shorts are generated with Gemini (owner approval 2026-11-26). The script, the vertical
 background image and the read-aloud narration all come from the signed-in Gemini session in
 the Google Flow browser profile (`https://gemini.google.com/app`, CDP port 9345). No API key
-is used. Narration is captured from the default PulseAudio monitor, trimmed of silence and
-encoded as AAC; the approved voice is the Gemini read-aloud male voice (~148 Hz, close to a
-lighter Cove). The local renderer still burns the subtitles and assembles the 1080x1920
-video. `faith-shorts --engine gemini` selects it explicitly and `distribute-shorts` passes
-it for every new Shorts batch; `--engine chatgpt` keeps the old ChatGPT path. Long videos
+is used. Narration uses the approved Gemini read-aloud voice and is routed from the Flow
+Chrome process or its audio-service child to an isolated PulseAudio monitor. The capture
+trims leading and trailing silence and encodes AAC at the original playback speed.
+The local renderer burns the subtitles and assembles the 1080x1920 video. To select Gemini,
+use `faith-shorts --engine gemini`. `distribute-shorts` uses it by default. `--engine chatgpt`
+selects ChatGPT. Long videos
 keep ChatGPT: the Gemini web app refuses long read-aloud texts (tested with 576 and 2,000
 words), so it cannot narrate a 60+ minute episode. The approved Gemini read-aloud voice is
-fixed; do not re-measure or change it per run. If Gemini errors or times out, the Short falls
-back to the ChatGPT web path automatically.
+fixed. Both engines apply the channel narration and background prompts. The bot validates
+the script's language and length before narration, verifies the Gemini read-aloud text, and
+checks each generated background for similarity before rendering. A near-duplicate is
+replaced once. If Gemini fails, generation falls back to ChatGPT web. A confirmed missing
+browser or composer bypasses Gemini for the rest of that channel batch, and an unavailable
+audio stream or silent capture bypasses Gemini narration while leaving its image stage
+available. The next channel batch checks Gemini again.
