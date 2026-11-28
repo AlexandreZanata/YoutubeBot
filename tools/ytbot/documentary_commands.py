@@ -15,10 +15,13 @@ Never uploads, schedules or publishes automatically.
 from __future__ import annotations
 
 import argparse
+import fcntl
 import json
+import os
 import re
 import shutil
 import subprocess
+from contextlib import contextmanager
 from pathlib import Path
 
 from PIL import Image
@@ -269,7 +272,28 @@ def cmd_narrate(args) -> None:
     print(f"[doc] Next command: python3 -m tools.ytbot documentary render --channel {args.channel} --run {args.run} --thumb-photo 001 --thumb-title \"YOUR TITLE\"")
 
 
+@contextmanager
+def _documentary_render_slot():
+    config.DATA.mkdir(parents=True, exist_ok=True)
+    lock = config.DATA / "documentary-render.lock"
+    descriptor = os.open(lock, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+    try:
+        try:
+            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print("[doc] waiting for the active documentary render", flush=True)
+            fcntl.flock(descriptor, fcntl.LOCK_EX)
+        yield
+    finally:
+        os.close(descriptor)
+
+
 def cmd_render(args) -> None:
+    with _documentary_render_slot():
+        _render_episode(args)
+
+
+def _render_episode(args) -> None:
     run_dir = _run_dir(args.channel, args.run)
     article_path = run_dir / "article.txt"
     sources_path = run_dir / "sources.json"

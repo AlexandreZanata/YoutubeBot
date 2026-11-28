@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
+from tempfile import TemporaryDirectory
 import urllib.parse
 import urllib.request
 from datetime import datetime
@@ -15,6 +17,7 @@ from . import config, logic
 
 WIDTH, HEIGHT = 1920, 1080
 FPS = 30
+RENDER_WORKERS = 2
 API = "https://commons.wikimedia.org/w/api.php"
 ALLOWED = ("public domain", "cc0", "cc by", "cc-by", "pd-")
 
@@ -792,9 +795,8 @@ def _illustration_filter(label: str) -> str:
         ":fontsize=26:fontcolor=white:borderw=2:bordercolor=black@0.8"
         ":x=36:y=36:box=1:boxcolor=black@0.55:boxborderw=12"
     )
-def _clip(photo: Path, output: Path, seconds: float, index: int,
-          fade_in: float = 0.0, fade_out: float = 0.0,
-          illustration_label: str = "") -> None:
+def _clip_command(photo: Path, output: Path, seconds: float, index: int,
+                  fade_in: float, fade_out: float, illustration_label: str) -> list[str]:
     # Supersampled Ken Burns: render at 2560x1440 and downscale to 1920x1080.
     # The larger canvas absorbs zoompan integer rounding (eliminating tremor)
     # while running ~2x faster than 3840x2160. Reduce zoom on lower-resolution
@@ -824,10 +826,61 @@ def _clip(photo: Path, output: Path, seconds: float, index: int,
     label_filter = _illustration_filter(illustration_label)
     if label_filter:
         filters.append(label_filter)
-    command = ["ffmpeg", "-y", "-v", "error", "-loop", "1", "-i", str(photo),
-               "-t", f"{seconds:.3f}", "-vf", ",".join(filters),
-               "-r", str(FPS), *_video_encoder_args(), str(output)]
-    subprocess.run(command, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    return ["ffmpeg", "-y", "-v", "error", "-loop", "1", "-i", str(photo),
+            "-t", f"{seconds:.3f}", "-vf", ",".join(filters),
+            "-r", str(FPS), *_video_encoder_args(), str(output)]
+
+
+def _encode_documentary_video(command: list[str], stage: str) -> None:
+    result = subprocess.run(command, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+    if result.returncode:
+        detail = result.stderr.strip()[-1200:] or f"FFmpeg exited with {result.returncode}"
+        raise RuntimeError(f"{stage}: {detail}")
+
+
+def _complete_clip(path: Path, seconds: float) -> bool:
+    if not path.is_file() or path.stat().st_size == 0:
+        return False
+    result = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_name,width,height,r_frame_rate",
+         "-of", "json", str(path)], capture_output=True, text=True,
+    )
+    if result.returncode:
+        return False
+    try:
+        data = json.loads(result.stdout)
+        stream = data["streams"][0]
+        duration = float(data["format"]["duration"])
+    except (IndexError, KeyError, TypeError, ValueError):
+        return False
+    return (stream.get("codec_name") == "h264" and stream.get("width") == WIDTH
+            and stream.get("height") == HEIGHT and stream.get("r_frame_rate") == f"{FPS}/1"
+            and abs(duration - seconds) <= 2 / FPS)
+
+
+def _clip(photo: Path, output: Path, seconds: float, index: int,
+          fade_in: float = 0.0, fade_out: float = 0.0,
+          illustration_label: str = "") -> None:
+    command = _clip_command(photo, output, seconds, index, fade_in, fade_out, illustration_label)
+    with photo.open("rb") as source:
+        fingerprint = hashlib.file_digest(source, "sha256")
+    fingerprint.update(json.dumps(command[:-1]).encode())
+    key = fingerprint.hexdigest()
+    receipt = output.with_suffix(".sha256")
+    if (receipt.is_file() and receipt.read_text(encoding="utf-8").strip() == key
+            and _complete_clip(output, seconds)):
+        log(f"reusing completed clip {index + 1}")
+        return
+    with TemporaryDirectory(dir=output.parent) as directory:
+        partial = Path(directory) / output.name
+        _encode_documentary_video([*command[:-1], str(partial)], f"clip {index + 1}")
+        if not _complete_clip(partial, seconds):
+            raise RuntimeError(f"clip {index + 1} did not contain a complete H.264 video")
+        local_receipt = partial.with_suffix(".sha256")
+        local_receipt.write_text(key + "\n", encoding="utf-8")
+        receipt.unlink(missing_ok=True)
+        partial.replace(output)
+        local_receipt.replace(receipt)
 
 
 def _xfade_batch(clips: list[tuple[Path, float]], output: Path, crossfade: float) -> float:
@@ -852,7 +905,7 @@ def _xfade_batch(clips: list[tuple[Path, float]], output: Path, crossfade: float
         prev_label = out_label
     cmd.extend(["-filter_complex", ";".join(parts), "-map", "[vout]",
                 "-r", str(FPS), *_video_encoder_args(), str(output)])
-    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    _encode_documentary_video(cmd, "optical cross-dissolves")
     return elapsed
 
 
@@ -951,7 +1004,6 @@ def render(run_dir: Path, rows: list[dict], narration: Path | None = None,
            analog_texture: bool = True, voice_filter: bool = True,
            workers: int | None = None, illustration_label: str = "") -> Path:
     import concurrent.futures
-    import os
 
     if not rows:
         raise ValueError("timeline rows must not be empty")
@@ -968,7 +1020,7 @@ def render(run_dir: Path, rows: list[dict], narration: Path | None = None,
 
     clips_dir = run_dir / "clips"
     clips_dir.mkdir(exist_ok=True)
-    max_workers = workers or min(8, os.cpu_count() or 4)
+    max_workers = max(1, min(workers or RENDER_WORKERS, RENDER_WORKERS))
     clip_paths = [clips_dir / f"{index:03d}.mp4" for index in range(n)]
 
     def _build(index: int) -> None:

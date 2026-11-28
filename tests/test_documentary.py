@@ -114,6 +114,39 @@ class DocumentaryTests(unittest.TestCase):
             )
             self.assertTrue(remuxed.is_file())
 
+    def test_clip_retries_preserve_only_matching_complete_outputs(self):
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as directory:
+            photo = Path(directory) / "archive.jpg"
+            output = Path(directory) / "scene.mp4"
+            Image.new("RGB", (32, 18), "red").save(photo)
+
+            def encode(command, _stage):
+                Path(command[-1]).write_bytes(b"complete video")
+
+            def complete(path, _seconds):
+                return path.is_file() and path.read_bytes() == b"complete video"
+
+            with (patch.object(documentary, "_video_encoder_args", return_value=["-c:v", "libx264"]),
+                  patch.object(documentary, "_encode_documentary_video", side_effect=encode) as encoder,
+                  patch.object(documentary, "_complete_clip", side_effect=complete)):
+                documentary._clip(photo, output, 5, 0)
+                documentary._clip(photo, output, 5, 0)
+                self.assertEqual(encoder.call_count, 1)
+
+                output.write_bytes(b"partial")
+                documentary._clip(photo, output, 5, 0)
+                self.assertEqual(encoder.call_count, 2)
+
+                Image.new("RGB", (32, 18), "blue").save(photo)
+                documentary._clip(photo, output, 5, 0)
+                self.assertEqual(encoder.call_count, 3)
+
+                documentary._clip(photo, output, 5, 0, fade_in=1.2)
+                self.assertEqual(encoder.call_count, 4)
+                self.assertEqual(output.read_bytes(), b"complete video")
+
     def test_sepia_atlas_defaults_lock_speed_voice_filter_and_duration_bounds(self):
         import inspect
         from tools.ytbot import channels
