@@ -119,6 +119,18 @@ class FaithShortsTests(unittest.TestCase):
         for spec in faith_shorts.CHANNELS.values():
             self.assertGreaterEqual(len(spec["topics"]), 5)
 
+    def test_related_link_verifies_after_dom_ready(self):
+        context = MagicMock()
+        page = MagicMock()
+        page.locator.return_value.inner_text.side_effect = ["Related video", "An older published episode"]
+        page.get_by_text.return_value.count.return_value = 1
+        page.get_by_role.return_value.count.return_value = 0
+        with patch.object(faith_shorts.youtube, "open_edit", return_value=page):
+            linked = faith_shorts.link_related_video(context, "short-id", "An older published episode")
+        self.assertTrue(linked)
+        page.reload.assert_called_once_with(wait_until="domcontentloaded")
+        page.close.assert_called_once()
+
     def test_live_batch_starts_under_shared_leases_and_keeps_generation_browser(self):
         held = set()
 

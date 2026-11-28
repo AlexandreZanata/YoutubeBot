@@ -689,7 +689,7 @@ def link_related_video(context, video_id: str, title: str) -> bool:
                 break
         page.evaluate("()=>document.querySelector('#save')?.click()")
         page.wait_for_timeout(4000)
-        page.reload()
+        page.reload(wait_until="domcontentloaded")
         page.wait_for_timeout(7000)
         return title[:40] in " ".join(page.locator("body").inner_text().split())
     finally:

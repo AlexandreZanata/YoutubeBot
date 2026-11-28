@@ -36,6 +36,7 @@ retry the Codex thumbnail.
 | Upload dialog closes during transfer | The previously visible wizard is absent from the page for three consecutive polls before a completion message | Report uncertainty and retain `upload-attempt.json` | Find the existing Studio draft before any retry |
 | Video ID missing | edit URL and share link both lack an ID | Poll both for 90 seconds; log the page URL | Open Studio content and find the draft |
 | Title becomes the filename | edit-page title differs after reload | `video_details` reapplies title/description and verifies | Block; fix in Studio manually |
+| Details or Related video verification stalls after Save | editor navigation reaches the video but a secondary page asset holds the full load event | Reopen through DOM readiness and check the saved fields | Verify the existing ID in Studio |
 | Details do not persist on a draft | title/description revert on the edit page | schedule first, then re-apply the details on the scheduled video | Never edit a draft inline; the wizard is the only editable surface |
 | Draft scheduled without a custom thumbnail | a recovery used the upload dialog and skipped the details pass | `video_details.apply_thumbnail` on the edit page and save | Reapply before the slot; never schedule a recovered draft without it |
 | Description empty | edit-page description empty | Same details pass | Block; regenerate metadata |

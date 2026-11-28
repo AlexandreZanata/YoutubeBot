@@ -160,7 +160,7 @@ def apply_details(page, run_dir: Path, meta: dict, *, custom_thumbnail: bool = T
             page.wait_for_timeout(2000)
         else:
             raise UploadBlocked("details save did not finish; retry the details step")
-    page.reload()
+    page.reload(wait_until="domcontentloaded")
     page.wait_for_timeout(9000)
     title = page.evaluate("()=>document.querySelectorAll('#textbox')[0]?.innerText || ''")
     description = page.evaluate("()=>document.querySelectorAll('#textbox')[1]?.innerText || ''")
