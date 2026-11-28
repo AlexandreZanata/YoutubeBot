@@ -154,3 +154,8 @@ replaced once. If Gemini fails, generation falls back to ChatGPT web. A confirme
 browser or composer bypasses Gemini for the rest of that channel batch, and an unavailable
 audio stream or silent capture bypasses Gemini narration while leaving its image stage
 available. The next channel batch checks Gemini again.
+
+The first Gemini operation can start hidden Chrome for an existing dedicated Flow
+profile. A matching browser is reused in either mode, and a profile already open
+without its debug port stays open. If a profile is missing, busy, or unavailable,
+the batch uses ChatGPT web. Google sign-in or a challenge still requires the owner.

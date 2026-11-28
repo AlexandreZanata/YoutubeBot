@@ -37,20 +37,23 @@ def log(message: str) -> None:
 
 
 def available() -> bool:
-    return flow_browser.cdp_alive(CDP_PORT)
+    """Report owned browser transport. The composer still verifies the session."""
+    return flow_browser.configured_flow_browser_running()
 
 
 @contextlib.contextmanager
 def _session(playwright=None):
     """Reuse the caller's Playwright instance when one is already running."""
-    if not available():
-        raise GeminiProfileUnavailableError("the Google Flow browser is unavailable")
     if playwright is None:
         from playwright.sync_api import sync_playwright
 
         with sync_playwright() as own, _session(own) as browser:
             yield browser
         return
+    try:
+        flow_browser.ensure_configured_flow_browser(GEMINI_URL)
+    except (OSError, RuntimeError, ValueError) as error:
+        raise GeminiProfileUnavailableError(str(error)) from error
     browser = playwright.chromium.connect_over_cdp(
         f"http://127.0.0.1:{CDP_PORT}", timeout=60000)
     try:
