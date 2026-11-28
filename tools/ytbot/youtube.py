@@ -295,6 +295,8 @@ def schedule_existing(context, run_dir, result: dict, slot) -> dict:
         page = open_upload_dialog(context, result["videoId"], title)
         try:
             upload_dialog.schedule_in_dialog(page, slot)
+        except upload_dialog.ChecksPending:
+            raise
         except Exception as error:
             log(f"schedule attempt {attempt + 1} failed: {error}")
         finally:

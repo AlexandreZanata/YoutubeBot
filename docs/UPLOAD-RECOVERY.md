@@ -46,7 +46,7 @@ retry the Codex thumbnail.
 | Thumbnail upload missing | no `studiothumbnail` 200 | Never save early; `UploadBlocked` | Retry the details pass |
 | Thumbnail still default | editor shows a different image after save | Reapply and verify the image | Stop; do not schedule without it |
 | Audience question rejected | `madeForKids` validation remains | Set both components + handler; verify | Leave the draft and report |
-| Checks do not finish | no `Verificações concluídas` | Wait at most 5 minutes; close and verify the slot | Leave the draft with video ID/slot; rerun later |
+| Checks do not finish | Studio still reports check progress | Wait at most 5 minutes and leave the recorded draft | Verify the completed checks and schedule the existing video ID |
 | Date picker changed | input absent, calendar present | `_set_date` supports both; verify the model | Block with the slot |
 | Done button label changed | `Concluir`/`Done`/`Publish` | Accept the known labels; click via JS | Block; inspect the dialog |
 | Video already scheduled | `scheduled_at` true | Return success; no dialog | None |
