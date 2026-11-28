@@ -1,4 +1,6 @@
 """Bounded Codex media, cost choices and no live provider calls."""
+import base64
+import io
 import json
 import os
 import subprocess
@@ -6,7 +8,7 @@ import tempfile
 from types import SimpleNamespace
 from pathlib import Path
 from unittest import TestCase
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from PIL import Image
 from tools.ytbot import assets, codex_media, config
 from tools.ytbot.accounts_store import private_directory, write_private
@@ -107,7 +109,6 @@ class CodexMediaContracts(TestCase):
         self.assertTrue(source.exists())
 
     def test_installed_codex_routes_both_media_stages_without_opening_chatgpt(self):
-        from unittest.mock import Mock
         context = Mock()
         with patch.object(codex_media, 'available', return_value=True), patch.object(codex_media, 'generate_metadata', return_value={'title':'Prepared'}) as metadata, patch.object(codex_media, 'generate_thumbnail', return_value=self.run/'thumbnail.png') as thumbnail:
             assets.generate_metadata(context, self.run, 'Topic')
@@ -115,6 +116,28 @@ class CodexMediaContracts(TestCase):
         metadata.assert_called_once_with(self.run, 'Topic')
         thumbnail.assert_called_once_with(self.run, 'dense', '')
         context.new_page.assert_not_called()
+
+    def test_browser_images_use_chrome_with_installed_codex_and_keep_codex_metadata(self):
+        context = Mock()
+        source = io.BytesIO()
+        Image.new("RGB", (32, 18), "gray").save(source, format="PNG")
+        url = "data:image/png;base64," + base64.b64encode(source.getvalue()).decode()
+        with patch.object(config, "BROWSER_IMAGES", True), \
+             patch.object(config, "RUNS", self.root), \
+             patch.object(codex_media, "available", return_value=True), \
+             patch.object(codex_media, "generate_metadata", return_value={"title": "Fixture"}) as metadata, \
+             patch.object(codex_media, "generate_thumbnail") as codex_thumbnail, \
+             patch.object(assets, "dismiss_notice"), \
+             patch.object(assets, "send_text"), \
+             patch.object(assets, "image_data_url", return_value=url):
+            assets.generate_metadata(context, self.run, "Topic")
+            image = assets.generate_thumbnail(context, self.run)
+        metadata.assert_called_once_with(self.run, "Topic")
+        codex_thumbnail.assert_not_called()
+        context.new_page.assert_called_once()
+        self.assertEqual(image, self.run / "thumbnail.png")
+        self.assertEqual(json.loads((self.run / "thumbnail-source.json").read_text())["provider"],
+                         "chatgpt-browser")
 
     def test_usage_limit_blocks_codex_and_allows_the_chatgpt_browser_fallback(self):
         stderr = ("ERROR: You've hit your usage limit. Visit https://chatgpt.com/settings/usage "

@@ -372,7 +372,7 @@ def _generate_art(topic: str, context=None) -> Path | None:
     from datetime import date
     from PIL import Image, ImageOps
 
-    if not codex_media.available():
+    if config.BROWSER_IMAGES or not codex_media.available():
         return _browser_art(topic, context) if context is not None else None
     slug = config.CHANNEL.slug if config.CHANNEL else "channel"
     style = ART_STYLES.get(slug, "cinematic")

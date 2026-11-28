@@ -39,6 +39,7 @@ ACCOUNT_ID = "legacy"
 FLOW_PROFILE = "standard"
 FLOW_SELECTION = None
 BROWSER_MODE = "system"
+BROWSER_IMAGES = False
 TIMEZONE = "America/Cuiaba"
 SLOT_HOURS = (10, 21)
 TAG_LIMIT = 425

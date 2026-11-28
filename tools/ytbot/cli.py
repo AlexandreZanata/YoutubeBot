@@ -304,7 +304,10 @@ def command_reschedule(args) -> None:
 def command_distribute(args) -> None:
     from .distribute import run_distribution
     failures = run_distribution(
-        args.count, args.dry_run, args.concurrency, skip_comment_replies=args.skip_comment_replies)
+        args.count, args.dry_run, args.concurrency,
+        skip_comment_replies=args.skip_comment_replies,
+        browser_images=args.browser_images,
+    )
     print("[ytbot] distribution finished")
     if failures:
         print(f"[ytbot] channel failures: {failures}")
@@ -315,6 +318,7 @@ def command_run(args) -> None:
     from . import cleanup
     cleanup.before_run()
     flow_profiles.activate(flow_profiles.name(getattr(args, "flow_profile", None), environment=True))
+    config.BROWSER_IMAGES = args.browser_images
     channels.apply(args.channel)
     start_date = datetime.strptime(args.start_date, "%Y-%m-%d").date() if args.start_date else None
     if args.upload_account and args.upload_cdp:
@@ -469,6 +473,8 @@ def build_parser() -> argparse.ArgumentParser:
     distribute.add_argument("--dry-run", action="store_true")
     distribute.add_argument("--skip-comment-replies", action="store_true",
                             help="start production without processing Studio comments")
+    distribute.add_argument("--browser-images", action="store_true",
+                            help="generate thumbnails and Community art in the signed-in Chrome profile")
     distribute.set_defaults(func=command_distribute)
     reschedule = sub.add_parser(
         "reschedule",
@@ -495,6 +501,8 @@ def build_parser() -> argparse.ArgumentParser:
                      help="concurrent Studio upload tabs; 1 keeps the sequential path")
     run.add_argument("--skip-comment-replies", action="store_true",
                      help="start production without processing Studio comments")
+    run.add_argument("--browser-images", action="store_true",
+                     help="generate thumbnails and Community art in the signed-in Chrome profile")
     run.add_argument("--flow-profile", choices=flow_profiles.NAMES, default=None,
                      help="ASR/render execution profile (or YTBOT_FLOW_PROFILE; default standard)")
     run.set_defaults(func=command_run)

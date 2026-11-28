@@ -73,5 +73,25 @@ class CommentRepliesTests(unittest.TestCase):
         comments.assert_not_called()
 
 
+class BrowserImageOptionsTests(unittest.TestCase):
+    def test_long_distribution_propagates_browser_images_through_child_cli(self):
+        from tools.ytbot import cli
+
+        parser = cli.build_parser()
+        args = parser.parse_args(["distribute", "--browser-images", "--dry-run"])
+        with patch.object(distribute, "run_distribution", return_value=[]) as dry_run:
+            args.func(args)
+        self.assertTrue(dry_run.call_args.kwargs["browser_images"])
+        with TemporaryDirectory() as root, \
+             patch.object(distribute.config, "DATA", Path(root)), \
+             patch.object(distribute, "audit", return_value={}), \
+             patch.object(distribute, "audit_dates", return_value={}), \
+             patch.object(distribute, "allocate_by_date", return_value={"vocal-pages": 1}), \
+             patch.object(distribute.subprocess, "run", return_value=Mock(returncode=0)) as run:
+            self.assertEqual(
+                distribute.run_distribution(1, skip_comment_replies=True, browser_images=True), [])
+        self.assertTrue(parser.parse_args(run.call_args.args[0][3:]).browser_images)
+
+
 if __name__ == "__main__":
     unittest.main()
