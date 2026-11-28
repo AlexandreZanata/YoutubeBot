@@ -5,10 +5,11 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+from datetime import datetime, timedelta
 from pathlib import Path
 
-from . import config
-from .distribute import allocate, log
+from . import config, logic
+from .distribute import log
 
 SHORTS_CHANNELS = {
     "zaflas": {"command": "faith-shorts", "extra": []},
@@ -30,24 +31,53 @@ def shorts_root(slug: str) -> Path:
     return config.DATA / "channels" / slug / "shorts"
 
 
-def scheduled_shorts(slug: str) -> int:
-    total = 0
+def last_scheduled(slug: str, now: datetime) -> datetime | None:
+    latest = None
     for upload in shorts_root(slug).glob("*/upload.json"):
         try:
             data = json.loads(upload.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
-        if data.get("scheduled"):
-            total += 1
-    return total
+        if not isinstance(data, dict) or not data.get("scheduled") or not data.get("videoId"):
+            continue
+        slot = logic.slot_from_label(data.get("slot"), None)
+        if slot and slot > now and (latest is None or slot > latest):
+            latest = slot
+    return latest
 
 
-def used_topics(slug: str) -> int:
-    root = shorts_root(slug)
-    if not root.is_dir():
-        return 0
-    return sum(1 for entry in root.iterdir()
-               if entry.is_dir() and (entry / "topic.txt").is_file())
+def allocate_by_date(count: int, queue_ends: dict[str, datetime | None],
+                     capacity: dict[str, int], now: datetime) -> dict[str, int]:
+    from .faith_shorts import CHANNELS, short_slots
+
+    if count < 0 or count > sum(capacity.values()):
+        raise ValueError(f"requested {count} Shorts, {sum(capacity.values())} fresh topics available")
+    ends = queue_ends.copy()
+    plan = dict.fromkeys(ends, 0)
+    tomorrow = now.date() + timedelta(days=1)
+    for _ in range(count):
+        slug = min((name for name in ends if plan[name] < capacity[name]),
+                   key=lambda name: ends[name] or datetime.min)
+        plan[slug] += 1
+        spec = CHANNELS[slug]
+        previous = ends[slug]
+        start = max(tomorrow, previous.date()) if previous else tomorrow
+        occupied = {(start.year, start.month, start.day, hour) for hour in spec["hours"]
+                    if previous and previous.date() == start and hour <= previous.hour}
+        ends[slug] = short_slots(1, spec["hours"], start, occupied=occupied,
+                                 interval_days=spec.get("interval_days", 1), now=now)[0]
+    return plan
+
+
+def plan_distribution(count: int, now: datetime | None = None) -> dict[str, int]:
+    from .faith_shorts import queued_topics
+
+    now = now or datetime.now()
+    queue_ends = {slug: last_scheduled(slug, now) for slug in SHORTS_CHANNELS}
+    capacity = {slug: len(queued_topics(slug, shorts_root(slug))) for slug in SHORTS_CHANNELS}
+    log("shorts queue ends: " + ", ".join(
+        f"{slug}={logic.slot_label(slot) if slot else 'empty'}" for slug, slot in queue_ends.items()))
+    return allocate_by_date(count, queue_ends, capacity, now)
 
 
 def command_for(
@@ -60,7 +90,7 @@ def command_for(
 ) -> list[str]:
     spec = SHORTS_CHANNELS[slug]
     command = [sys.executable, "-m", "tools.ytbot", spec["command"], "--channel", slug,
-               "--count", str(amount), "--start-index", str(used_topics(slug))]
+               "--count", str(amount)]
     if spec["command"] == "faith-shorts":
         command += ["--engine", "gemini"]
     if visual_mode:
@@ -81,9 +111,7 @@ def run_distribution(
     video_model: str | None = None,
     skip_comment_replies: bool = False,
 ) -> list:
-    scheduled = {slug: scheduled_shorts(slug) for slug in SHORTS_CHANNELS}
-    plan = allocate(count, scheduled)
-    log(f"shorts scheduled: {scheduled}")
+    plan = plan_distribution(count)
     log(f"shorts plan: {plan}")
     failures: list = []
     if dry_run:
