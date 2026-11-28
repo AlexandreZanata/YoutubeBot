@@ -96,6 +96,17 @@ class CommunityPostTests(unittest.TestCase):
         self.assertIn("atmospheric landscape", prompt)
         self.assertNotIn("biblical scene", prompt)
 
+    def test_browser_images_route_community_art_to_the_generation_context(self):
+        context = mock.Mock()
+        path = Path("community.png")
+        with mock.patch.object(community.config, "BROWSER_IMAGES", True), \
+             mock.patch.object(community.codex_media, "available", return_value=True), \
+             mock.patch.object(community.codex_media, "_execute") as codex, \
+             mock.patch.object(community, "_browser_art", return_value=path) as browser:
+            self.assertEqual(community._generate_art("A question", context), path)
+        browser.assert_called_once_with("A question", context)
+        codex.assert_not_called()
+
     def test_post_type_catalog_covers_the_community_options(self):
         self.assertEqual(set(community.POST_TYPES), {
             "text", "image", "gif", "poll-text", "poll-image", "quiz", "video", "playlist",

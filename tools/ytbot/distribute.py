@@ -129,7 +129,8 @@ def audit() -> dict[str, int]:
             if slug not in channels.DOCUMENTARY_CHANNELS}
 
 
-def command_for(slug: str, count: int, *, skip_comment_replies: bool = False) -> list[str]:
+def command_for(slug: str, count: int, *, skip_comment_replies: bool = False,
+                browser_images: bool = False) -> list[str]:
     command = [sys.executable, "-m", "tools.ytbot", "run", "--channel", slug,
                "--account", "legacy", "--count", str(count)]
     upload = UPLOAD_ACCOUNTS.get(slug)
@@ -137,15 +138,19 @@ def command_for(slug: str, count: int, *, skip_comment_replies: bool = False) ->
         command += ["--upload-account", upload]
     if skip_comment_replies:
         command.append("--skip-comment-replies")
+    if browser_images:
+        command.append("--browser-images")
     return command
 
 
-def _run_channel(slug: str, amount: int, *, skip_comment_replies: bool = False) -> int:
+def _run_channel(slug: str, amount: int, *, skip_comment_replies: bool = False,
+                 browser_images: bool = False) -> int:
     """Run one channel batch into its own log."""
     log_path = config.DATA / f"distribute-{slug}.log"
     log_path.parent.mkdir(parents=True, exist_ok=True)
     with log_path.open("w", encoding="utf-8") as handle:
-        command = command_for(slug, amount, skip_comment_replies=skip_comment_replies)
+        command = command_for(slug, amount, skip_comment_replies=skip_comment_replies,
+                              browser_images=browser_images)
         result = subprocess.run(command, cwd=config.ROOT,
                                  stdout=handle, stderr=subprocess.STDOUT)
     log(f"{slug}: exit={result.returncode} (log: {log_path.name})")
@@ -153,7 +158,8 @@ def _run_channel(slug: str, amount: int, *, skip_comment_replies: bool = False) 
 
 
 def run_distribution(count: int, dry_run: bool = False, concurrency: int = 2,
-                     *, skip_comment_replies: bool = False) -> list:
+                     *, skip_comment_replies: bool = False,
+                     browser_images: bool = False) -> list:
     scheduled = audit()
     dates = audit_dates()
     plan = allocate_by_date(count, dates)
@@ -175,7 +181,8 @@ def run_distribution(count: int, dry_run: bool = False, concurrency: int = 2,
     if concurrency <= 1 or len(jobs) <= 1:
         for slug, amount in jobs:
             log(f"{slug}: generating {amount}")
-            if _run_channel(slug, amount, skip_comment_replies=skip_comment_replies):
+            if _run_channel(slug, amount, skip_comment_replies=skip_comment_replies,
+                            browser_images=browser_images):
                 failures.append((slug, 1))
         return failures
     workers = min(concurrency, len(jobs))
@@ -191,7 +198,8 @@ def run_distribution(count: int, dry_run: bool = False, concurrency: int = 2,
                 if delay > 0:
                     time.sleep(delay)
             last_start = time.monotonic()
-        return _run_channel(slug, amount, skip_comment_replies=skip_comment_replies)
+        return _run_channel(slug, amount, skip_comment_replies=skip_comment_replies,
+                            browser_images=browser_images)
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
         futures = {pool.submit(run_staggered, slug, amount): slug for slug, amount in jobs}
