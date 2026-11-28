@@ -38,6 +38,7 @@ def preflight(run_dir: Path, meta: dict) -> None:
 
 LOGIN_MARKERS = ("Fazer login", "Sign in", "Verifique se é você", "Verify it’s you",
                  "Verify it's you", "confirme sua identidade")
+UPLOAD_WIZARD_STEP = "#step-badge-3"
 
 
 def login_required(body: str) -> bool:
@@ -56,10 +57,16 @@ def page_blocked(page) -> None:
         raise UploadBlocked("YouTube channel selection is required; select the channel in the bot profile")
 
 
-def wait_upload(page, timeout: int = 900) -> None:
-    deadline = time.time() + timeout
-    last = 0.0
-    while time.time() < deadline:
+def upload_dialog_visible(page) -> bool:
+    return page.locator(f"{UPLOAD_WIZARD_STEP}:visible").count() > 0
+
+
+def wait_upload(page, timeout: int = 900, *, dialog_seen: bool = False) -> None:
+    deadline = time.monotonic() + timeout
+    last = float("-inf")
+    missing_polls = 0
+    wizard = page.locator(UPLOAD_WIZARD_STEP)
+    while time.monotonic() < deadline:
         if (page.get_by_text("Envio concluído").count()
                 or page.get_by_text("Upload complete").count()
                 or page.get_by_text("processamento vai começar").count()):
@@ -67,10 +74,21 @@ def wait_upload(page, timeout: int = 900) -> None:
             return
         if page.get_by_text("Arquivo ilegível").count():
             raise UploadBlocked("Studio cannot read the staged upload file")
-        if time.time() - last > 60:
+        if wizard.count():
+            dialog_seen = dialog_seen or upload_dialog_visible(page)
+            missing_polls = 0
+        elif dialog_seen:
+            missing_polls += 1
+            if missing_polls >= 3:
+                raise UploadBlocked(
+                    "Studio closed the upload dialog before confirmation; "
+                    "upload is unconfirmed. Check Studio for the existing draft before any retry."
+                )
+        now = time.monotonic()
+        if now - last > 60:
             compact = " ".join(page.locator("body").inner_text().split())
             log(f"upload still running: {compact[:180]}")
-            last = time.time()
+            last = now
         page.wait_for_timeout(3000)
     raise UploadBlocked("upload did not finish within 15 minutes; check the connection and Studio")
 

@@ -33,6 +33,7 @@ retry the Codex thumbnail.
 | Page blank or Create/Upload missing | goto timeout or missing button | Retry the page once; log the URL | Stop; check Studio/session/layout |
 | Upload dialog does not open | no `#textbox`/draft dialog after `Editar rascunho` | Reopen the edit page or `?d=ud`; if a video ID exists, schedule it | Do not upload a second copy; report the ID |
 | Upload stuck | no `Envio concluído` for 15 minutes | Log every 60s; `UploadBlocked` | Check connection/Studio; record any ID |
+| Upload dialog closes during transfer | The previously visible wizard is absent from the page for three consecutive polls before a completion message | Report uncertainty and retain `upload-attempt.json` | Find the existing Studio draft before any retry |
 | Video ID missing | edit URL and share link both lack an ID | Poll both for 90 seconds; log the page URL | Open Studio content and find the draft |
 | Title becomes the filename | edit-page title differs after reload | `video_details` reapplies title/description and verifies | Block; fix in Studio manually |
 | Details do not persist on a draft | title/description revert on the edit page | schedule first, then re-apply the details on the scheduled video | Never edit a draft inline; the wizard is the only editable surface |

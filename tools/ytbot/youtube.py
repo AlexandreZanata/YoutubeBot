@@ -148,6 +148,7 @@ def open_upload(context, run_dir: Path, meta: dict, require_id: bool = True):
             _record_upload_attempt(run_dir, meta["title"])
             upload_dialog.set_file_input(page, str(upload_file))
             page.wait_for_selector("#textbox", state="attached", timeout=120000)
+            dialog_seen = upload_guard.upload_dialog_visible(page)
             page.wait_for_timeout(4000)
             upload_dialog.fill_editable(page, 0, meta["title"])
             upload_dialog.fill_editable(page, 1, meta["description"])
@@ -156,7 +157,7 @@ def open_upload(context, run_dir: Path, meta: dict, require_id: bool = True):
                 log("audience set to not made for kids")
             except Exception as error:
                 log(f"audience pending on the draft: {error}")
-            upload_guard.wait_upload(page)
+            upload_guard.wait_upload(page, dialog_seen=dialog_seen)
         try:
             upload_dialog.ensure_title(page, meta["title"])
         except Exception as error:
