@@ -6,6 +6,7 @@ import fcntl
 import json
 import os
 import re
+import time
 from pathlib import Path
 from . import config
 
@@ -216,9 +217,8 @@ class AccountStore:
         """Bound how many batches share the legacy generation browser.
 
         Upload profiles keep their exclusive lock; batches that generate through
-        the shared legacy browser take one of N slot locks instead of failing on
-        the single profile lock. When every slot is busy the caller queues on
-        slot 0, exactly like the old exclusive lock did.
+        the shared legacy browser take one of N slot locks. A waiting batch can
+        use any slot that becomes free.
         """
         try:
             limit = int(count if count is not None
@@ -228,25 +228,19 @@ class AccountStore:
         limit = max(1, limit)
         directory = private_directory(self.root / "locks")
 
-        def open_slot(index: int) -> int:
-            return os.open(os.fspath(directory / f"generation-slot-{index}.lock"),
-                           os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
-
-        descriptor: int | None = None
-        try:
+        while True:
             for index in range(limit):
-                candidate = open_slot(index)
+                descriptor = os.open(
+                    directory / f"generation-slot-{index}.lock",
+                    os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600,
+                )
                 try:
-                    fcntl.flock(candidate, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                except BlockingIOError:
-                    os.close(candidate)
-                    continue
-                descriptor = candidate
-                yield index
-                return
-            descriptor = open_slot(0)
-            fcntl.flock(descriptor, fcntl.LOCK_EX)
-            yield 0
-        finally:
-            if descriptor is not None:
-                os.close(descriptor)
+                    try:
+                        fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    except BlockingIOError:
+                        continue
+                    yield index
+                    return
+                finally:
+                    os.close(descriptor)
+            time.sleep(0.25)

@@ -13,45 +13,51 @@ from tools.ytbot.accounts_store import AccountStore
 
 class GenerationSlotsTests(unittest.TestCase):
     def setUp(self):
-        self.store = AccountStore()
-        for index in range(4):
-            path = self.store.root / "locks" / f"generation-slot-{index}.lock"
-            if path.exists():
-                path.unlink()
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.store = AccountStore(Path(directory.name))
 
-    def test_two_batches_share_the_generation_browser_and_a_third_queues(self):
+    def test_queued_batch_takes_slot_one_while_slot_zero_is_still_held(self):
         both = threading.Barrier(2, timeout=30)
-        release = threading.Event()
+        release = [threading.Event(), threading.Event()]
         acquired = []
 
         def first_two():
-            with self.store.generation_slots() as slot:
+            with self.store.generation_slots(2) as slot:
                 acquired.append(slot)
-                both.wait()            # proves both slots are held at once
-                release.wait(timeout=30)
+                both.wait()
+                release[slot].wait(timeout=30)
 
         threads = [threading.Thread(target=first_two) for _ in range(2)]
         for thread in threads:
             thread.start()
-        deadline = time.time() + 30
-        while len(acquired) < 2 and time.time() < deadline:
-            time.sleep(0.1)
-        self.assertEqual(sorted(acquired), [0, 1])   # both slots held at once
-
         third = []
+
         def queued():
-            with self.store.generation_slots() as slot:
+            with self.store.generation_slots(2) as slot:
                 third.append(slot)
 
         waiter = threading.Thread(target=queued)
-        waiter.start()
-        time.sleep(1.0)
-        self.assertFalse(third)          # every slot busy: the third batch waits
-        release.set()
-        for thread in threads:
-            thread.join(timeout=30)
-        waiter.join(timeout=30)
-        self.assertEqual(third, [0])     # queued on slot 0 like the old exclusive lock
+        try:
+            deadline = time.monotonic() + 5
+            while len(acquired) < 2 and time.monotonic() < deadline:
+                time.sleep(0.05)
+            self.assertEqual(sorted(acquired), [0, 1])
+
+            waiter.start()
+            waiter.join(timeout=0.4)
+            self.assertTrue(waiter.is_alive())
+            self.assertEqual(third, [])
+            release[1].set()
+            waiter.join(timeout=3)
+            self.assertEqual(third, [1])
+        finally:
+            for event in release:
+                event.set()
+            for thread in threads:
+                thread.join(timeout=5)
+            if waiter.ident is not None:
+                waiter.join(timeout=5)
 
     def test_slot_count_env_is_bounded_to_one(self):
         with patch.dict("os.environ", {"YTBOT_GENERATION_SLOTS": "1"}):
