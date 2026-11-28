@@ -1,6 +1,7 @@
 """Hidden Xvfb Chrome runtime and profile setup for the YouTube bot."""
 
 from __future__ import annotations
+import contextlib
 import json
 import os
 import shlex
@@ -10,6 +11,7 @@ import sqlite3
 import subprocess
 import time
 import urllib.request
+from contextvars import ContextVar
 from datetime import datetime
 from pathlib import Path
 from . import browser_install, config
@@ -108,8 +110,29 @@ def record_login_request(url: str, reason: str, profile: Path) -> dict:
     return entry
 
 
+class DeferredLogin(RuntimeError):
+    def __init__(self, url: str, reason: str):
+        super().__init__(reason)
+        self.url = url
+
+
+_DEFER_LOGIN = ContextVar("ytbot_defer_login", default=False)
+
+
+@contextlib.contextmanager
+def defer_login_requests():
+    """Report a login to the coordinator that owns browser profile selection."""
+    token = _DEFER_LOGIN.set(True)
+    try:
+        yield
+    finally:
+        _DEFER_LOGIN.reset(token)
+
+
 def request_login(url: str, reason: str) -> dict:
     """Only for an expired session: stop the hidden browser and open a visible window."""
+    if _DEFER_LOGIN.get():
+        raise DeferredLogin(url, reason)
     profile = config.PROFILE
     try:
         stop_hidden_chrome()

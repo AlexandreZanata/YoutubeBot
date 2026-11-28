@@ -107,6 +107,12 @@ Each short runs through four stages and logs its own duration:
 
 A short should take about three to four minutes end to end.
 
+For new `faith-shorts` batches, the next Short's assets can run while Studio checks,
+schedules and links the previous Short. A single Studio worker holds the channel's
+upload-profile lease throughout the batch. It completes each upload and Related video
+step before accepting the next Short. An unconfirmed upload is recorded once, while a
+confirmed expired session opens the bound account's login and stops that channel.
+
 The upload file is staged in `.local/ytbot/upload-tmp/` before Studio reads it. Studio
 reports `Arquivo ilegível` when the file is hard-linked inside the `/data` symlink, so never
 hand Studio a path under `channels/zaflas/shorts` directly.
