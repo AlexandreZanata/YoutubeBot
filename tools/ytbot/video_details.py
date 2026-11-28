@@ -28,19 +28,25 @@ def _tag_bar(page):
     return page.locator("ytcp-chip-bar").first
 
 
-def _apply_tags(page, meta: dict) -> None:
-    tags = [tag.strip() for tag in meta.get("tags", "").split(",") if tag.strip()]
+def _requested_tags(meta: dict) -> list[str]:
+    stored = meta.get("tags") or ()
+    values = stored.split(",") if isinstance(stored, str) else stored
+    return list(dict.fromkeys(tag.strip() for tag in values if isinstance(tag, str) and tag.strip()))
+
+
+def _apply_tags(page, tags: list[str]) -> None:
     if not tags:
         return
     _show_more(page)
     field = page.locator('input[aria-label="Tags"]')
     if not field.count():
         raise UploadBlocked("tags field was not available on the edit page")
-    existing = [text.strip() for text in _tag_bar(page).locator("ytcp-chip").all_inner_texts()]
-    if existing:
+    existing = {text.strip() for text in _tag_bar(page).locator("ytcp-chip").all_inner_texts()}
+    missing = [tag for tag in tags if tag not in existing]
+    if not missing:
         return
     field.click()
-    for tag in tags:
+    for tag in missing:
         page.keyboard.type(tag + ",", delay=10)
     page.keyboard.press("Tab")
     page.wait_for_timeout(800)
@@ -120,12 +126,13 @@ def _apply_synthetic_disclosure(page, meta: dict) -> None:
 
 
 def apply_details(page, run_dir: Path, meta: dict, *, custom_thumbnail: bool = True) -> None:
+    expected = _requested_tags(meta)
     if not _fill_field(page, "title-textarea", meta["title"]):
         upload_dialog.fill_editable(page, 0, meta["title"])
     if not _fill_field(page, "description-textarea", meta["description"]):
         upload_dialog.fill_editable(page, 1, meta["description"])
     try:
-        _apply_tags(page, meta)
+        _apply_tags(page, expected)
     except Exception as error:
         log(f"tags warning: {error}")
     try:
@@ -159,7 +166,6 @@ def apply_details(page, run_dir: Path, meta: dict, *, custom_thumbnail: bool = T
     description = page.evaluate("()=>document.querySelectorAll('#textbox')[1]?.innerText || ''")
     if title.strip() != meta["title"].strip() or not description.strip():
         raise UploadBlocked("title or description did not persist; retry the details step")
-    expected = [tag.strip() for tag in meta.get("tags", "").split(",") if tag.strip()]
     if expected:
         _show_more(page)
         saved = [text.strip() for text in _tag_bar(page).locator("ytcp-chip").all_inner_texts()]
