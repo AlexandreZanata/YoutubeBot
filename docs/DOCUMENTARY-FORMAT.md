@@ -35,6 +35,14 @@ python3 -m tools.ytbot documentary init|collect|audit|narrate|render|qc
 7. **Approval before publication.** The first episode of each channel stays private for owner
    review; later episodes use the normal scheduling flow after approval.
 
+## Render recovery
+
+`documentary render` shares one workstation slot across documentary runs and uses up to two
+FFmpeg video workers within it. Failed encodes report the scene or transition and the FFmpeg
+error. Rerun the same render command after resolving the reported issue. Complete clips are
+reused when their photo and exact FFmpeg settings match and their media probe passes. A change
+in timing, photo, filter, or encoder invalidates the affected clips.
+
 ## Where this is enforced
 
 - `channels.DOCUMENTARY_CHANNELS`: the only two slugs treated this way.
