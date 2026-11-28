@@ -9,7 +9,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import config, logic, runtime, upload_dialog, upload_guard, upload_staging, video_details
+from . import account, config, logic, runtime, upload_dialog, upload_guard, upload_staging, video_details
 
 
 def log(message: str) -> None:
@@ -127,24 +127,23 @@ def _record_upload_attempt(run_dir: Path, title: str) -> None:
 def open_upload(context, run_dir: Path, meta: dict, require_id: bool = True):
     _check_new_upload(run_dir)
     page = context.new_page()
-    page.goto(config.STUDIO_UPLOAD, timeout=90000)
-    _clear_backdrops(page)
-    runtime.select_channel(page)
-    upload_guard.page_blocked(page)
-    opened = False
-    for name in ("Criar", "Create"):
-        button = page.get_by_role("button", name=name, exact=True)
-        if button.count():
-            button.first.evaluate("el => el.click()")
-            opened = True
-            break
-    if not opened:
-        raise RuntimeError("Studio Create button was not found")
-    page.wait_for_timeout(1200)
-    click_text(page, ["Enviar vídeos", "Upload videos"])
-    page.wait_for_timeout(1500)
-    page.wait_for_selector('input[type=file][name="Filedata"]', state="attached", timeout=60000)
     try:
+        page.goto(config.STUDIO_UPLOAD, timeout=90000)
+        _clear_backdrops(page)
+        runtime.select_channel(page)
+        upload_guard.page_blocked(page)
+        account.verify_channel_identity(page.url, config.CHANNEL_ID)
+        for name in ("Criar", "Create"):
+            button = page.get_by_role("button", name=name, exact=True)
+            if button.count():
+                button.first.evaluate("el => el.click()")
+                break
+        else:
+            raise RuntimeError("Studio Create button was not found")
+        page.wait_for_timeout(1200)
+        click_text(page, ["Enviar vídeos", "Upload videos"])
+        page.wait_for_timeout(1500)
+        page.wait_for_selector('input[type=file][name="Filedata"]', state="attached", timeout=60000)
         with upload_staging.staged_upload(run_dir) as upload_file:
             _record_upload_attempt(run_dir, meta["title"])
             upload_dialog.set_file_input(page, str(upload_file))
