@@ -15,6 +15,7 @@ class UploadAttemptTests(unittest.TestCase):
         self.run = self.root / "episode"
         self.run.mkdir()
         self.context = Mock()
+        self.context.new_page.return_value.url = config.STUDIO_UPLOAD
         self.meta = {"title": "An episode", "description": "The episode description"}
         self.attempt = self.run / "upload-attempt.json"
         self.enterContext(patch.object(config, "DATA", self.root))
@@ -48,6 +49,15 @@ class UploadAttemptTests(unittest.TestCase):
         with self.assertRaises(upload_guard.UploadBlocked):
             youtube.open_upload(self.context, self.run, self.meta)
         self.context.new_page.assert_not_called()
+
+    def test_wrong_channel_closes_the_tab_before_opening_the_upload_dialog(self):
+        page = self.context.new_page.return_value
+        page.url = "https://studio.youtube.com/channel/UCNotTheRequestedChannel"
+        with self.assertRaisesRegex(RuntimeError, "channel identity mismatch"):
+            youtube.open_upload(self.context, self.run, self.meta)
+        page.get_by_role.assert_not_called()
+        page.close.assert_called_once()
+        self.assertFalse(self.attempt.exists())
 
     def test_concurrent_attempts_admit_only_one_writer(self):
         def claim(index):

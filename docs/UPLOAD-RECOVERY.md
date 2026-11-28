@@ -9,8 +9,9 @@ Immediately before the file is handed to Studio, the bot writes a private
 `upload-attempt.json` with the channel, title and attempt time. If the run loses its
 connection before recording the video ID, reconcile the existing Studio draft by
 title and attempt time. An existing attempt with no `upload.json` blocks a new transfer.
-The attempt record stays with the run, including after successful scheduling. A failure
-while opening Studio or preparing the staged file leaves the run eligible for a retry.
+The attempt record stays with the run, including after successful scheduling. The bot
+verifies the exact Studio channel before opening the upload dialog. A failure while
+opening Studio or preparing the staged file leaves the run eligible for a retry.
 
 ## Preflight
 
