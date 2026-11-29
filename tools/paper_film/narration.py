@@ -183,6 +183,10 @@ def _read_aloud_chatgpt(project, paragraphs, folder, log):
     channel = project.film.get("channel")
     if channel:
         channels.apply(channel)
+    if not config.EXT_PATH.is_dir() or (config.ROOT / ".local").is_symlink():
+        raise RuntimeError(
+            "ChatGPT Read aloud can only be captured from the main checkout: the capture extension loaded in the legacy "
+            "browser is identified by that checkout's dist/chrome path. Capture there and pass the file with --audio.")
     store = AccountStore()
     store.activate("legacy")                       # generation always uses the main profile
     # a checkout whose .local is a link must name the profile exactly as the browser that is already running does

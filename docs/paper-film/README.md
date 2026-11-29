@@ -78,7 +78,9 @@ only adds silence inside the narrator's own pauses (`"pauses"` in the project).
 - Long videos: the channel's ChatGPT Read aloud voice, as for every long video.
   `python3 -m tools.paper_film voice FILM.py --script S.txt --read-aloud` asks ChatGPT (legacy profile) to repeat
   the script word for word, refuses to continue if the reply differs, captures Read aloud with the bot's
-  extension and times it. A capture that already exists is kept, never started twice.
+  extension and times it. A capture that already exists is kept, never started twice. Run it from the main
+  checkout: the capture extension in the legacy browser is identified by that checkout's `dist/chrome` path, so
+  a git worktree cannot see the capture (capture there and pass the file with `--audio`).
 - A narration you already have: `voice FILM.py --script S.txt --audio narration.aac`.
 
 `voice` prints how many script words it heard. Under 95% means the capture is cut short or is not this script:
