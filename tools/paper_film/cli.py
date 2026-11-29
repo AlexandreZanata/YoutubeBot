@@ -96,9 +96,9 @@ def voice(args):
     project = _project(args)
     audio = args.audio
     if args.read_aloud:
-        audio = narration.read_aloud(project, args.script)
+        audio = narration.read_aloud(project, args.script, args.engine)
     if not audio:
-        print("give --audio FILE (a narration you already captured) or --read-aloud (Gemini read-aloud voice)")
+        print("give --audio FILE (a narration you already captured) or --read-aloud (the channel's approved voice)")
         return 1
     narration.prepare(project, audio, args.script)
     project = _project(args)
@@ -131,11 +131,13 @@ def render(args):
 
 def _missing(project):
     missing = []
-    for spec in project.shots():
+    ordered = project.shots()
+    owners = {spec["id"]: spec for spec in ordered}
+    for spec in ordered:
         if spec.get("native"):
             if not (project.work / "native" / f"{spec['id']}.done").is_file():
                 missing.append(spec["id"])
-        elif not (project.work / "plates" / spec.get("plates", spec["id"]) / "meta.json").is_file():
+        elif not project.plates_current(owners[spec.get("plates", spec["id"])]):
             missing.append(spec["id"])
     return missing
 
@@ -176,7 +178,7 @@ def mix(args):
 def export(args):
     from . import finish
 
-    finish.assemble(_project(args), args.out, crf=args.crf, preset=args.preset)
+    finish.assemble(_project(args), args.out, crf=args.crf, preset=args.preset, reencode=getattr(args, "reencode", False))
     return 0
 
 
@@ -189,10 +191,21 @@ def verify(args):
 
 
 def build(args):
-    for step in (render, compose, mix, export):
-        code = step(args)
-        if code:
-            return code
+    from concurrent.futures import ThreadPoolExecutor
+
+    # the sound needs only the narration timing and the processor, so it is mixed while the picture renders on the GPU
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        sound_job = pool.submit(mix, args)
+        for step in (render, compose):
+            code = step(args)
+            if code:
+                return code
+        code = sound_job.result()
+    if code:
+        return code
+    code = export(args)
+    if code:
+        return code
     args.video = args.out
     return verify(args)
 
@@ -286,7 +299,8 @@ def main(argv=None):
     sub = film("voice", voice, "bring in the narration and time every word")
     sub.add_argument("--script", required=True, help="text file: one paragraph per line")
     sub.add_argument("--audio", help="narration audio already captured (any format ffmpeg reads)")
-    sub.add_argument("--read-aloud", action="store_true", help="capture it now with the Gemini read-aloud voice")
+    sub.add_argument("--read-aloud", action="store_true", help="capture it now with the channel's approved voice")
+    sub.add_argument("--engine", choices=["gemini", "chatgpt"], help="default: gemini for a tall Short, chatgpt for a wide film")
     for name, function, text in (("render", render, "Blender: render the layers and the native shots"),
                                  ("build", build, "render, compose, sound, export and verify")):
         sub = film(name, function, text)
@@ -308,6 +322,7 @@ def main(argv=None):
     sub.add_argument("--out", required=True)
     sub.add_argument("--crf", default="17")
     sub.add_argument("--preset", default="medium")
+    sub.add_argument("--reencode", action="store_true", help="encode the picture again instead of copying the chunks")
     sub = film("verify", verify, "check the exported film")
     sub.add_argument("video")
     sub = commands.add_parser("cover", help="save one exact frame of the film as PNG")

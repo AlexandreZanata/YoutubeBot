@@ -148,12 +148,68 @@ def time(project, log=print):
     return table
 
 
-def read_aloud(project, script):
-    """Capture the narration with the owner's signed-in Gemini read-aloud voice (the approved Shorts voice)."""
-    from tools.ytbot import gemini
+def read_aloud(project, script, engine=None, log=print):
+    """Capture the narration with the owner's approved voice. Generation only: nothing is uploaded.
 
-    text = " ".join(paragraphs_of(open(script, encoding="utf-8").read()))
-    target = project.work / "narration" / "narration.aac"
-    target.parent.mkdir(parents=True, exist_ok=True)
-    gemini.read_aloud(text, target)
-    return target
+    ``gemini`` is the Shorts voice (the Gemini app refuses long texts); ``chatgpt`` is the Read aloud voice of
+    every long video. Without ``engine`` a tall film uses Gemini and a wide film uses ChatGPT. A capture that
+    already exists is kept, so an interrupted run never starts the same Read aloud twice.
+    """
+    engine = engine or ("gemini" if project.format == "tall" else "chatgpt")
+    folder = project.work / "narration"
+    folder.mkdir(parents=True, exist_ok=True)
+    for name in ("narration.aac", "narration.webm"):
+        if (folder / name).is_file() and (folder / name).stat().st_size > 10000:
+            log(f"narration already captured ({folder / name}); keeping it")
+            return folder / name
+    paragraphs = paragraphs_of(open(script, encoding="utf-8").read())
+    if engine == "gemini":
+        from tools.ytbot import gemini
+
+        return gemini.read_aloud(" ".join(paragraphs), folder / "narration.aac")
+    return _read_aloud_chatgpt(project, paragraphs, folder, log)
+
+
+def _read_aloud_chatgpt(project, paragraphs, folder, log):
+    """ChatGPT repeats the script word for word, then Read aloud is captured by the bot's own extension."""
+    from playwright.sync_api import sync_playwright
+
+    from tools.ytbot import channels, chat, runtime
+    from tools.ytbot.accounts_store import AccountStore
+
+    script = "\n\n".join(paragraphs)
+    channel = project.film.get("channel")
+    if channel:
+        channels.apply(channel)
+    store = AccountStore()
+    store.activate("legacy")                       # generation always uses the main profile
+    prompt = ("Repeat the narration below exactly, word for word, keeping every sentence, the punctuation and the paragraph "
+              "breaks. Do not add a title, an introduction, a comment or a closing line. Do not change, shorten or improve "
+              "anything. Output only the narration text.\n\n" + script)
+    with store.generation_slots(), sync_playwright() as playwright:
+        runtime.start_hidden_chrome()
+        browser, context = runtime.connect_hidden(playwright)
+        runtime.configure_downloads(browser)
+        runtime.configure_extension(context)
+        page = context.new_page()
+        try:
+            page.goto("https://chatgpt.com/", wait_until="domcontentloaded", timeout=90000)
+            page.wait_for_timeout(6000)
+            chat.dismiss_notice(page)
+            chat.ensure_logged_in(page)
+            chat.send_text(page, prompt)
+            chat.wait_for_assistant(page, timeout=900)
+            spoken = chat.extract_assistant_text(page)
+            wanted, got = [norm(w) for w in script.split()], [norm(w) for w in spoken.split()]
+            ratio = SequenceMatcher(None, [w for w in wanted if w], [w for w in got if w], autojunk=False).ratio()
+            (folder / "spoken.txt").write_text(spoken, encoding="utf-8")
+            (folder / "conversation.txt").write_text(page.url, encoding="utf-8")
+            log(f"ChatGPT returned {len(got)} words; similarity to the script {ratio:.4f}")
+            if ratio < 0.985:
+                raise RuntimeError("ChatGPT did not return the script word for word; stopping before Read aloud")
+            return chat.capture_audio(page, context, folder, timeout=2400)
+        finally:
+            try:
+                page.close()
+            except Exception:
+                pass

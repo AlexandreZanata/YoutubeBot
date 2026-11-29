@@ -31,20 +31,26 @@ def probe(path):
 
 # ----------------------------------------------------------------------------- assemble
 
-def assemble(project, output, crf="17", preset="medium", log=print):
-    """Chunks + mix -> MP4 (H.264 High, AAC 256k, 30 fps, no subtitle track), checked before it replaces the target."""
+def assemble(project, output, crf="17", preset="medium", log=print, reencode=False):
+    """Chunks + mix -> MP4 (H.264 High, AAC 256k, 30 fps, no subtitle track), checked before it replaces the target.
+
+    Chunks written by the current compositor are already at delivery quality, so the picture is copied, not
+    encoded a second time (faster, and one generation of compression instead of two). ``reencode`` forces the
+    old behaviour; it also happens by itself when a chunk comes from an older compositor.
+    """
     output = Path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
     chunks, line = project.work / "chunks", project.line
     count = math.ceil(line.frames / (30.0 * FPS))
-    rows, frames = [], 0
+    rows, frames, final = [], 0, not reencode
     for chunk in range(count):
         note = chunks / f"{chunk:03d}.json"
         if not note.is_file():
             raise SystemExit(f"chunk {chunk} is not rendered; run the 'compose' step again")
         covered = json.loads(note.read_text())
+        final = final and bool(covered.get("final"))
         frames += covered["last"] - covered["first"]
-        rows.append(f"file '{chunks / f'{chunk:03d}.mkv'}'")
+        rows.append(f"file '{chunks / covered.get('file', f'{chunk:03d}.mkv')}'")
     if frames != line.frames:
         raise SystemExit(f"the chunks hold {frames} frames but the timeline needs {line.frames}: the shot list or the narration "
                          "changed after 'compose'; run 'compose --force'")
@@ -52,11 +58,16 @@ def assemble(project, output, crf="17", preset="medium", log=print):
     listing.write_text("\n".join(rows) + "\n")
     width, height = project.size
     temporary = output.with_name(output.stem + ".part.mp4")
+    if final:
+        picture = ["-f", "concat", "-safe", "0", "-i", str(listing)]
+        video = ["-c:v", "copy"]
+    else:
+        picture = ["-f", "concat", "-safe", "0", "-r", str(FPS), "-i", str(listing)]
+        video = ["-c:v", "libx264", "-preset", preset, "-crf", str(crf), "-profile:v", "high", "-level", "4.2", "-pix_fmt", "yuv420p",
+                 "-r", str(FPS), "-g", "60", "-bf", "2", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709"]
     subprocess.run(
-        ["ffmpeg", "-nostdin", "-hide_banner", "-v", "warning", "-y", "-f", "concat", "-safe", "0", "-r", str(FPS), "-i", str(listing),
-         "-i", str(project.work / "audio" / "mix.wav"), "-map", "0:v:0", "-map", "1:a:0", "-c:v", "libx264", "-preset", preset,
-         "-crf", str(crf), "-profile:v", "high", "-level", "4.2", "-pix_fmt", "yuv420p", "-r", str(FPS), "-g", "60", "-bf", "2",
-         "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
+        ["ffmpeg", "-nostdin", "-hide_banner", "-v", "warning", "-y", *picture, "-i", str(project.work / "audio" / "mix.wav"),
+         "-map", "0:v:0", "-map", "1:a:0", *video,
          "-af", "alimiter=limit=0.84:attack=3:release=80:level=false", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-ac", "2",
          "-frames:v", str(line.frames), "-movflags", "+faststart", str(temporary)], check=True)
     info = probe(temporary)

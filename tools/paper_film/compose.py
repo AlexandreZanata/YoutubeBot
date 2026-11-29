@@ -75,8 +75,10 @@ def blur(plate, sigma):
 
 
 class Layer:
-    def __init__(self, entry, folder, sigma, size):
+    def __init__(self, entry, folder, sigma, camera):
         self.name, self.depth, self.kind = entry["name"], entry["depth"], entry["kind"]
+        self.camera = camera
+        size = (camera["width"], camera["height"])
         self.phases = None
         if entry.get("phases"):
             x0, _x1, _y0, y1 = entry["box"]          # cropped flame renders: paste each phase into an empty full plate
@@ -155,16 +157,19 @@ class Shot:
         for entry in self.meta["layers"]:
             if entry["name"].split(".")[0] in hidden:
                 continue
+            own = entry.get("camera") or camera        # each layer may have been rendered by its own camera
             sigma = 0.0
             if dof:
+                # blur is set by where this shot's camera stands, not by the camera that rendered the (shared) layer
                 focus, strength = dof
-                sigma = min(12.0, strength * 30.0 * abs(entry["depth"] - focus) / max(1.0, camera["dist"] + entry["depth"]))
-                sigma *= max(camera["width"], camera["height"]) / (long_out * camera["margin"])
+                sigma = min(12.0, strength * 30.0 * abs(entry["depth"] - focus) / max(1.0, closest + entry["depth"]))
+                sigma *= max(own["width"], own["height"]) / (long_out * own["margin"]) * max(1.0, closest + entry["depth"]) \
+                    / max(1.0, own["dist"] + entry["depth"])
                 if entry["name"] == "sky":
                     sigma = min(sigma, 0.7)
                 if entry["kind"] == "add":
                     sigma = 0.0
-            self.layers.append(Layer(entry, folder, sigma, (camera["width"], camera["height"])))
+            self.layers.append(Layer(entry, folder, sigma, own))
 
     # -- native sequences ------------------------------------------------------------------
     def _native_frame(self, index):
@@ -218,7 +223,7 @@ class Shot:
                 move.get("sway", 0.0) * math.sin(seconds * math.tau / move.get("period", 4.0)), pivot[0], pivot[1])
 
     def _theta(self, layer, camera, local=None):
-        plate = self.meta["camera"]
+        plate = layer.camera
         height, width = (layer.phases[0] if layer.phases else layer.a).shape[1:]
         x, z, dist = camera
         depth = layer.depth
@@ -319,6 +324,7 @@ class Film:
         self.total = self.line.frames
         self.cache = {}
         self.weather = None
+        self.signature = project.cut_signature()
         tall = self.height > self.width
         self.fade_in = float(project.film.get("fade_in", 0.5 if tall else 1.6))
         self.fade_out = float(project.film.get("fade_out", 1.0 if tall else 4.0))
@@ -389,11 +395,15 @@ class Film:
         folder.mkdir(parents=True, exist_ok=True)
         first = int(round(chunk * seconds * FPS))
         last = min(self.total, int(round((chunk + 1) * seconds * FPS)))
-        target, temporary = folder / f"{chunk:03d}.mkv", folder / f"{chunk:03d}.part.mkv"
+        # MP4 keeps exact 1/30 s frame times (Matroska rounds them to milliseconds), so joined chunks stay frame-accurate
+        target, temporary = folder / f"{chunk:03d}.mp4", folder / f"{chunk:03d}.part.mp4"
+        # the chunk is encoded once, at delivery quality: the export only joins chunks, it never encodes them again
         encoder = subprocess.Popen(
             ["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{self.width}x{self.height}",
-             "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "12", "-pix_fmt", "yuv420p",
-             "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-g", "30", str(temporary)],
+             "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", str(self.project.film.get("preset", "medium")),
+             "-crf", str(self.project.film.get("crf", 17)), "-profile:v", "high", "-level", "4.2", "-pix_fmt", "yuv420p",
+             "-g", "60", "-bf", "2", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+             "-video_track_timescale", "15360", str(temporary)],
             stdin=subprocess.PIPE)
         with torch.no_grad():
             for number in range(first, last):
@@ -402,7 +412,8 @@ class Film:
         if encoder.wait() != 0:
             raise RuntimeError("the video encoder failed")
         temporary.replace(target)
-        (folder / f"{chunk:03d}.json").write_text(json.dumps({"first": first, "last": last}))
+        (folder / f"{chunk:03d}.json").write_text(json.dumps({"first": first, "last": last, "final": True, "cut": self.signature,
+                                                              "file": target.name}))
         return target
 
     def chunk_count(self, seconds=30.0):
@@ -421,8 +432,11 @@ def render(project, force=False, only=None, log=print):
     for chunk in range(film.chunk_count()):
         if only is not None and chunk not in only:
             continue
-        if (project.work / "chunks" / f"{chunk:03d}.mkv").is_file() and not force:
-            continue
+        note = project.work / "chunks" / f"{chunk:03d}.json"
+        saved = json.loads(note.read_text()) if note.is_file() else {}
+        if not force and saved.get("cut") == film.signature and saved.get("file") \
+                and (project.work / "chunks" / saved["file"]).is_file():
+            continue                      # same cut, same renders: this chunk is still right
         try:
             log(f"chunk {chunk + 1}/{film.chunk_count()} -> {film.render_chunk(chunk)}")
         except Exception as error:      # usually a shot whose layers are not rendered yet: report and go on
