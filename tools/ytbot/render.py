@@ -50,9 +50,14 @@ def _render_video(run_dir: Path) -> Path:
     from src.engine.subtitle_generator import save_ass_subtitles
     from src.engine.video_composer import render_single_pass_video
 
-    narration = fit_narration(run_dir)
     output = run_dir / "video.mp4"
-    if config.THUMBNAIL_THEME == "thumbnail":
+    channel = config.CHANNEL
+    if channel and channel.long_background_video:
+        background = config.DATA / "backgrounds" / channel.long_background_video
+        if not background.is_file() or background.stat().st_size == 0:
+            raise RuntimeError(f"Missing long-form background for {channel.slug}: {background}")
+        is_video = True
+    elif config.THUMBNAIL_THEME == "thumbnail":
         background = run_dir / "thumbnail.png"
         is_video = False
     else:
@@ -60,6 +65,7 @@ def _render_video(run_dir: Path) -> Path:
             config.ROOT / "assets" / "backgrounds" / f"{config.THUMBNAIL_THEME}.jpg")
         background, is_video = resolve_standard_background(
             background_image, config.THUMBNAIL_THEME)
+    narration = fit_narration(run_dir)
     narration_seconds = get_audio_duration(narration)
     if narration_seconds <= 0:
         raise RuntimeError("narration duration is unknown; rendering and upload were stopped")

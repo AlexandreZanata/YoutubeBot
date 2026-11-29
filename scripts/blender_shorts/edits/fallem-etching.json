@@ -1,0 +1,54 @@
+{
+  "sound": "dry",
+  "shots": [
+    {
+      "name": "the_market_opens",
+      "at": 0,
+      "zoom": [
+        1.01,
+        1.07
+      ]
+    },
+    {
+      "name": "first_hour",
+      "at": 4.28,
+      "native": true
+    },
+    {
+      "name": "hours_on_the_shelf",
+      "at": 10.2,
+      "transition": "fade",
+      "blend": 0.23,
+      "zoom": [
+        1.04,
+        1.0
+      ]
+    },
+    {
+      "name": "the_child_in_the_doorway",
+      "at": 15.22,
+      "zoom": [
+        1.0,
+        1.045
+      ]
+    },
+    {
+      "name": "tomorrow_runs_out",
+      "at": 19.44,
+      "native": true
+    },
+    {
+      "name": "a_chair_today",
+      "at": 26.56,
+      "native": true
+    },
+    {
+      "name": "two_chairs",
+      "at": 29.88,
+      "zoom": [
+        1.045,
+        1.005
+      ]
+    }
+  ]
+}

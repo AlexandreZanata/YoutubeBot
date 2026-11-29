@@ -1,0 +1,56 @@
+{
+  "sound": "dry",
+  "shots": [
+    {
+      "name": "city_of_steps",
+      "at": 0,
+      "zoom": [
+        1.04,
+        1.005
+      ]
+    },
+    {
+      "name": "brass_tread",
+      "at": 0.88,
+      "native": true
+    },
+    {
+      "name": "counting_tower",
+      "at": 3.2,
+      "native": true
+    },
+    {
+      "name": "caught_kite",
+      "at": 9.46,
+      "native": true
+    },
+    {
+      "name": "child_with_string",
+      "at": 12.2,
+      "zoom": [
+        1.057,
+        1.005
+      ]
+    },
+    {
+      "name": "outstretched_hand",
+      "at": 20.46,
+      "zoom": [
+        1.0,
+        1.06
+      ]
+    },
+    {
+      "name": "over_the_line",
+      "at": 21.86,
+      "native": true
+    },
+    {
+      "name": "open_rain",
+      "at": 26.28,
+      "transition": "fade",
+      "blend": 0.28,
+      "native": true
+    }
+  ]
+}

@@ -11,11 +11,32 @@
 | Format | Long-form dark monochrome narrative engravings, psychology of everyday life |
 | Cadence | two videos per day at 10:00 and 21:00 America/Cuiaba |
 | Upload account | `legacy` (generation and upload share the main profile) |
-| Background | Black Ink Void fallem_prince loop |
+| Background | Ember Watch day-and-night loop with burned-in English subtitles |
 
 Articles target at least 6,500 words (40,000+ characters). The dense and classic thumbnail
 prompts alternate in twelve-video batches; the style files stay in
 `tools/ytbot/prompts/fallem_prince/`, and the two style-reference images are never attached.
+
+[Ember Watch](fallem-prince-ember-watch.md) is the default background for new long-form renders.
+Install the approved 120-second 1920×1080, 30 fps silent MP4 at
+`.local/ytbot/backgrounds/fallem-prince-ember-watch.mp4`. The renderer repeats it to the end of
+the existing narration and five-second outro, with the English subtitles timed across the full
+video. The private background file is required to render new episodes.
+
+## Shorts
+
+Silver Scratchboard is the selected style for future handcrafted mini-film Shorts. Each film
+uses an original story, a sequence of Blender shots, and practical action in portrait framing
+with the approved English Gemini Read Aloud voice. The edit is caption-free and targets
+35–55 seconds. See the [Silver Scratchboard production guide](fallem-prince-silver-scratchboard.md).
+
+The [pointillism guide](fallem-prince-pointillism.md) covers the standard single-image format.
+The [Blender asset library](fallem-prince-blender-library.md) documents the selected style and
+the Shadow Theatre and Graphite Miniatures comparison pilots.
+
+Shorts have one daily slot at 21:00 America/Cuiaba, with at least 60 minutes of lead time and
+a different already-published long video of this channel in the Related video field for each
+Short. See the [Shorts workflow](../SHORTS.md).
 
 ## Schedule profile
 

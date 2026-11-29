@@ -23,6 +23,7 @@ class Channel:
     # least six hours apart.
     slots: tuple[int, ...] = (10, 21)
     interval_days: int = 1
+    long_background_video: str | None = None
 
 
 DOCUMENTARY_CHANNELS = ("sepia-atlas", "bathylora")
@@ -56,6 +57,7 @@ CHANNELS = {
         min_article_chars=40000,
         article_retry="Target narration length: at least 6,500 words.",
         slots=(10, 21),
+        long_background_video="fallem-prince-ember-watch.mp4",
     ),
     "infinite-random-worlds": Channel(
         slug="infinite-random-worlds",

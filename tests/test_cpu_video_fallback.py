@@ -41,7 +41,16 @@ class CpuVideoFallback(TestCase):
 
     def test_empty_transcription_cannot_start_rendering_without_subtitles(self):
         from tools.ytbot import render
-        with patch.object(render, 'fit_narration', return_value=Path('voice.aac')), patch.object(render, 'transcribe_narration', return_value=[]), patch('src.engine.audio_mixer.get_audio_duration', return_value=4770), patch('src.engine.standard_backgrounds.resolve_standard_background', return_value=('background.mp4', True)), patch.object(video_composer, 'render_single_pass_video') as encode:
+        with (
+            patch.object(render.config, 'CHANNEL', None),
+            patch.object(render.config, 'THUMBNAIL_THEME', 'fallem_prince'),
+            patch.object(render, 'fit_narration', return_value=Path('voice.aac')),
+            patch.object(render, 'transcribe_narration', return_value=[]),
+            patch('src.engine.audio_mixer.get_audio_duration', return_value=4770),
+            patch('src.engine.standard_backgrounds.resolve_standard_background',
+                  return_value=('background.mp4', True)),
+            patch.object(video_composer, 'render_single_pass_video') as encode,
+        ):
             with self.assertRaisesRegex(RuntimeError, 'subtitle transcription'):
                 render._render_video(Path('run'))
         encode.assert_not_called()
