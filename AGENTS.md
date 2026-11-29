@@ -303,6 +303,25 @@ sub-millisecond local queries of prior VPS offers and price history (plus automa
 during `commercial products`), use `commercial reference --network mercadolivre` (with `--refresh`
 when a fresh ETag snapshot from the VPS is needed). See [commercial](docs/COMMERCIAL.md).
 
+## Paper Diorama films (owner request 2026-11-28)
+
+`tools/paper_film` makes narrated Bible films that look like lit, layered cut paper: 16:9 mini-films and
+vertical Shorts, in the style of *The Shepherds of Bethlehem* (Whispers From Heaven). Blender builds and
+renders the sets, a multiplane camera moves through the layers, and the music, ambience and effects are
+computed by the library, so they carry no third-party rights. Use it when the owner asks for a mini-film, a
+"paper" film or Shorts in this style. It only writes video files under `.local/paper_film/` and the path you
+give it; it never uploads, and uploading still follows the channel rules above.
+
+Follow [the step-by-step guide](docs/paper-film/README.md) and [the art direction](docs/paper-film/ART-DIRECTION.md)
+literally. Build a film from the 178 ready-made Bible moments in [STORIES.md](docs/paper-film/STORIES.md), the
+sets and props in [CATALOG.md](docs/paper-film/CATALOG.md) and the verbs in [ACTIONS.md](docs/paper-film/ACTIONS.md);
+run `check`, look at the `preview` contact sheet, then `build`. Never draw faces, on-screen text or captions,
+never show cruelty directly, never speed up or cut the narration, and never add an audio file: missing sounds,
+props, places and moments are added to the library as described in [NEW-ASSETS.md](docs/paper-film/NEW-ASSETS.md).
+A film-frame thumbnail follows [THUMBNAILS.md](docs/paper-film/THUMBNAILS.md) and is made after the export.
+`python3 -m tools.paper_film catalog` re-renders the catalog and regenerates the guides; `tests/test_paper_film.py`
+keeps moments, catalog, examples and guides consistent.
+
 ## Video editing skills
 
 `skills/ffmpeg-skill/` vendors the MIT-licensed ffmpeg-skill agent skill (42 typed FFmpeg
