@@ -6,11 +6,13 @@ to words and extra breathing room can be added inside the narrator's own pauses.
 """
 
 import json
+import os
 import re
 import shutil
 import subprocess
 import wave
 from difflib import SequenceMatcher
+from pathlib import Path
 
 import numpy as np
 
@@ -174,7 +176,7 @@ def _read_aloud_chatgpt(project, paragraphs, folder, log):
     """ChatGPT repeats the script word for word, then Read aloud is captured by the bot's own extension."""
     from playwright.sync_api import sync_playwright
 
-    from tools.ytbot import channels, chat, runtime
+    from tools.ytbot import channels, chat, config, runtime
     from tools.ytbot.accounts_store import AccountStore
 
     script = "\n\n".join(paragraphs)
@@ -183,6 +185,8 @@ def _read_aloud_chatgpt(project, paragraphs, folder, log):
         channels.apply(channel)
     store = AccountStore()
     store.activate("legacy")                       # generation always uses the main profile
+    # a checkout whose .local is a link must name the profile exactly as the browser that is already running does
+    config.PROFILE = Path(os.path.realpath(config.PROFILE))
     prompt = ("Repeat the narration below exactly, word for word, keeping every sentence, the punctuation and the paragraph "
               "breaks. Do not add a title, an introduction, a comment or a closing line. Do not change, shorten or improve "
               "anything. Output only the narration text.\n\n" + script)

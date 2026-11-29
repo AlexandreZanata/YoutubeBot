@@ -249,7 +249,7 @@ class Timeline:
         if isinstance(anchor, (int, float)):
             return float(anchor)
         if not self.paragraphs:
-            raise ValueError("this anchor needs the narration timing; run the 'time' step first or use seconds")
+            raise ValueError("this anchor needs the narration timing; run 'voice' first or use seconds")
         if "end" in anchor:
             return self.end(anchor["end"]) + anchor.get("plus", 0.0)
         if "phrase" in anchor:
