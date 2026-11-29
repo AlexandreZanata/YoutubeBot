@@ -81,3 +81,45 @@ ffprobe -v error -show_entries \
 These commands build local review files. Any upload or scheduling needs a separately authorized publishing step and the verified channel `UCc288lF54UDCCGhTKIkr7BQ`. Fallem Prince Shorts use one daily slot at 21:00 America/Cuiaba with at least 60 minutes of lead time, a distinct published long-form Related video on the channel, and the standard Shorts settings. Use the existing preparation and scheduling records. Preserve an existing video ID or pending attempt and reconcile it before any retry. [Channel profile](fallem-prince.md) · [Shorts workflow](../SHORTS.md) · [Upload recovery](../UPLOAD-RECOVERY.md)
 
 For a long-form background in the same art style, see [Ember Watch](fallem-prince-ember-watch.md).
+
+## Reusable Silver Scratchboard sets
+
+The set builder keeps the hero object's geometry and action in a marked Blender collection.
+The documented set keys are `bell-tower`, `clock-workshop`, `river-map`, `tailor-shop`,
+`vine-garden`, `forge-mirror`, `ferry-landing`, `lock-workshop`, `potter-wheel`, and
+`observatory`. Each has its own practical light, gesture, and portrait blocking. Adapt the
+objects and actions to the script in development. [Set and prop source](../../scripts/blender_shorts/fallem_scratchboard.py)
+
+Use a manifest in the private production directory to map each story ID to a set. A minimal
+manifest for a work-in-progress uses the following structure.
+
+```json
+{"stories": [{"id": "work-in-progress", "set": "bell-tower"}]}
+```
+
+Keep each recorded `narration.aac` and its matching `short.txt` in the private story folder.
+The preview pass writes six small frames per story. The full render writes four full-size
+portrait plates, two sampled native actions, and the editable
+`Silver-Scratchboard.blend`. Include `--story <story-id>` to render one title. Render a
+changed set into a new output folder so the resume path can safely reuse its completed frames.
+
+```bash
+production=.local/ytbot/fallem-scratchboard-production
+blender -b --factory-startup --python-exit-code 2 \
+  --python scripts/blender_shorts/render_scratchboard.py -- \
+  --manifest "$production/series.json" --output "$production" --preview
+blender -b --factory-startup --python-exit-code 2 \
+  --python scripts/blender_shorts/render_scratchboard.py -- \
+  --manifest "$production/series.json" --output "$production" --native-frames 42
+story="$production/work-in-progress"
+PYTHONPATH=. python3 scripts/blender_shorts/assemble.py \
+  --plates "$story/plates" --edit "$story/scratchboard-edit.json" \
+  --audio "$story/narration.aac" --voice-gain 2.0 --output "$story/video.mp4"
+```
+
+Build `scratchboard-edit.json` from the verified spoken cues. The shot names are `hook`,
+`setting`, `evidence`, `choice`, `result`, and `last_light` in order, with native action
+enabled for `choice` and `result`. Use `sound: "dry"` for voice-only assembly. Keep the edit,
+transcript, capture, and reviewed master together with the Blender project. Check the action in
+each `contact.png`, verify the exported file hash for upload, and use the existing prepared
+Shorts queue for authorized publishing. [Portrait renderer](../../scripts/blender_shorts/render_scratchboard.py)
