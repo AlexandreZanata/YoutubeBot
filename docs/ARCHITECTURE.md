@@ -26,6 +26,12 @@ algorithms are preserved; new account/adapter modules compose them.
   status, non-blocking worker progress and clip preview panel inside `main_window.py`.
 - `tools/ytbot/distribute.py`: audits the future scheduled uploads per channel and spreads a
   block of new videos toward the emptiest channels. See [distribution](DISTRIBUTE.md).
+- `tools/paper_film/`: Paper Diorama film maker for cut-paper Bible mini-films and Shorts. `direction.py`
+  (project format, validation, narration timeline), `moments.py` (ready-made Bible moments), `blender/`
+  (stage, props, sets, action verbs, Blender runner), `compose.py` (PyTorch multiplane camera), `sound.py` and
+  `mixer.py` (computed music, ambience, effects and the mix), `finish.py` (export, verify, cover, thumbnail)
+  and `docs.py` (generated catalog guides). Produces files only; no upload path. See
+  [Paper Diorama films](paper-film/README.md).
 - `tools/ytbot/cleanup.py`: pre-run trash, staging and scheduled-media cleanup with the space
   report. See [cleanup](CLEANUP.md).
 - `tools/ytbot/commercial/`: private affiliate sessions, starting with Mercado Livre, plus a local

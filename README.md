@@ -76,6 +76,19 @@ A channel is always explicit. Uploads remain scheduled, never immediately public
 the existing 00:00/12:00 slots, audience policy, thumbnail and end-screen elements.
 Read [the full pipeline](tools/ytbot/README.md) before running real production.
 
+### Paper Diorama films (cut-paper Bible mini-films and Shorts)
+
+```bash
+python3 -m tools.paper_film moments sea                       # search the 178 ready-made Bible moments
+python3 -m tools.paper_film check   FILM.py                   # validate a project
+python3 -m tools.paper_film preview FILM.py                   # one still per shot on a contact sheet
+python3 -m tools.paper_film voice   FILM.py --script S.txt --audio NARRATION
+python3 -m tools.paper_film build   FILM.py --out FILE.mp4    # render, compose, sound, export, verify
+```
+
+Blender 4.2+ is found through `PAPER_FILM_BLENDER`. Nothing is uploaded. Start with
+[docs/paper-film/README.md](docs/paper-film/README.md).
+
 ## Accounts, channels and video history
 
 Click **Contas e canais do YouTube** in the existing video studio, or run:

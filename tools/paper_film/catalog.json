@@ -1,0 +1,3987 @@
+{
+ "actions": {
+  "appear": {
+   "options": {
+    "at": "start second",
+    "over": "seconds per object",
+    "stagger": "delay between objects",
+    "who": "names"
+   },
+   "summary": "Things pop into being one after another.",
+   "uses": [
+    "loaves and fishes multiply",
+    "the widow's oil jars fill the room",
+    "manna on the ground",
+    "stars at creation",
+    "an angel appears",
+    "a crowd gathers",
+    "the risen Lord stands among them",
+    "the fourth man in the fire"
+   ]
+  },
+  "bob": {
+   "options": {
+    "amount": "canvas units (default 0.08)",
+    "period": "seconds per swell (default 3)",
+    "tilt": "radians",
+    "who": "names"
+   },
+   "summary": "Float: a slow rise and fall with a slight rock, for the whole shot.",
+   "uses": [
+    "the ark on the flood",
+    "the basket among the reeds",
+    "an angel hovering",
+    "the axe head floats",
+    "a dove hovering",
+    "seraphim above the throne"
+   ]
+  },
+  "collapse": {
+   "options": {
+    "at": "start",
+    "drop": "canvas units they fall (default 3)",
+    "over": "seconds",
+    "stagger": "delay",
+    "tip": "radians they tip (default 0.9)",
+    "who": "names"
+   },
+   "summary": "Break down: things drop, tip over and sink out of sight, one after another.",
+   "uses": [
+    "the walls of Jericho",
+    "the statue struck by the stone",
+    "Dagon falls",
+    "the house built on sand",
+    "Samson brings down the pillars",
+    "Babylon is fallen",
+    "chains fall off",
+    "the golden calf is thrown down",
+    "the dragon is cast down"
+   ]
+  },
+  "fall": {
+   "options": {
+    "at": "start",
+    "height": "canvas units it falls from (default 7)",
+    "over": "seconds",
+    "stagger": "delay",
+    "tip": "radians it turns while falling",
+    "who": "names"
+   },
+   "summary": "Come down from above and land with a small bounce; 'tip' also turns it as it falls.",
+   "uses": [
+    "manna and quail",
+    "fire from heaven on the altar",
+    "seeds from the sower's hand",
+    "the paralytic lowered through the roof",
+    "Elijah's mantle",
+    "tongues of fire",
+    "the holy city comes down",
+    "the crown of thorns"
+   ]
+  },
+  "flash": {
+   "options": {
+    "times": "list of seconds"
+   },
+   "summary": "Lightning: one flash at each listed second.",
+   "uses": [
+    "Sinai",
+    "the storm on the lake",
+    "the flood begins",
+    "the whirlwind",
+    "the four horsemen"
+   ]
+  },
+  "fly": {
+   "options": {
+    "arc": "extra height in the middle",
+    "at": "start",
+    "from": "[x, z]",
+    "over": "seconds",
+    "stagger": "delay",
+    "to": "[x, z]",
+    "who": "names"
+   },
+   "summary": "Fly along an arc from one point to another, beating wings if it has them.",
+   "uses": [
+    "the dove at the baptism",
+    "the dove returns to the ark",
+    "ravens bring bread",
+    "the sling stone",
+    "the eagle of Isaiah 40",
+    "doves fly from the temple court",
+    "birds nest in the mustard tree"
+   ]
+  },
+  "gather": {
+   "options": {
+    "arc": "height of the path (default 0)",
+    "at": "start",
+    "from": "[dx, dz] where each starts, relative to its place (default [-9, 0]: from the left edge)",
+    "over": "seconds",
+    "stagger": "delay",
+    "who": "names"
+   },
+   "summary": "Come together: things start away from their place and arrive, one after another.",
+   "uses": [
+    "fish fill the net",
+    "the twelve baskets are collected",
+    "quail come to the camp",
+    "the cloud covers the tent",
+    "the swarm of locusts arrives",
+    "the great fish comes",
+    "someone comes up out of the water",
+    "the moon rises"
+   ]
+  },
+  "gesture": {
+   "options": {
+    "arm": "front arm angle (0 down, 1.5 forward, 2.6 up)",
+    "at": "start",
+    "back": "back arm angle",
+    "head": "tilt (negative looks up, positive bows)",
+    "over": "seconds",
+    "who": "cast name"
+   },
+   "summary": "Move a puppet's arms and head to a new position.",
+   "uses": [
+    "hands lifted in praise",
+    "a hand stretched out to heal",
+    "bowing the head in prayer",
+    "looking up to heaven",
+    "breaking the bread",
+    "blessing the children",
+    "pointing to the Lamb",
+    "hiding the face"
+   ]
+  },
+  "glow": {
+   "options": {
+    "at": "start",
+    "from": "level at the start (default 0)",
+    "over": "seconds",
+    "stagger": "delay",
+    "to": "level at the end (default 1)",
+    "who": "names"
+   },
+   "summary": "Brighten or dim everything that shines in an object (flames, lamps, glowing paper, light cards).",
+   "uses": [
+    "a lamp is lit",
+    "a shaft of light opens",
+    "the tablets shine",
+    "a lamp goes out",
+    "the glory fills the temple",
+    "the tomb fills with light",
+    "the open Bible shines",
+    "torches flare"
+   ]
+  },
+  "grow": {
+   "options": {
+    "at": "start",
+    "over": "seconds",
+    "stagger": "delay",
+    "who": "names"
+   },
+   "summary": "Things rise out of the ground from their base (or pour down, for a 'stream').",
+   "uses": [
+    "the seed sprouts and the mustard tree grows",
+    "Jonah's vine",
+    "the wall of Jerusalem is rebuilt",
+    "the tower of Babel rises",
+    "the dry bones stand",
+    "oil is poured",
+    "water flows from the rock",
+    "blood is brushed on the lintel"
+   ]
+  },
+  "light": {
+   "options": {
+    "at": "start",
+    "from": "level at the start",
+    "key": "which light",
+    "over": "seconds",
+    "to": "level at the end"
+   },
+   "summary": "Change the set's own light over time. Keys: glory, angel, host, presence, fire, stars, moon (levels 0..1) and exposure (stops brighter or darker than the set's normal light: -2 is dusk-dark, -6 is black, +1.5 is blinding).",
+   "uses": [
+    "let there be light (exposure from -6 to 0)",
+    "heaven opens (glory)",
+    "darkness over the land (exposure 0 to -2)",
+    "the fire catches (fire)",
+    "the stars come out (stars)",
+    "the host of heaven (host)",
+    "the Spirit descends (presence)"
+   ]
+  },
+  "move": {
+   "options": {
+    "at": "start",
+    "by": "[dx, dz] in canvas units",
+    "over": "seconds",
+    "stagger": "delay",
+    "who": "names"
+   },
+   "summary": "Slide to a new place.",
+   "uses": [
+    "the cloud moves on",
+    "the veil is torn apart",
+    "the lamp searches the house",
+    "the basket drifts on the Nile",
+    "the body is carried to the tomb",
+    "someone sinks into the pit or the water",
+    "the cross is carried"
+   ]
+  },
+  "part": {
+   "options": {
+    "at": "start (a negative value means it is already open when the shot begins)",
+    "close": "True runs it backwards: the sea returns",
+    "gap": "canvas units between the walls of water (default 5)",
+    "over": "seconds"
+   },
+   "summary": "The waters stand apart and dry ground shows (the set must be built with parted_at).",
+   "uses": [
+    "the Red Sea",
+    "the Jordan stops before the ark",
+    "Elijah and Elisha strike the river",
+    "the sea returns on Pharaoh"
+   ]
+  },
+  "pulse": {
+   "options": {
+    "amount": "share of its size (default 0.06)",
+    "period": "seconds (default 2.4)",
+    "who": "names"
+   },
+   "summary": "Breathe: grow and shrink a little, for the whole shot.",
+   "uses": [
+    "the star over the house",
+    "a heart made new",
+    "the glory in the cloud",
+    "the pearl",
+    "a halo",
+    "the found coin"
+   ]
+  },
+  "quake": {
+   "options": {
+    "amount": "canvas units (default 0.05)",
+    "at": "start",
+    "over": "seconds"
+   },
+   "summary": "The camera itself trembles (an earthquake, a blow, a great sound).",
+   "uses": [
+    "the earthquake at the cross",
+    "the stone and the guards",
+    "the prison doors at Philippi",
+    "Sinai",
+    "Jericho falls"
+   ]
+  },
+  "rise": {
+   "options": {
+    "at": "start",
+    "fade": "False keeps it visible",
+    "height": "canvas units (default 6)",
+    "over": "seconds",
+    "who": "names"
+   },
+   "summary": "Go up and, at the end, fade from sight.",
+   "uses": [
+    "the ascension",
+    "Elijah taken up",
+    "smoke of the offering",
+    "prayers like incense",
+    "the angel returns to heaven"
+   ]
+  },
+  "scatter": {
+   "options": {
+    "arc": "height of the hop (default 0.6)",
+    "at": "start",
+    "from": "x of the centre in canvas units (default: the middle of the group)",
+    "over": "seconds",
+    "reach": "canvas units (default 3)",
+    "stagger": "delay",
+    "who": "names"
+   },
+   "summary": "Fly apart from a centre point, each thing along its own arc.",
+   "uses": [
+    "the nations scattered at Babel",
+    "coins fly from the money-changers' tables",
+    "the sheep are scattered",
+    "the disciples flee from the garden",
+    "chaff driven by the wind"
+   ]
+  },
+  "shake": {
+   "options": {
+    "amount": "canvas units (default 0.04)",
+    "at": "start",
+    "over": "seconds",
+    "who": "names"
+   },
+   "summary": "Tremble in place for a while.",
+   "uses": [
+    "the walls before they fall",
+    "the guards shake with fear",
+    "the bones rattle",
+    "the door is knocked",
+    "Belshazzar's knees",
+    "a frightened horse"
+   ]
+  },
+  "spin": {
+   "options": {
+    "counter": "True makes every second object turn the other way",
+    "speed": "turns per second (default 0.25; negative turns the other way)",
+    "who": "names"
+   },
+   "summary": "Turn round and round, for the whole shot.",
+   "uses": [
+    "the potter's wheel",
+    "Ezekiel's wheels",
+    "the millstone",
+    "chariot wheels",
+    "the whirlwind",
+    "the stone that struck the statue"
+   ]
+  },
+  "swap": {
+   "options": {
+    "at": "start",
+    "from": "name that is there at the start",
+    "over": "seconds (default 0.6)",
+    "to": "name that takes its place"
+   },
+   "summary": "Change a person's pose (or one thing into another): the first folds away and the second unfolds in its place. Put both at the same spot in the cast; the second stays hidden until the swap.",
+   "uses": [
+    "the lame man stands and walks",
+    "the girl gets up",
+    "Saul falls to the ground",
+    "the staff becomes a serpent",
+    "the prodigal kneels",
+    "Goliath falls",
+    "Peter weeps",
+    "Thomas kneels",
+    "a heart of stone becomes a heart of flesh",
+    "the mourner stands"
+   ]
+  },
+  "sway": {
+   "options": {
+    "amount": "radians (default 0.05)",
+    "at": "start",
+    "over": "seconds",
+    "period": "seconds (default 2.6)",
+    "who": "names"
+   },
+   "summary": "Sway from the base like a tree in the wind, for the whole shot (or from 'at' for 'over' seconds).",
+   "uses": [
+    "a mighty rushing wind",
+    "the trees of the field clap their hands",
+    "a reed shaken by the wind",
+    "the bell rings",
+    "palm branches wave",
+    "wheat in the breeze",
+    "the serpent sways",
+    "dancing before the calf"
+   ]
+  },
+  "tint": {
+   "options": {
+    "at": "start",
+    "from": "[r, g, b] multipliers at the start (default [1, 1, 1]); start pale and end at [1, 1, 1] for a healing",
+    "over": "seconds",
+    "stagger": "delay",
+    "to": "[r, g, b] multipliers at the end",
+    "who": "names"
+   },
+   "summary": "Change colour by multiplying it: [1, 1, 1] is unchanged, [0.72, 0.1, 0.22] turns pale things wine red.",
+   "uses": [
+    "water into wine",
+    "the Nile turned to blood",
+    "the fig tree withers",
+    "the leper is made clean",
+    "Naaman's skin restored",
+    "Jonah's vine dries up",
+    "the woman is healed"
+   ]
+  },
+  "turn": {
+   "options": {
+    "angle": "radians (positive leans toward +x)",
+    "at": "start",
+    "over": "seconds",
+    "roll": "canvas units to travel",
+    "stagger": "delay",
+    "who": "names"
+   },
+   "summary": "Turn around its own base; 'roll' also carries it sideways like a wheel.",
+   "uses": [
+    "the stone rolled from the tomb",
+    "a door opens",
+    "the tables overturned in the temple",
+    "the sheaves bow down",
+    "the staff strikes the rock",
+    "the sceptre is held out",
+    "a sword is raised"
+   ]
+  },
+  "vanish": {
+   "options": {
+    "at": "start",
+    "over": "seconds",
+    "stagger": "delay between objects",
+    "who": "names"
+   },
+   "summary": "Things shrink away to nothing.",
+   "uses": [
+    "the tempter departs",
+    "Jesus vanishes from their sight at Emmaus",
+    "the idol is gone",
+    "the storm clouds leave",
+    "the angel departs",
+    "the hand that wrote is gone"
+   ]
+  },
+  "walk": {
+   "options": {
+    "at": "start",
+    "by": "canvas units to travel (negative = left)",
+    "over": "seconds",
+    "stagger": "delay",
+    "who": "cast names, animals or things"
+   },
+   "summary": "Walk like a paper puppet: steady travel, a small bounce, swinging arms. Animals and things travel with the same small bounce.",
+   "uses": [
+    "follow me",
+    "the road to Emmaus",
+    "the prodigal comes home",
+    "walking on the water",
+    "the women go to the tomb",
+    "Israel crosses on dry ground",
+    "the animals enter the ark two by two",
+    "the donkey carries the king into Jerusalem",
+    "the wise men follow the star",
+    "the herd rushes down the slope"
+   ]
+  },
+  "waves": {
+   "options": {
+    "at": "start",
+    "from": "strength at the start",
+    "over": "seconds",
+    "to": "strength at the end"
+   },
+   "summary": "The water moves: gentle lapping (0) up to a full storm (1), changing over time.",
+   "uses": [
+    "peace, be still",
+    "the storm rises on Jonah's ship",
+    "the flood swells",
+    "the lake at dawn",
+    "Paul's shipwreck"
+   ]
+  }
+ },
+ "assets": {
+  "altar": {
+   "call": "altar(name, x, z, depth, scale=1.0, fire=True, light_energy=260.0)",
+   "category": "buildings",
+   "parts": [
+    "flames",
+    "halo",
+    "light",
+    "sparks"
+   ],
+   "recipe": "Three courses of rounded stone blocks, crossed logs and three glowing flame blobs; returns a fire the stage can flicker.",
+   "shines": true,
+   "standard": true,
+   "summary": "An altar of uncut stones with wood and a fire (Abraham, Elijah on Carmel, Noah).",
+   "wings": false
+  },
+  "anchor": {
+   "call": "anchor(name, x, z, depth, scale=1.0, role='iron')",
+   "category": "symbols",
+   "parts": [],
+   "recipe": "Shank stroke with a ring at the top, a crossbar, and a curved arm stroke ending in two flukes.",
+   "shines": false,
+   "standard": true,
+   "summary": "An anchor (hope as an anchor of the soul, Hebrews 6:19; Paul's shipwreck).",
+   "wings": false
+  },
+  "angel": {
+   "call": "angel(name, x, z, depth, scale=1.0, power=1.0)",
+   "category": "light",
+   "parts": [
+    "halo",
+    "wings"
+   ],
+   "recipe": "Wing blobs (gold, then lighter inner wing), robe blob, inner robe, head oval, all glowing paper, plus an aura card.",
+   "shines": true,
+   "standard": true,
+   "summary": "A tall figure cut from light: no face, a robe like a flame and two lifted wings.",
+   "wings": true
+  },
+  "ark": {
+   "call": "ark(name, x, z, depth, scale=1.0, flip=1)",
+   "category": "buildings",
+   "parts": [],
+   "recipe": "Big hull blob with plank strokes, a cabin rectangle with a row of small windows, a roof polygon and a door with ramp.",
+   "shines": false,
+   "standard": true,
+   "summary": "Noah's ark: a great hull with a long house and a pitched roof.",
+   "wings": false
+  },
+  "ark_of_covenant": {
+   "call": "ark_of_covenant(name, x, z, depth, scale=1.0, glow=1.0)",
+   "category": "objects",
+   "parts": [
+    "halo"
+   ],
+   "recipe": "Gold chest rectangle with a rim, two pole strokes through rings, two wing blobs meeting above; a quiet glow between them.",
+   "shines": true,
+   "standard": true,
+   "summary": "The ark of the covenant with its carrying poles and two facing wings on the cover.",
+   "wings": false
+  },
+  "axe": {
+   "call": "axe(name, x, z, depth, scale=1.0, angle=0.0)",
+   "category": "objects",
+   "parts": [
+    "head"
+   ],
+   "recipe": "Wooden haft stroke with an iron blade blob; the head is its own part so it can sink and float.",
+   "shines": false,
+   "standard": true,
+   "summary": "An axe (the axe head that floated, the axe laid to the root of the trees).",
+   "wings": false
+  },
+  "basin": {
+   "call": "basin(name, x, z, depth, scale=1.0)",
+   "category": "objects",
+   "parts": [],
+   "recipe": "Wide bowl blob on a foot, a water ellipse, a towel blob over the rim with two stripe strokes.",
+   "shines": false,
+   "standard": true,
+   "summary": "A basin with a towel (the washing of the feet, Pilate's hands, Naaman).",
+   "wings": false
+  },
+  "basket": {
+   "call": "basket(name, x, z, depth, scale=1.0, filled='both')",
+   "category": "objects",
+   "parts": [],
+   "recipe": "Basket trapezoid with weave strokes and a lighter rim; loaves as ovals and two small fish laid on top.",
+   "shines": false,
+   "standard": true,
+   "summary": "A woven basket; filled='bread', 'fish' or 'both' for the loaves and the fishes.",
+   "wings": false
+  },
+  "bell": {
+   "call": "bell(name, x, z, depth, scale=1.0, roles=('bronze', 'bronze_dark', 'wood_dark'))",
+   "category": "symbols",
+   "parts": [
+    "bell"
+   ],
+   "recipe": "Bell blob with a lip band and clapper disc hanging from a wooden yoke; swing the part 'bell' with 'sway'.",
+   "shines": false,
+   "standard": true,
+   "summary": "A church bell in its yoke (a call to worship, Easter morning, Christmas).",
+   "wings": false
+  },
+  "boat": {
+   "call": "boat(name, x, z, depth, scale=1.0, sail=True, flip=1, roles=('wood', 'wood_dark', 'wood_light', 'linen'))",
+   "category": "buildings",
+   "parts": [],
+   "recipe": "Curved hull blob with plank strokes and a lighter rail, a mast, a sail polygon in linen, one oar stroke; the root can be rocked.",
+   "shines": false,
+   "standard": true,
+   "summary": "A fishing boat of Galilee with mast, furled or open sail and an oar.",
+   "wings": false
+  },
+  "bones": {
+   "call": "bones(name, x, z, depth, scale=1.0, seed=1)",
+   "category": "objects",
+   "parts": [],
+   "recipe": "Nine separate bone sheets (shaft stroke with two knob ovals) and one skull-like round, each a part in the list 'pieces' so 'gather' can bring them together bone to bone.",
+   "shines": false,
+   "standard": true,
+   "summary": "Dry bones on the valley floor (Ezekiel 37).",
+   "wings": false
+  },
+  "book": {
+   "call": "book(name, x, z, depth, scale=1.0, glow=0.0)",
+   "category": "objects",
+   "parts": [],
+   "recipe": "Dark cover blob, two cream page blobs that curve from the spine, text strokes and a crimson ribbon.",
+   "shines": false,
+   "standard": true,
+   "summary": "An open book with a ribbon (a psalm, a devotional, any Scripture reading).",
+   "wings": false
+  },
+  "bread": {
+   "call": "bread(name, x, z, depth, scale=1.0, broken=False)",
+   "category": "objects",
+   "parts": [],
+   "recipe": "Loaf oval with crust strokes; broken=True splits it into two halves with a pale crumb edge.",
+   "shines": false,
+   "standard": true,
+   "summary": "A round loaf, whole or broken.",
+   "wings": false
+  },
+  "bricks": {
+   "call": "bricks(name, x, z, depth, scale=1.0, courses=3)",
+   "category": "objects",
+   "parts": [],
+   "recipe": "Three courses of offset brick rectangles with a few straw strokes on top.",
+   "shines": false,
+   "standard": true,
+   "summary": "A stack of mud bricks with straw (the slavery in Egypt, the tower of Babel).",
+   "wings": false
+  },
+  "bronze_serpent": {
+   "call": "bronze_serpent(name, x, z, depth, scale=1.0)",
+   "category": "objects",
+   "parts": [],
+   "recipe": "A tall pole with a crossbar and one S-curve stroke coiled around it, in bronze.",
+   "shines": false,
+   "standard": true,
+   "summary": "The bronze serpent lifted on a pole.",
+   "wings": false
+  },
+  "burning_bush": {
+   "call": "burning_bush(name, x, z, depth, scale=1.0, light_energy=420.0, lift=1.4)",
+   "category": "nature",
+   "parts": [
+    "flames",
+    "halo",
+    "light",
+    "sparks"
+   ],
+   "recipe": "A dark thorny bush with green leaves; flame blobs in three glowing layers rise through it; halo card and warm light.",
+   "shines": true,
+   "standard": true,
+   "summary": "The bush that burns and is not consumed.",
+   "wings": false
+  },
+  "bush": {
+   "call": "bush(name, x, z, depth, scale=1.0, seed=1, roles=('bark', 'olive_light'), flip=1)",
+   "category": "nature",
+   "parts": [],
+   "recipe": "A fan of thin tapered strokes from one root with a few small leaf ovals at the tips.",
+   "shines": false,
+   "standard": true,
+   "summary": "Low desert shrub (broom bush, thorn bush).",
+   "wings": false
+  },
+  "camel": {
+   "call": "camel(name, x, z, depth, scale=1.0, flip=1, roles=('camel', 'camel_dark', 'terracotta'))",
+   "category": "animals",
+   "parts": [
+    "head"
+   ],
+   "recipe": "Four long leg strokes, body blob with a hump, long curved neck, small head with ear, a saddle cloth and tassels.",
+   "shines": false,
+   "standard": true,
+   "summary": "A one-humped camel, standing, facing +x (Abraham's servant, the Magi, caravans).",
+   "wings": false
+  },
+  "campfire": {
+   "call": "campfire(name, x, z, depth, scale=1.0, light_energy=260.0, lift=1.3)",
+   "category": "light",
+   "parts": [
+    "flames",
+    "halo",
+    "light",
+    "sparks"
+   ],
+   "recipe": "Dark logs and stones; flame blobs in flame/amber/gold glowing paper pivoting at the base; halo card; point light.",
+   "shines": true,
+   "standard": true,
+   "summary": "Watch fire: ring of stones, crossed logs, three flame layers, sparks and a warm point light.",
+   "wings": false
+  },
+  "candle": {
+   "call": "candle(name, x, z, depth, scale=1.0, height=1.1, energy=160.0)",
+   "category": "light",
+   "parts": [
+    "flames",
+    "halo",
+    "light",
+    "sparks"
+   ],
+   "recipe": "Wax column with a drip, a wick stroke, a flame blob in glowing gold, halo card and a small warm light.",
+   "shines": true,
+   "standard": true,
+   "summary": "A single candle with a living flame (prayer, vigil, devotional close-ups).",
+   "wings": false
+  },
+  "cave": {
+   "call": "cave(name, x, z, depth, scale=1.0, glow=0.0, roles=('desert_rock', 'stone_dark', 'cave_dark'))",
+   "category": "buildings",
+   "parts": [],
+   "recipe": "Rounded rock mass blob with a dark arched opening and two crack strokes; glow > 0 lights the opening from within.",
+   "shines": false,
+   "standard": true,
+   "summary": "The mouth of a cave in a rock face (Elijah at Horeb, David at Adullam, Lazarus, the stable cave).",
+   "wings": false
+  },
+  "censer": {
+   "call": "censer(name, x, z, depth, scale=1.0)",
+   "category": "objects",
+   "parts": [
+    "smoke"
+   ],
+   "recipe": "A small footed bowl with a lid; three smoke puffs above it are separate so they can 'rise'.",
+   "shines": false,
+   "standard": true,
+   "summary": "A censer with rising smoke (the prayers of the saints, Zechariah at the altar of incense).",
+   "wings": false
+  },
+  "chains": {
+   "call": "chains(name, x, z, depth, scale=1.0)",
+   "category": "objects",
+   "parts": [
+    "left",
+    "right"
+   ],
+   "recipe": "Two shackle rings and a run of oval links on each side; parts 'left' and 'right' fall away separately.",
+   "shines": false,
+   "standard": true,
+   "summary": "Chains with two open shackles (Peter freed by the angel, Paul and Silas, Joseph, the man among the tombs).",
+   "wings": false
+  },
+  "chariot": {
+   "call": "chariot(name, x, z, depth, scale=1.0, flip=1, cart=False, roles=('wood', 'wood_dark', 'bronze'))",
+   "category": "objects",
+   "parts": [
+    "wheel"
+   ],
+   "recipe": "Car body blob with a rail, a pole stroke toward the horse and one spoked wheel that is its own part ('wheel') so 'spin' can roll it. Put a horse in front of it.",
+   "shines": false,
+   "standard": true,
+   "summary": "A two-wheeled chariot or cart: Pharaoh's army, the Ethiopian official, Joseph's wagons, the ark on its cart.",
+   "wings": false
+  },
+  "chariot_of_fire": {
+   "call": "chariot_of_fire(name, x, z, depth, scale=1.0, flip=1)",
+   "category": "light",
+   "parts": [
+    "halo"
+   ],
+   "recipe": "A wheel of glowing strokes, a curved car and a galloping horse (legs, body, neck, head, mane), all in flame colours, with a long halo.",
+   "shines": true,
+   "standard": true,
+   "summary": "A chariot and horse of fire (Elijah taken up; the hills full of horses and chariots around Elisha).",
+   "wings": false
+  },
+  "church": {
+   "call": "church(name, x, z, depth, scale=1.0, lit=True, flip=1, roles=('wall_light', 'wall', 'roof', 'door'))",
+   "category": "buildings",
+   "parts": [
+    "light",
+    "window"
+   ],
+   "recipe": "Gabled nave slab, side steeple with a pointed roof and cross, arched door and one glowing arched window with its light card.",
+   "shines": true,
+   "standard": true,
+   "summary": "A small stone chapel with a steeple, a cross and a lit window (prayer, Sunday, coming home).",
+   "wings": false
+  },
+  "city_wall": {
+   "call": "city_wall(name, x, z, depth, scale=1.0, roles=('jerusalem', 'jerusalem_dark', 'door'), width=12.0, gate=True)",
+   "category": "buildings",
+   "parts": [],
+   "recipe": "A long wall rectangle topped with square teeth, three taller towers, a dark arched gate, rows of mortar strokes.",
+   "shines": false,
+   "standard": true,
+   "summary": "City wall with towers and an arched gate (Jerusalem, Jericho, any walled city).",
+   "wings": false
+  },
+  "cloud": {
+   "call": "cloud(name, x, z, depth, scale=1.0, seed=1, roles=('cloud_shade', 'cloud'), flip=1)",
+   "category": "sky",
+   "parts": [],
+   "recipe": "A flat-bottomed cluster of ovals in the shade colour and a smaller, higher cluster in the light colour.",
+   "shines": false,
+   "standard": true,
+   "summary": "A layered cumulus cloud; pass night or storm roles for dark weather.",
+   "wings": false
+  },
+  "coins": {
+   "call": "coins(name, x, z, depth, scale=1.0, purse=True)",
+   "category": "objects",
+   "parts": [],
+   "recipe": "Overlapping coin ellipses in two silver tones and a pouch blob tied with a cord.",
+   "shines": false,
+   "standard": true,
+   "summary": "A small heap of silver coins and a leather purse (thirty pieces, the lost coin, the widow's mites).",
+   "wings": false
+  },
+  "column": {
+   "call": "column(name, x, z, depth, scale=1.0, height=4.0, roles=('wall', 'wall_dark', 'wall_light'))",
+   "category": "buildings",
+   "parts": [],
+   "recipe": "Shaft rectangle with three thin flute strips, wider base and capital blocks.",
+   "shines": false,
+   "standard": true,
+   "summary": "A fluted column with base and capital (palace, temple court, Roman hall).",
+   "wings": false
+  },
+  "cross": {
+   "call": "cross(name, x, z, depth, scale=1.0, cloth=False, role='wood_dark', tilt=0.0)",
+   "category": "buildings",
+   "parts": [],
+   "recipe": "Two rough beams with grain strokes; optional linen blob hanging from the crossbeam. No figure is ever shown on it.",
+   "shines": false,
+   "standard": true,
+   "summary": "An empty wooden cross; cloth=True drapes a linen strip over the beam (Easter morning).",
+   "wings": false
+  },
+  "crosses": {
+   "call": "crosses(name, x, z, depth, scale=1.0, role='earth_dark', hill_role='earth_near')",
+   "category": "buildings",
+   "parts": [],
+   "recipe": "A low rock mound and three dark crosses, the middle one taller; nothing else, nobody on them.",
+   "shines": false,
+   "standard": true,
+   "summary": "Golgotha: three bare crosses on a dark hill, always seen from far away.",
+   "wings": false
+  },
+  "crowd": {
+   "call": "crowd(name, x, z, depth, width=8.0, rows=2, seed=1, roles=('earth_dark', 'earth_near'), scale=1.0)",
+   "category": "people",
+   "recipe": "Rows of head ovals on shoulder blobs in two dark tones; no single person can be picked out.",
+   "standard": false,
+   "summary": "A crowd as one sheet of dark heads and shoulders (the five thousand, Palm Sunday, a city street)."
+  },
+  "crown": {
+   "call": "crown(name, x, z, depth, scale=1.0)",
+   "category": "objects",
+   "parts": [],
+   "recipe": "Gold band with five points, three small jewel ovals and a darker inner band.",
+   "shines": false,
+   "standard": true,
+   "summary": "A king's crown.",
+   "wings": false
+  },
+  "crown_of_thorns": {
+   "call": "crown_of_thorns(name, x, z, depth, scale=1.0)",
+   "category": "objects",
+   "parts": [],
+   "recipe": "Two interwoven ring strokes in dark wood with short thorn strokes pointing outward.",
+   "shines": false,
+   "standard": true,
+   "summary": "The crown of thorns, lying alone (Good Friday told with restraint).",
+   "wings": false
+  },
+  "cup": {
+   "call": "cup(name, x, z, depth, scale=1.0, role='clay')",
+   "category": "objects",
+   "parts": [],
+   "recipe": "Bowl, stem and foot in one blob, a dark wine ellipse at the lip and one highlight stroke.",
+   "shines": false,
+   "standard": true,
+   "summary": "A cup or chalice.",
+   "wings": false
+  },
+  "cypress": {
+   "call": "cypress(name, x, z, depth, scale=1.0, roles=('bark', 'cedar', 'leaf_dark'), flip=1)",
+   "category": "nature",
+   "parts": [],
+   "recipe": "Short trunk and four overlapping leaf blobs that narrow toward the tip, the upper ones in a lighter green.",
+   "shines": false,
+   "standard": true,
+   "summary": "Tall cypress or cedar: a dark, layered flame shape.",
+   "wings": false
+  },
+  "deer": {
+   "call": "deer(name, x, z, depth, scale=1.0, flip=1, antlers=True, roles=('camel', 'camel_dark', 'cream'))",
+   "category": "animals",
+   "parts": [],
+   "recipe": "Slender body oval on long thin legs, long neck stroke, small head, branching antler strokes and a white tail dab.",
+   "shines": false,
+   "standard": true,
+   "summary": "A deer (as the deer pants for streams of water, Psalm 42; feet like the feet of a deer).",
+   "wings": false
+  },
+  "dog": {
+   "call": "dog(name, x, z, depth, scale=1.0, flip=1, wolf=False, roles=None)",
+   "category": "animals",
+   "parts": [],
+   "recipe": "Lean body oval, long stroke legs, pointed muzzle blob, two triangle ears and a tail stroke; wolf = grey paper.",
+   "shines": false,
+   "standard": true,
+   "summary": "A dog; grey roles make it the wolf (the dogs at the rich man's gate, the wolf and the Good Shepherd).",
+   "wings": false
+  },
+  "donkey": {
+   "call": "donkey(name, x, z, depth, scale=1.0, flip=1, roles=('donkey', 'wool_dark', 'sheep_face'))",
+   "category": "animals",
+   "parts": [
+    "head"
+   ],
+   "recipe": "Leg strokes with hooves, body blob, belly shade, tail, head group: neck blob, skull, pale muzzle, two ears, mane.",
+   "shines": false,
+   "standard": true,
+   "summary": "Standing donkey with long ears, facing +x.",
+   "wings": false
+  },
+  "door": {
+   "call": "door(name, x, z, depth, scale=1.0, opened=False, frame_role='wall_dark')",
+   "category": "buildings",
+   "parts": [
+    "glow",
+    "halo"
+   ],
+   "recipe": "Arched door polygon; open=True swaps the dark leaf for glowing paper and adds a halo card.",
+   "shines": true,
+   "standard": true,
+   "summary": "A door in a wall: closed, or open with warm light and a listener's shadow in it.",
+   "wings": false
+  },
+  "dove": {
+   "call": "dove(name, x, z, depth, scale=1.0, flip=1, perched=False, sprig=False, glow=0.0)",
+   "category": "animals",
+   "parts": [
+    "wings"
+   ],
+   "recipe": "Teardrop body, fan tail, two wing blobs (the far one darker), small head, beak triangle, optional leaf strokes.",
+   "shines": false,
+   "standard": true,
+   "summary": "A white dove, flying with lifted wings or perched; sprig=True puts an olive leaf in its beak.",
+   "wings": true
+  },
+  "dragon": {
+   "call": "dragon(name, x, z, depth, scale=1.0, flip=1, roles=('crimson_dark', 'crimson', 'ember'))",
+   "category": "animals",
+   "parts": [
+    "wings"
+   ],
+   "recipe": "Serpent body stroke in three coils, a wedge head with two horn strokes, one bat-wing blob with rib strokes and a tapering tail; all in dark crimson with a faint ember glow line along the back.",
+   "shines": false,
+   "standard": true,
+   "summary": "The great red dragon of Revelation 12, drawn as a sign in the sky rather than as a monster.",
+   "wings": true
+  },
+  "eagle": {
+   "call": "eagle(name, x, z, depth, scale=1.0, flip=1, roles=('brown_robe', 'brown_robe_dark', 'cream', 'ochre'))",
+   "category": "animals",
+   "parts": [
+    "wings"
+   ],
+   "recipe": "Body blob with a white head, hooked beak triangle and fan tail; two long feathered wing blobs that pivot at the shoulder so the action 'fly' can beat them.",
+   "shines": false,
+   "standard": true,
+   "summary": "An eagle with spread wings (they shall mount up with wings like eagles; carried on eagles' wings).",
+   "wings": true
+  },
+  "elephant": {
+   "call": "elephant(name, x, z, depth, scale=1.0, flip=1, roles=('grey_robe', 'grey_robe_dark', 'cream'))",
+   "category": "animals",
+   "parts": [],
+   "recipe": "Huge body oval on four pillar legs, great ear blob, trunk stroke curling down and a small tusk.",
+   "shines": false,
+   "standard": true,
+   "summary": "An elephant (the animals going into the ark, the fullness of creation).",
+   "wings": false
+  },
+  "fish": {
+   "call": "fish(name, x, z, depth, scale=1.0, flip=1, roles=('silver', 'silver_dark'))",
+   "category": "animals",
+   "parts": [],
+   "recipe": "Body blob, forked tail, a fin and a darker back stripe.",
+   "shines": false,
+   "standard": true,
+   "summary": "One fish (the catch, the loaves and fishes, the coin in the fish's mouth).",
+   "wings": false
+  },
+  "flaming_sword": {
+   "call": "flaming_sword(name, x, z, depth, scale=1.0, angle=0.0)",
+   "category": "objects",
+   "parts": [
+    "flames",
+    "halo"
+   ],
+   "recipe": "Sword silhouette with a glowing blade sheet and three flame tongues along it over a soft halo card.",
+   "shines": true,
+   "standard": true,
+   "summary": "The flaming sword that guards the way to the tree of life (Genesis 3:24).",
+   "wings": false
+  },
+  "fleece": {
+   "call": "fleece(name, x, z, depth, scale=1.0, dew=False)",
+   "category": "objects",
+   "parts": [],
+   "recipe": "Woolly blob outline from scalloped ovals, with optional light-blue dew dots.",
+   "shines": false,
+   "standard": true,
+   "summary": "Gideon's fleece laid on the threshing floor (Judges 6); dew=True beads it with water.",
+   "wings": false
+  },
+  "frog": {
+   "call": "frog(name, x, z, depth, scale=1.0, flip=1, roles=('meadow', 'meadow_dark'))",
+   "category": "animals",
+   "parts": [],
+   "recipe": "Squat body blob, folded back-leg blob, front-leg stroke and two eye bumps; no pupils.",
+   "shines": false,
+   "standard": true,
+   "summary": "A frog (the second plague of Egypt).",
+   "wings": false
+  },
+  "fruit": {
+   "call": "fruit(name, x, z, depth, scale=1.0, role='terracotta')",
+   "category": "objects",
+   "parts": [],
+   "recipe": "A round oval with a small stem stroke and one leaf blob.",
+   "shines": false,
+   "standard": true,
+   "summary": "One fruit (the fruit of the tree in Eden, first fruits, the fruit of the Spirit).",
+   "wings": false
+  },
+  "furnace": {
+   "call": "furnace(name, x, z, depth, scale=1.0, light_energy=900.0)",
+   "category": "buildings",
+   "parts": [
+    "flames",
+    "halo",
+    "light",
+    "sparks"
+   ],
+   "recipe": "Brick block with course strokes, an arched mouth, three glowing flame blobs inside and above, halo and light.",
+   "shines": true,
+   "standard": true,
+   "summary": "The fiery furnace: a brick kiln with an arched mouth full of flame (Daniel 3).",
+   "wings": false
+  },
+  "gifts": {
+   "call": "gifts(name, x, z, depth, scale=1.0)",
+   "category": "objects",
+   "parts": [],
+   "recipe": "A small chest with a lid and clasp, a round covered jar and a long-necked flask, each in its own colour.",
+   "shines": false,
+   "standard": true,
+   "summary": "Three gifts: a casket of gold, a jar of frankincense and a flask of myrrh (the Magi).",
+   "wings": false
+  },
+  "giraffe": {
+   "call": "giraffe(name, x, z, depth, scale=1.0, flip=1, roles=('straw', 'camel_dark'))",
+   "category": "animals",
+   "parts": [],
+   "recipe": "Sloped body oval on long legs, a very long neck stroke, small head with two horn pins, darker patch ovals.",
+   "shines": false,
+   "standard": true,
+   "summary": "A giraffe (the animals going into the ark two by two).",
+   "wings": false
+  },
+  "glory": {
+   "call": "glory(name, x, z, depth, radius=6.0, rays=11, seed=4, spread=1.25, length=9.0)",
+   "category": "light",
+   "recipe": "Two additive glow cards (core and heart) and eleven ray wedges; every piece starts at alpha 0.",
+   "standard": false,
+   "summary": "Heaven opening: a soft disc of light with a fan of rays below it."
+  },
+  "goat": {
+   "call": "goat(name, x, z, depth, scale=1.0, flip=1, roles=('wool_shade', 'wool_dark', 'hair'))",
+   "category": "animals",
+   "parts": [],
+   "recipe": "Side-view beast: oval body, four stroke legs (far pair darker), tapered neck, tilted head oval; two back-swept horn strokes, a chin beard triangle and a short raised tail.",
+   "shines": false,
+   "standard": true,
+   "summary": "A goat (the sheep and the goats, the scapegoat, Jacob's flocks, the kid of the prodigal's brother).",
+   "wings": false
+  },
+  "golden_calf": {
+   "call": "golden_calf(name, x, z, depth, scale=1.0, flip=1)",
+   "category": "objects",
+   "parts": [],
+   "recipe": "Standing calf: body blob, four legs, head with small horns, all in gold, on a stone block.",
+   "shines": false,
+   "standard": true,
+   "summary": "The golden calf on its pedestal (Exodus 32, Jeroboam's calves).",
+   "wings": false
+  },
+  "grapes": {
+   "call": "grapes(name, x, z, depth, scale=1.0, pole=False, roles=('grape', 'vine', 'wood'))",
+   "category": "objects",
+   "parts": [],
+   "recipe": "Twelve grape ovals stacked into a hanging triangle with a leaf blob and stem; optional pole stroke across the top.",
+   "shines": false,
+   "standard": true,
+   "summary": "A cluster of grapes; pole=True hangs it from a carrying pole (the spies returning from Canaan).",
+   "wings": false
+  },
+  "grass": {
+   "call": "grass(name, xs, z, depth, role='grass', seed=5, height=0.35, lean=0.2, thickness=0.02, per=5)",
+   "category": "nature",
+   "recipe": "Three-point curved strokes, five per tuft, random lean.",
+   "standard": false,
+   "summary": "Tufts of tapering grass blades along a line."
+  },
+  "gravestone": {
+   "call": "gravestone(name, x, z, depth, scale=1.0, roles=('tomb_stone', 'tomb_dark', 'grass_light'))",
+   "category": "symbols",
+   "parts": [],
+   "recipe": "Round-topped stone slab with a carved cross and a tuft of grass at the foot.",
+   "shines": false,
+   "standard": true,
+   "summary": "A gravestone with a cross (grief, the hope of resurrection, 'O death, where is your sting').",
+   "wings": false
+  },
+  "great_fish": {
+   "call": "great_fish(name, x, z, depth, scale=1.0, flip=1, roles=('sea_deep', 'sea_light', 'foam'))",
+   "category": "animals",
+   "parts": [],
+   "recipe": "Long body blob with a pale belly blob, a broad tail fluke, a fin and a row of small curved strokes for the brow.",
+   "shines": false,
+   "standard": true,
+   "summary": "The great fish of Jonah, far larger than a boat.",
+   "wings": false
+  },
+  "halo": {
+   "call": "halo(name, x, z, depth, scale=1.0, radius=0.34, power=1.0)",
+   "category": "symbols",
+   "parts": [
+    "light",
+    "ring"
+   ],
+   "recipe": "A glowing ring stroke over a soft radial light card.",
+   "shines": true,
+   "standard": true,
+   "summary": "A halo: a thin ring of light to hold behind a head, or a crown of glory.",
+   "wings": false
+  },
+  "hand": {
+   "call": "hand(name, x, z, depth, scale=1.0, flip=1, glow=0.0, angle=0.0, role='skin')",
+   "category": "objects",
+   "parts": [],
+   "recipe": "Palm blob with four finger strokes and a thumb, plus a cuff of sleeve; glow > 0 makes it a hand of light.",
+   "shines": false,
+   "standard": true,
+   "summary": "An open hand: the hand that wrote on the wall, the hand that heals, the hand of God, a hand that gives.",
+   "wings": false
+  },
+  "harp": {
+   "call": "harp(name, x, z, depth, scale=1.0)",
+   "category": "objects",
+   "parts": [],
+   "recipe": "U-shaped frame stroke, crossbar, a sound box and seven string strokes.",
+   "shines": false,
+   "standard": true,
+   "summary": "A small harp or lyre (David, the psalms).",
+   "wings": false
+  },
+  "heart": {
+   "call": "heart(name, x, z, depth, scale=1.0, role='crimson', glow=0.0)",
+   "category": "symbols",
+   "parts": [
+    "body",
+    "halo"
+   ],
+   "recipe": "Two-lobed heart blob; glow > 0 lights it from within with a halo card. role='tomb_stone' is the heart of stone.",
+   "shines": true,
+   "standard": true,
+   "summary": "A heart: a clean heart, a heart of flesh for a heart of stone, love poured out.",
+   "wings": false
+  },
+  "horse": {
+   "call": "horse(name, x, z, depth, scale=1.0, flip=1, roles=('brown_robe', 'brown_robe_dark', 'hair'))",
+   "category": "animals",
+   "parts": [
+    "head"
+   ],
+   "recipe": "Leg strokes with hooves, body blob, arched neck, long head, mane and tail strokes.",
+   "shines": false,
+   "standard": true,
+   "summary": "A horse, standing, facing +x (Pharaoh's chariots, the road to Damascus, the riders of Revelation).",
+   "wings": false
+  },
+  "house": {
+   "call": "house(name, x, z, depth, scale=1.0, lit=True, roles=('wall', 'wall_light', 'roof'), dome=False, flip=1)",
+   "category": "buildings",
+   "parts": [
+    "window"
+   ],
+   "recipe": "Wall rectangle, parapet strip, outside stair of three steps, arched door and window; a lit window is glowing paper.",
+   "shines": true,
+   "standard": true,
+   "summary": "One village house, big enough for a close shot: flat roof, stair, door and a window that can be lit.",
+   "wings": false
+  },
+  "idol": {
+   "call": "idol(name, x, z, depth, scale=1.0, roles=('bronze', 'bronze_dark', 'stone_dark'))",
+   "category": "objects",
+   "parts": [
+    "figure"
+   ],
+   "recipe": "Blocky figure with raised arms cut from one bronze sheet, standing on a two-step pedestal; no face.",
+   "shines": false,
+   "standard": true,
+   "summary": "An idol on a pedestal: Dagon, Baal, the gods of the nations (it falls before the ark).",
+   "wings": false
+  },
+  "infant": {
+   "call": "infant(name, x, z, depth, scale=1.0, flip=1)",
+   "category": "objects",
+   "parts": [],
+   "recipe": "Cream bundle blob with band strokes, a small face oval and a hood; never any features.",
+   "shines": false,
+   "standard": true,
+   "summary": "A swaddled infant on its own (carried in the 'carry' pose, laid in a basket, presented in the temple).",
+   "wings": false
+  },
+  "jar": {
+   "call": "jar(name, x, z, depth, scale=1.0, roles=('clay', 'clay_dark'), content=None)",
+   "category": "objects",
+   "parts": [
+    "content"
+   ],
+   "recipe": "Jar blob with a neck and lip, two ear-shaped handle strokes and a darker band; optional liquid ellipse at the mouth.",
+   "shines": false,
+   "standard": true,
+   "summary": "A clay water jar with two handles (Cana, the woman at the well, the widow's oil).",
+   "wings": false
+  },
+  "key": {
+   "call": "key(name, x, z, depth, scale=1.0, angle=0.0)",
+   "category": "objects",
+   "parts": [],
+   "recipe": "A ring bow, a shaft stroke and two square teeth, in old gold.",
+   "shines": false,
+   "standard": true,
+   "summary": "A great key (the keys of the kingdom, the key of David).",
+   "wings": false
+  },
+  "ladder": {
+   "call": "ladder(name, x, z, depth, scale=1.0, angle=0.0, height=3.0)",
+   "category": "objects",
+   "parts": [],
+   "recipe": "Two rail strokes and seven rung strokes.",
+   "shines": false,
+   "standard": true,
+   "summary": "A wooden ladder (the descent from the cross, the spies on the roof, Jacob's ladder in a simple telling).",
+   "wings": false
+  },
+  "leafy_tree": {
+   "call": "leafy_tree(name, x, z, depth, scale=1.0, seed=1, roles=('bark', 'leaf', 'leaf_light'), fruit=False, fruit_role='terracotta', flip=1)",
+   "category": "nature",
+   "parts": [],
+   "recipe": "Forked trunk strokes; a big crown of ovals, a lighter cluster on top, optional small round fruit.",
+   "shines": false,
+   "standard": true,
+   "summary": "Broad leafy tree (fig, sycamore, the tree in the garden); fruit=True hangs fruit in it.",
+   "wings": false
+  },
+  "lightning": {
+   "call": "lightning(name, x, z, depth, scale=1.0, seed=1)",
+   "category": "light",
+   "parts": [
+    "bolt",
+    "flash",
+    "full"
+   ],
+   "recipe": "A jagged glowing stroke from the top of the frame with one short branch; alpha 0 until the shot flashes it.",
+   "shines": true,
+   "standard": true,
+   "summary": "A fork of lightning (Sinai, the storm on the lake, Elijah on the mountain).",
+   "wings": false
+  },
+  "lilies": {
+   "call": "lilies(name, x, z, depth, scale=1.0, seed=1, count=5, flip=1)",
+   "category": "nature",
+   "parts": [],
+   "recipe": "Thin stems, two leaf strokes each and a six-petal flower: petal ovals around a golden heart.",
+   "shines": false,
+   "standard": true,
+   "summary": "Wild lilies of the field.",
+   "wings": false
+  },
+  "linen": {
+   "call": "linen(name, x, z, depth, scale=1.0)",
+   "category": "objects",
+   "parts": [],
+   "recipe": "Two folded linen rectangles with fold strokes and the head cloth rolled up beside them.",
+   "shines": false,
+   "standard": true,
+   "summary": "The grave cloths lying folded (the empty tomb).",
+   "wings": false
+  },
+  "lion": {
+   "call": "lion(name, x, z, depth, scale=1.0, flip=1, lying=True, roles=('ochre', 'camel_dark', 'wood_dark'))",
+   "category": "animals",
+   "parts": [
+    "head"
+   ],
+   "recipe": "Body blob, four legs or folded paws, a mane of overlapping ovals in a darker tone, face oval, ears, muzzle, tufted tail.",
+   "shines": false,
+   "standard": true,
+   "summary": "A lion, lying or standing (Daniel's den, Samson, the lion of Judah).",
+   "wings": false
+  },
+  "manger": {
+   "call": "manger(name, x, z, depth, scale=1.0, child=True, glow=1.0)",
+   "category": "objects",
+   "parts": [
+    "light"
+   ],
+   "recipe": "Crossed leg strokes, trough trapezoid with plank lines and a light rim, straw strokes behind and in front, cream bundle with bands, face oval, hood, soft light card.",
+   "shines": true,
+   "standard": true,
+   "summary": "Wooden feeding trough on crossed legs, full of straw, with the swaddled child.",
+   "wings": false
+  },
+  "mat": {
+   "call": "mat(name, x, z, depth, scale=1.0)",
+   "category": "objects",
+   "parts": [],
+   "recipe": "A mat blob with stripe strokes between two carrying poles.",
+   "shines": false,
+   "standard": true,
+   "summary": "A sleeping mat on two poles (the paralytic and his four friends; take up your bed and walk).",
+   "wings": false
+  },
+  "menorah": {
+   "call": "menorah(name, x, z, depth, scale=1.0, lit=True)",
+   "category": "objects",
+   "parts": [
+    "flames",
+    "halo",
+    "light",
+    "sparks"
+   ],
+   "recipe": "Central shaft on a stepped base, three pairs of curved arm strokes, seven cups and seven glowing flame blobs with a halo.",
+   "shines": true,
+   "standard": true,
+   "summary": "The seven-branched lampstand of the temple, with seven small flames.",
+   "wings": false
+  },
+  "millstone": {
+   "call": "millstone(name, x, z, depth, scale=1.0)",
+   "category": "objects",
+   "parts": [
+    "wheel"
+   ],
+   "recipe": "Stone disc with a square eye, radial groove strokes and a wooden handle; turn it with 'spin'.",
+   "shines": false,
+   "standard": true,
+   "summary": "A millstone (Samson grinding in the prison, the warning of Matthew 18:6).",
+   "wings": false
+  },
+  "moon": {
+   "call": "moon(name, x, z, depth=43.0, scale=1.0, phase='full', role='moon', glow=1.3, halo=0.2)",
+   "category": "sky",
+   "parts": [
+    "disc",
+    "glow"
+   ],
+   "recipe": "Full: a pale glowing disc. Crescent: the outline of a disc minus a shifted disc, traced as one shape.",
+   "shines": true,
+   "standard": true,
+   "summary": "Full moon or crescent with a quiet halo.",
+   "wings": false
+  },
+  "moses_basket": {
+   "call": "moses_basket(name, x, z, depth, scale=1.0)",
+   "category": "objects",
+   "parts": [],
+   "recipe": "A boat-shaped woven basket with weave strokes and a lid half open; the swaddled bundle shows inside.",
+   "shines": false,
+   "standard": true,
+   "summary": "The basket among the reeds with the child Moses in it.",
+   "wings": false
+  },
+  "mountain": {
+   "call": "mountain(name, points, depth, role, cap_role=None, cap=0.5, floor=-7.0, self_light=0.045)",
+   "category": "sky",
+   "recipe": "Straight-edged polygon through the given peak points, closed along the bottom; a small cap blob on every summit.",
+   "standard": false,
+   "summary": "A sharp mountain range (Sinai, Ararat, Hermon) with optional pale caps."
+  },
+  "nails": {
+   "call": "nails(name, x, z, depth, scale=1.0)",
+   "category": "objects",
+   "parts": [],
+   "recipe": "Three tapered iron spikes with square heads, laid in a fan.",
+   "shines": false,
+   "standard": true,
+   "summary": "Three nails (the cross, 'the print of the nails').",
+   "wings": false
+  },
+  "net": {
+   "call": "net(name, x, z, depth, scale=1.0)",
+   "category": "objects",
+   "parts": [],
+   "recipe": "A sagging mesh of crossed thin strokes inside a blob outline, with cork floats along the top rope.",
+   "shines": false,
+   "standard": true,
+   "summary": "A fishing net, hanging or heaped (the miraculous catch, fishers of men).",
+   "wings": false
+  },
+  "new_jerusalem": {
+   "call": "new_jerusalem(name, x, z, depth, scale=1.0, power=1.0)",
+   "category": "buildings",
+   "parts": [
+    "light"
+   ],
+   "recipe": "Gold wall slab with three pearl gate arches, a row of square towers, jewel-coloured foundation bands and a wide glory card behind it ('light').",
+   "shines": true,
+   "standard": true,
+   "summary": "The New Jerusalem coming down out of heaven, bright as a jewel, with gates of pearl (Revelation 21).",
+   "wings": false
+  },
+  "oil_lamp": {
+   "call": "oil_lamp(name, x, z, depth, scale=1.0, energy=180.0, hanging=True, lift=1.2)",
+   "category": "light",
+   "parts": [
+    "flames",
+    "halo",
+    "light",
+    "sparks"
+   ],
+   "recipe": "Clay bowl blob, flame blob in glowing gold paper, halo card and a warm point light; optional cord.",
+   "shines": true,
+   "standard": true,
+   "summary": "Clay oil lamp, hanging or standing, with a small flame and its light.",
+   "wings": false
+  },
+  "olive_tree": {
+   "call": "olive_tree(name, x, z, depth, scale=1.0, seed=1, roles=('bark', 'olive', 'olive_light'), flip=1)",
+   "category": "nature",
+   "parts": [],
+   "recipe": "Tapered trunk stroke plus two limbs; crown of eleven dark ovals; seven smaller light ovals on top.",
+   "shines": false,
+   "standard": true,
+   "summary": "Old olive tree with a twisted trunk and a low, wide crown.",
+   "wings": false
+  },
+  "ox": {
+   "call": "ox(name, x, z, depth, scale=1.0, flip=1)",
+   "category": "animals",
+   "parts": [
+    "head"
+   ],
+   "recipe": "Body blob, flank shade, folded leg, head group with horns, skull, muzzle and ear.",
+   "shines": false,
+   "standard": true,
+   "summary": "Ox lying in straw, facing +x.",
+   "wings": false
+  },
+  "palm_branch": {
+   "call": "palm_branch(name, x, z, depth, scale=1.0, angle=0.0, flip=1)",
+   "category": "objects",
+   "parts": [],
+   "recipe": "A curved rib stroke with a row of narrow leaflets on each side.",
+   "shines": false,
+   "standard": true,
+   "summary": "A palm branch (the entry into Jerusalem, the multitude in Revelation).",
+   "wings": false
+  },
+  "palm_tree": {
+   "call": "palm_tree(name, x, z, depth, scale=1.0, seed=1, roles=('bark', 'palm', 'leaf_light'), flip=1)",
+   "category": "nature",
+   "parts": [],
+   "recipe": "Tapered trunk stroke with short ring strokes; each frond is a long leaf blob rotated around the crown; dark dates under it.",
+   "shines": false,
+   "standard": true,
+   "summary": "Date palm with a curved, ringed trunk and seven drooping fronds.",
+   "wings": false
+  },
+  "passover_door": {
+   "call": "passover_door(name, x, z, depth, scale=1.0, marked=True, roles=('wall_warm', 'wall_warm_dark', 'wood_dark', 'door'))",
+   "category": "objects",
+   "parts": [
+    "blood"
+   ],
+   "recipe": "Mud-brick wall slab with a dark doorway, a timber lintel and two posts; the blood is a separate crimson sheet (part 'blood') so it can be brushed on with 'appear' or 'grow'.",
+   "shines": false,
+   "standard": true,
+   "summary": "The door of a house in Egypt with the blood on the lintel and the two doorposts (the first Passover).",
+   "wings": false
+  },
+  "pearl": {
+   "call": "pearl(name, x, z, depth, scale=1.0)",
+   "category": "objects",
+   "parts": [
+    "halo"
+   ],
+   "recipe": "A pale disc with a highlight stroke and a soft glow, resting in an open shell.",
+   "shines": true,
+   "standard": true,
+   "summary": "The pearl of great price.",
+   "wings": false
+  },
+  "person": {
+   "call": "person(name, x, z, depth, scale=1.0, kind='middle', pose='stand', flip=1, staff=None, silhouette=None)",
+   "category": "people",
+   "recipe": "Feet, mantle, robe, fold strokes and sash; a head group (cloth, veil, hair, crown, helmet, turban or hood over a plain face oval, optional beard); one or two arm groups that pivot at the shoulder; staff or spear. No eyes, no mouth, ever.",
+   "standard": false,
+   "summary": "Faceless robed paper puppet. ``kind`` chooses who it is (clothes, head, size); ``pose`` chooses the body."
+  },
+  "pig": {
+   "call": "pig(name, x, z, depth, scale=1.0, flip=1, roles=('rose_robe', 'rose_robe_dark'))",
+   "category": "animals",
+   "parts": [],
+   "recipe": "Round body oval on short stroke legs, head oval with a flat snout disc, triangle ear and a curled tail stroke.",
+   "shines": false,
+   "standard": true,
+   "summary": "A pig (the far country of the prodigal son, the herd of the Gadarenes).",
+   "wings": false
+  },
+  "pillar_of_cloud": {
+   "call": "pillar_of_cloud(name, x, z, depth, scale=1.0, roles=('cloud_shade', 'cloud'))",
+   "category": "light",
+   "parts": [],
+   "recipe": "A leaning stack of flat-bottomed cloud puffs that grows wider toward the top.",
+   "shines": false,
+   "standard": true,
+   "summary": "A pillar of cloud by day.",
+   "wings": false
+  },
+  "pillar_of_fire": {
+   "call": "pillar_of_fire(name, x, z, depth, scale=1.0, energy=900.0)",
+   "category": "light",
+   "parts": [
+    "flames",
+    "halo",
+    "light",
+    "sparks"
+   ],
+   "recipe": "One flame as tall as the frame: three nested flame blobs with wavering edges in three glowing tones, with a tall halo.",
+   "shines": true,
+   "standard": true,
+   "summary": "A pillar of fire by night (the Exodus).",
+   "wings": false
+  },
+  "pit": {
+   "call": "pit(name, x, z, depth, scale=1.0, roles=('stone', 'stone_dark', 'black'))",
+   "category": "buildings",
+   "parts": [],
+   "recipe": "Dark hole ellipse with a lighter stone rim ring and three rim stones; put people behind it and slide them down.",
+   "shines": false,
+   "standard": true,
+   "summary": "A pit or dry cistern in the ground (Joseph and his brothers, Jeremiah, 'he lifted me out of the pit').",
+   "wings": false
+  },
+  "potters_wheel": {
+   "call": "potters_wheel(name, x, z, depth, scale=1.0)",
+   "category": "objects",
+   "parts": [
+    "pot",
+    "wheel"
+   ],
+   "recipe": "Low stand, a flat wheel ellipse and a clay pot blob that is its own part: 'grow' raises it, 'collapse' spoils it.",
+   "shines": false,
+   "standard": true,
+   "summary": "A potter's wheel with a vessel on it (Jeremiah 18, 'we are the clay').",
+   "wings": false
+  },
+  "praying_hands": {
+   "call": "praying_hands(name, x, z, depth, scale=1.0, role='skin')",
+   "category": "symbols",
+   "parts": [],
+   "recipe": "Two mirrored hand blobs meeting palm to palm, pointing up, over two sleeve cuffs.",
+   "shines": false,
+   "standard": true,
+   "summary": "Two hands pressed together in prayer.",
+   "wings": false
+  },
+  "presence": {
+   "call": "presence(name, x, z, depth, length=9.0, width=1.3, power=0.5)",
+   "category": "light",
+   "recipe": "Three overlapping ray wedges of different widths and a small heart glow where the light lands.",
+   "standard": false,
+   "summary": "A quiet column of light from above: the way to show that God is near without drawing Him."
+  },
+  "prison_wall": {
+   "call": "prison_wall(name, x, z, depth, scale=1.0, window_glow=0.0)",
+   "category": "buildings",
+   "parts": [],
+   "recipe": "Stone wall rectangle with block courses, a small window whose opening is night sky, iron bar strokes and a ring.",
+   "shines": false,
+   "standard": true,
+   "summary": "A prison wall with a barred window and a chain ring (Joseph, Jeremiah, Paul and Silas).",
+   "wings": false
+  },
+  "pyramids": {
+   "call": "pyramids(name, x, z, depth, scale=1.0, roles=('sand', 'sand_dark'))",
+   "category": "buildings",
+   "parts": [],
+   "recipe": "Three triangles of different sizes, each with a darker shaded half.",
+   "shines": false,
+   "standard": true,
+   "summary": "Pyramids of Egypt (Joseph, the slavery, the flight to Egypt).",
+   "wings": false
+  },
+  "quail": {
+   "call": "quail(name, x, z, depth, scale=1.0, flip=1, roles=('camel', 'camel_dark', 'cream'))",
+   "category": "animals",
+   "parts": [],
+   "recipe": "Plump body oval, small head with a forward crest feather, short beak triangle, two stick legs.",
+   "shines": false,
+   "standard": true,
+   "summary": "A quail (the meat God sent to the camp in the evening).",
+   "wings": false
+  },
+  "rainbow": {
+   "call": "rainbow(name, x, z, depth, scale=1.0, radius=4.0, band=0.16)",
+   "category": "sky",
+   "parts": [],
+   "recipe": "Six half-circle strokes from red (outside) to violet (inside), slightly self-lit so it reads against any sky.",
+   "shines": false,
+   "standard": true,
+   "summary": "The bow in the clouds: six concentric bands.",
+   "wings": false
+  },
+  "ram": {
+   "call": "ram(name, x, z, depth, scale=1.0, flip=1, roles=('wool', 'wool_dark', 'sheep_face', 'ochre'))",
+   "category": "animals",
+   "parts": [],
+   "recipe": "Woolly body from overlapping ovals on stroke legs, dark face oval, one spiral horn stroke curling round the ear.",
+   "shines": false,
+   "standard": true,
+   "summary": "A ram with curled horns (the ram in the thicket on Moriah, Daniel's vision, the rams' horns of Jericho).",
+   "wings": false
+  },
+  "raven": {
+   "call": "raven(name, x, z, depth, scale=1.0, flip=1, bread=False)",
+   "category": "animals",
+   "parts": [
+    "wings"
+   ],
+   "recipe": "Black body, wedge tail, two wing blobs, beak; optional small loaf oval in the beak.",
+   "shines": false,
+   "standard": true,
+   "summary": "A raven in flight; bread=True gives it a piece of bread (Elijah at the brook).",
+   "wings": true
+  },
+  "reeds": {
+   "call": "reeds(name, x, z, depth, scale=1.0, seed=1, count=11, roles=('leaf', 'wood_dark'), flip=1)",
+   "category": "nature",
+   "parts": [],
+   "recipe": "Tall thin blades leaning a little; every third blade carries a dark oval head.",
+   "shines": false,
+   "standard": true,
+   "summary": "Reeds and cattails for a river bank or the Nile.",
+   "wings": false
+  },
+  "ridge": {
+   "call": "ridge(name, points, depth, role, thickness=0.05, floor=-7.0, resolution=6, glow=0.0, self_light=0.045)",
+   "category": "sky",
+   "recipe": "Catmull-Rom curve through the given points, closed along the bottom, one sheet per depth layer.",
+   "standard": false,
+   "summary": "A hill, dune or far mountain: a smooth contour filled down to the floor."
+  },
+  "rings": {
+   "call": "rings(name, x, z, depth, scale=1.0)",
+   "category": "symbols",
+   "parts": [],
+   "recipe": "Two interlocked gold ring strokes with a small highlight arc on each.",
+   "shines": false,
+   "standard": true,
+   "summary": "Two wedding rings (marriage, covenant, the wedding at Cana, the bride of Christ).",
+   "wings": false
+  },
+  "rocks": {
+   "call": "rocks(name, spots, depth, role='stone_dark', light='stone', seed=2)",
+   "category": "nature",
+   "recipe": "Seven-point blob per rock plus a small light blob on top.",
+   "standard": false,
+   "summary": "Rounded field rocks with a lighter top facet."
+  },
+  "rooster": {
+   "call": "rooster(name, x, z, depth, scale=1.0, flip=1, roles=('terracotta', 'russet_dark', 'wax', 'ochre'))",
+   "category": "animals",
+   "parts": [],
+   "recipe": "Body blob, lifted head, red comb and wattle, beak, three curved tail feathers, two thin legs.",
+   "shines": false,
+   "standard": true,
+   "summary": "A rooster, crowing (Peter's denial).",
+   "wings": false
+  },
+  "rosary": {
+   "call": "rosary(name, x, z, depth, scale=1.0, role='wood_dark')",
+   "category": "symbols",
+   "parts": [],
+   "recipe": "Thirty bead ovals along a drooping loop, a short pendant of three beads and a small cross.",
+   "shines": false,
+   "standard": true,
+   "summary": "A string of prayer beads with a small cross.",
+   "wings": false
+  },
+  "sack": {
+   "call": "sack(name, x, z, depth, scale=1.0, roles=('linen', 'wool_dark', 'wheat'))",
+   "category": "objects",
+   "parts": [],
+   "recipe": "Slumped sack blob tied at the neck with a cord stroke, a darker fold and a few spilled grains.",
+   "shines": false,
+   "standard": true,
+   "summary": "A sack of grain (Joseph's storehouses, the brothers' sacks, the widow's flour).",
+   "wings": false
+  },
+  "scatter": {
+   "call": "scatter(name, x, z, depth, scale=1.0, count=40, width=3.0, height=0.5, role='wheat', size=0.05, seed=1)",
+   "category": "objects",
+   "parts": [],
+   "recipe": "Many tiny ovals spread at random inside a wide flat area; pass the role for what they are.",
+   "shines": false,
+   "standard": true,
+   "summary": "A scatter of small things on the ground: seeds from the sower's hand, manna, crumbs, hailstones.",
+   "wings": false
+  },
+  "scepter": {
+   "call": "scepter(name, x, z, depth, scale=1.0, angle=0.0)",
+   "category": "objects",
+   "parts": [],
+   "recipe": "Gold rod stroke with a round knob and a small lily crown at the top.",
+   "shines": false,
+   "standard": true,
+   "summary": "A royal sceptre (Esther before the king, the sceptre shall not depart from Judah).",
+   "wings": false
+  },
+  "scroll": {
+   "call": "scroll(name, x, z, depth, scale=1.0, sealed=False, rows=9)",
+   "category": "objects",
+   "parts": [],
+   "recipe": "Parchment sheet, two wooden rods with knobs, short ink strokes in rows; sealed=True hangs a wax seal on a ribbon.",
+   "shines": false,
+   "standard": true,
+   "summary": "An opened scroll with lines of writing (the Law, Isaiah in the synagogue, a letter, a decree).",
+   "wings": false
+  },
+  "serpent": {
+   "call": "serpent(name, x, z, depth, scale=1.0, flip=1, roles=('sage_dark', 'sage'))",
+   "category": "animals",
+   "parts": [],
+   "recipe": "One long S-curve stroke that tapers to the tail, a wedge head and a pale belly line.",
+   "shines": false,
+   "standard": true,
+   "summary": "A serpent (the garden, the staff of Moses, the bronze serpent on the pole).",
+   "wings": false
+  },
+  "sheaf": {
+   "call": "sheaf(name, x, z, depth, scale=1.0, roles=('wheat', 'wheat_dark', 'straw_light'))",
+   "category": "objects",
+   "parts": [],
+   "recipe": "Fan of stalk strokes pinched by a band, with ear ovals at the tips.",
+   "shines": false,
+   "standard": true,
+   "summary": "A bound sheaf of grain (Joseph's dream, Ruth gleaning, first fruits, bringing in the sheaves).",
+   "wings": false
+  },
+  "sheep": {
+   "call": "sheep(name, x, z, depth, scale=1.0, flip=1, lying=False, seed=1, lamb=False, roles=None)",
+   "category": "animals",
+   "parts": [
+    "head",
+    "lying"
+   ],
+   "recipe": "Body oval plus eleven wool bumps, lighter tuft layer, curl strokes, dark face blob, ear, wool cap, thin legs.",
+   "shines": false,
+   "standard": true,
+   "summary": "Fluffy sheep, standing or lying; the head pivots at the neck. lamb=True makes a lamb.",
+   "wings": false
+  },
+  "shield": {
+   "call": "shield(name, x, z, depth, scale=1.0, roles=('bronze', 'bronze_dark', 'gold'))",
+   "category": "objects",
+   "parts": [],
+   "recipe": "Bronze disc with a darker rim ring, a centre boss and four rivets.",
+   "shines": false,
+   "standard": true,
+   "summary": "A round shield (the shield of faith, Goliath's shield-bearer, 'the Lord is my shield').",
+   "wings": false
+  },
+  "shofar": {
+   "call": "shofar(name, x, z, depth, scale=1.0, flip=1)",
+   "category": "objects",
+   "parts": [],
+   "recipe": "One thick curved stroke that widens to the bell, with two band strokes.",
+   "shines": false,
+   "standard": true,
+   "summary": "A ram's horn trumpet (Jericho, Gideon, the feast of trumpets, the last trumpet).",
+   "wings": false
+  },
+  "sky": {
+   "call": "sky(stops=[(0.0, 'horizon'), (0.4, 'horizon'), (0.52, 'indigo'), (0.7, 'night'), (1.0, 'zenith')], depth=46.0, name='sky')",
+   "category": "sky",
+   "recipe": "One rectangle far behind everything (depth 46) with an emission gradient material; object colour tints it for dawn or glory.",
+   "standard": false,
+   "summary": "A full-frame sheet washed from horizon colour to zenith colour; it is the only thing that is pure light."
+  },
+  "sling": {
+   "call": "sling(name, x, z, depth, scale=1.0)",
+   "category": "objects",
+   "parts": [
+    "stone"
+   ],
+   "recipe": "Two cord strokes meeting in a leather pouch oval, with a round stone in it.",
+   "shines": false,
+   "standard": true,
+   "summary": "A shepherd's sling with its stone (David and Goliath).",
+   "wings": false
+  },
+  "smoke": {
+   "call": "smoke(name, x, z, depth, scale=1.0, puffs=6, role='cloud_shade')",
+   "category": "light",
+   "parts": [],
+   "recipe": "A column of soft grey puffs, each its own object so they can rise and fade one after another.",
+   "shines": false,
+   "standard": true,
+   "summary": "Smoke or cloud that fills a place (the temple filled with smoke, the cloud on the mountain, incense).",
+   "wings": false
+  },
+  "sparrow": {
+   "call": "sparrow(name, x, z, depth, scale=1.0, flip=1, roles=('camel_dark', 'camel', 'wood_dark'))",
+   "category": "animals",
+   "parts": [
+    "wings"
+   ],
+   "recipe": "Body blob, wedge tail, two wing blobs and a beak in earth colours.",
+   "shines": false,
+   "standard": true,
+   "summary": "A small bird in flight: sparrows that do not fall unseen, quail in the camp, birds of the air.",
+   "wings": true
+  },
+  "spear": {
+   "call": "spear(name, x, z, depth, scale=1.0, angle=0.0)",
+   "category": "objects",
+   "parts": [],
+   "recipe": "Long shaft stroke with a leaf-shaped iron head.",
+   "shines": false,
+   "standard": true,
+   "summary": "A spear (Goliath, Saul's spear, the soldier at the cross).",
+   "wings": false
+  },
+  "staff": {
+   "call": "staff(name, x, z, depth, scale=1.0, crook=True, bud=False, angle=0.0)",
+   "category": "objects",
+   "parts": [],
+   "recipe": "One tapered stroke, hooked at the top when crook=True; optional leaf and blossom ovals near the tip.",
+   "shines": false,
+   "standard": true,
+   "summary": "A staff on its own: Moses' rod, a shepherd's crook, Aaron's rod (bud=True puts almond blossom on it).",
+   "wings": false
+  },
+  "stained_glass": {
+   "call": "stained_glass(name, x, z, depth, scale=1.0, lit=1.0)",
+   "category": "symbols",
+   "parts": [
+    "light",
+    "panes"
+   ],
+   "recipe": "Pointed-arch dark frame, six coloured pane sheets that glow (list 'panes'), lead lines and a soft light card.",
+   "shines": true,
+   "standard": true,
+   "summary": "A stained-glass window: an arched church window with coloured panes that glow.",
+   "wings": false
+  },
+  "stairway": {
+   "call": "stairway(name, x, z, depth, scale=1.0, steps=11)",
+   "category": "buildings",
+   "parts": [
+    "halo"
+   ],
+   "recipe": "Glowing step rectangles that shrink and rise toward the top; an aura card behind them.",
+   "shines": true,
+   "standard": true,
+   "summary": "A stairway of light rising into the sky (Jacob's dream at Bethel).",
+   "wings": false
+  },
+  "star": {
+   "call": "star(name, x, z, depth, scale=1.0, beam=4.0)",
+   "category": "light",
+   "parts": [
+    "beam",
+    "halo"
+   ],
+   "recipe": "An eight-point star polygon in glowing paper, a small bright heart, a wide halo and one long ray pointing down.",
+   "shines": true,
+   "standard": true,
+   "summary": "A great star with long rays (the star the Magi followed).",
+   "wings": false
+  },
+  "stars": {
+   "call": "stars(count=260, seed=7, depth=44.0, groups=6, zmin=4.6, zmax=13.5, big=10, glow=5.0, spread=14.0)",
+   "category": "sky",
+   "recipe": "Random diamonds in six groups (so they can twinkle apart), glowing paper, no shadows.",
+   "standard": false,
+   "summary": "A field of tiny cut diamonds and a few four-point sparkles."
+  },
+  "statue": {
+   "call": "statue(name, x, z, depth, scale=1.0)",
+   "category": "objects",
+   "parts": [
+    "parts"
+   ],
+   "recipe": "Five stacked sheets, one per metal, each its own part (list 'parts', top to bottom) so the stone can make them 'collapse' one after another.",
+   "shines": false,
+   "standard": true,
+   "summary": "The great statue of Nebuchadnezzar's dream: head of gold, chest of silver, belly of bronze, legs of iron, feet of clay (Daniel 2).",
+   "wings": false
+  },
+  "stone_wall": {
+   "call": "stone_wall(name, points, depth, height=0.16, seed=3, roles=('stone_dark', 'stone', 'stone_light'))",
+   "category": "nature",
+   "recipe": "A dark strip along the line, a row of small ovals for stones, lighter cap stones.",
+   "standard": false,
+   "summary": "Low dry-stone terrace wall following a line."
+  },
+  "stones": {
+   "call": "stones(name, x, z, depth, scale=1.0, count=5, roles=('tomb_stone', 'tomb_dark'))",
+   "category": "objects",
+   "parts": [],
+   "recipe": "Rounded blobs in two stone tones, piled in rows when there are many.",
+   "shines": false,
+   "standard": true,
+   "summary": "Smooth stones: count=1 for the sling stone, 5 from the brook, 12 for a memorial heap.",
+   "wings": false
+  },
+  "stream": {
+   "call": "stream(name, x, z, depth, scale=1.0, length=1.6, width=0.16, role='water', light='foam')",
+   "category": "objects",
+   "parts": [],
+   "recipe": "One tapered band hanging from its top edge with a lighter centre line; the action 'grow' pours it downward.",
+   "shines": false,
+   "standard": true,
+   "summary": "A stream of liquid falling: oil poured on a head, water from the rock, wine into a cup, a cord let down.",
+   "wings": false
+  },
+  "sun_disc": {
+   "call": "sun_disc(name, x, z, depth=40.0, radius=0.62, role='dawn_gold', glow=1.6, halo=7.5, power=0.55)",
+   "category": "sky",
+   "recipe": "One glowing disc of paper far away (depth 40) and one additive glow card a little in front of it.",
+   "standard": false,
+   "summary": "The sun as a cut disc with a wide soft glow; put it just behind a far ridge for sunrise or sunset."
+  },
+  "swarm": {
+   "call": "swarm(name, x, z, depth, scale=1.0, count=120, width=3.2, height=1.6, role='wood_dark', seed=1)",
+   "category": "weather",
+   "parts": [],
+   "recipe": "A cloud of tiny dark ovals scattered inside an ellipse on one sheet; move or shake the whole sheet.",
+   "shines": false,
+   "standard": true,
+   "summary": "A swarm in the air: locusts, flies or gnats (the plagues), or birds far away.",
+   "wings": false
+  },
+  "sword": {
+   "call": "sword(name, x, z, depth, scale=1.0, angle=0.0)",
+   "category": "objects",
+   "parts": [],
+   "recipe": "Blade polygon with a centre line, crossguard, grip and pommel.",
+   "shines": false,
+   "standard": true,
+   "summary": "A short sword (Peter in the garden, Goliath's sword, the word as a sword).",
+   "wings": false
+  },
+  "tabernacle": {
+   "call": "tabernacle(name, x, z, depth, scale=1.0)",
+   "category": "buildings",
+   "parts": [],
+   "recipe": "A long low tent in three coloured covering strips with gold posts at the door, behind a fence of white curtains on poles.",
+   "shines": false,
+   "standard": true,
+   "summary": "The tabernacle: the tent of meeting inside its curtained court.",
+   "wings": false
+  },
+  "table": {
+   "call": "table(name, x, z, depth, scale=1.0, served=True)",
+   "category": "buildings",
+   "parts": [],
+   "recipe": "Table top strip and legs, a linen runner, three loaf ovals, a cup blob and a small lamp flame with halo.",
+   "shines": false,
+   "standard": true,
+   "summary": "A long low table set with bread, a cup and a lamp (the upper room, a house meal, Emmaus).",
+   "wings": false
+  },
+  "tablets": {
+   "call": "tablets(name, x, z, depth, scale=1.0, glow=0.0)",
+   "category": "objects",
+   "parts": [],
+   "recipe": "Two round-topped stone slabs leaning together, each with five short engraved strokes.",
+   "shines": false,
+   "standard": true,
+   "summary": "The two tablets of the Law.",
+   "wings": false
+  },
+  "temple": {
+   "call": "temple(name, x, z, depth, scale=1.0, roles=('marble', 'marble_shade', 'temple_gold', 'door'))",
+   "category": "buildings",
+   "parts": [],
+   "recipe": "Three wide steps, a marble block with a tall dark doorway framed in gold, a gold cornice with small spikes, four fluted columns on each side.",
+   "shines": false,
+   "standard": true,
+   "summary": "The temple: a tall sanctuary on a stepped platform with gold trim and a row of columns.",
+   "wings": false
+  },
+  "tent": {
+   "call": "tent(name, x, z, depth, scale=1.0, roles=('camel', 'russet_dark', 'linen'), flip=1)",
+   "category": "buildings",
+   "parts": [],
+   "recipe": "Sloping striped cloth polygon, a darker open flap, two poles and guy-rope strokes.",
+   "shines": false,
+   "standard": true,
+   "summary": "A nomad tent (Abraham, the wilderness camp, the tabernacle court).",
+   "wings": false
+  },
+  "throne": {
+   "call": "throne(name, x, z, depth, scale=1.0, roles=('royal', 'temple_gold', 'crimson'))",
+   "category": "buildings",
+   "parts": [],
+   "recipe": "Two step rectangles, seat block, tall back with a pointed top, gold trim strokes and a crimson cushion.",
+   "shines": false,
+   "standard": true,
+   "summary": "A high-backed throne on two steps (Herod, Pharaoh, Solomon, the king in a parable).",
+   "wings": false
+  },
+  "tomb": {
+   "call": "tomb(name, x, z, depth, scale=1.0, opened=True, roles=('tomb_stone', 'tomb_dark', 'door'), glow=0.0)",
+   "category": "buildings",
+   "parts": [
+    "stone"
+   ],
+   "recipe": "Rock blob in two tones, a dark round-topped opening, a groove strip, and a stone disc with chisel strokes that is its own object so it can roll.",
+   "shines": false,
+   "standard": true,
+   "summary": "The garden tomb: a rock face with a round entrance and the great stone, rolled away or in place.",
+   "wings": false
+  },
+  "tongues_of_fire": {
+   "call": "tongues_of_fire(name, x, z, depth, scale=1.0, count=7, spacing=0.9)",
+   "category": "light",
+   "parts": [
+    "flames",
+    "sparks",
+    "tongues"
+   ],
+   "recipe": "A row of small three-layer flames with a shared soft halo; give 'count' and 'spacing'.",
+   "shines": true,
+   "standard": true,
+   "summary": "Tongues of fire, one above each head (Pentecost). Each flame is its own object so they can appear in turn.",
+   "wings": false
+  },
+  "torch": {
+   "call": "torch(name, x, z, depth, scale=1.0, energy=220.0)",
+   "category": "light",
+   "parts": [
+    "flames",
+    "halo",
+    "light",
+    "sparks"
+   ],
+   "recipe": "Wooden handle stroke, a dark wrapped head and two flame blobs with a halo and light.",
+   "shines": true,
+   "standard": true,
+   "summary": "A hand torch (the arrest in the garden, Gideon's jars, a night search).",
+   "wings": false
+  },
+  "tower": {
+   "call": "tower(name, x, z, depth, scale=1.0, levels=6, roles=('brick', 'brick_dark', 'door'))",
+   "category": "buildings",
+   "parts": [
+    "levels"
+   ],
+   "recipe": "Six receding brick tiers, each its own sheet (list 'levels', bottom to top) with a ramp stroke and door slits: 'grow' builds it tier by tier, 'collapse' brings it down.",
+   "shines": false,
+   "standard": true,
+   "summary": "The tower of Babel: a stepped brick tower whose top was meant to reach the heavens (Genesis 11).",
+   "wings": false
+  },
+  "town": {
+   "call": "town(name, x, z, depth, scale=1.0, seed=11, rows=3, lit=0.45, night=True, wide=13, glow=3.2)",
+   "category": "buildings",
+   "parts": [
+    "objects",
+    "windows"
+   ],
+   "recipe": "Rows of rectangles in three wall tones, parapet strips, a few domes, arched windows (lit ones glow) and doors.",
+   "shines": true,
+   "standard": true,
+   "summary": "A hill town of flat-roofed houses with lamp-lit windows (Bethlehem, Nazareth, any village).",
+   "wings": false
+  },
+  "treasure_chest": {
+   "call": "treasure_chest(name, x, z, depth, scale=1.0, opened=True)",
+   "category": "objects",
+   "parts": [
+    "lid",
+    "light"
+   ],
+   "recipe": "Box with iron bands, a domed lid that is its own part ('lid' pivots at the back edge) and, when opened, a pile of coins with a glow card ('light').",
+   "shines": true,
+   "standard": true,
+   "summary": "A treasure chest: the treasure hidden in a field, the temple treasury, gold for the temple.",
+   "wings": false
+  },
+  "trumpet": {
+   "call": "trumpet(name, x, z, depth, scale=1.0, flip=1, angle=0.35, banner=True)",
+   "category": "objects",
+   "parts": [],
+   "recipe": "Thin tube stroke flaring into a bell, with a mouthpiece disc and a small banner cloth.",
+   "shines": false,
+   "standard": true,
+   "summary": "A long straight trumpet (the silver trumpets of the priests, the seven trumpets, 'the trumpet shall sound').",
+   "wings": false
+  },
+  "veil": {
+   "call": "veil(name, x, z, depth, scale=1.0)",
+   "category": "buildings",
+   "parts": [
+    "left",
+    "right"
+   ],
+   "recipe": "Two tall curtain sheets with blue, purple and scarlet bands and gold fringe; move them apart with the 'move' action.",
+   "shines": false,
+   "standard": true,
+   "summary": "The veil of the temple in two halves, so it can be torn from top to bottom.",
+   "wings": false
+  },
+  "vine": {
+   "call": "vine(name, x, z, depth, scale=1.0, seed=1, flip=1)",
+   "category": "nature",
+   "parts": [],
+   "recipe": "A wooden post, a curling stem stroke, five-lobed leaf blobs and clusters made of small circles.",
+   "shines": false,
+   "standard": true,
+   "summary": "Grapevine on a post with leaves and hanging clusters (I am the vine, the vineyard parables).",
+   "wings": false
+  },
+  "water": {
+   "call": "water(name, top, depth, rows=5, x0=-19.0, x1=19.0, drop=0.42, gap=0.9, roles=('sea_deep', 'sea', 'sea_light'), foam='foam', seed=1, wave=0.07, length=1.4, floor=-7.0, split=None)",
+   "category": "nature",
+   "recipe": "Several wave strips, each a ridge whose top edge is a row of small scallops, alternating two water colours; thin foam strokes ride the nearest bands.",
+   "standard": false,
+   "summary": "Water in bands: sea, lake or river. Each band is its own sheet so it can sway on its own."
+  },
+  "well": {
+   "call": "well(name, x, z, depth, scale=1.0)",
+   "category": "buildings",
+   "parts": [],
+   "recipe": "Trapezoid of stone with rows of oval blocks and a lighter rim, two posts and a beam, a rope stroke, a clay jar.",
+   "shines": false,
+   "standard": true,
+   "summary": "A stone well with posts, crossbeam, rope and a water jar beside it.",
+   "wings": false
+  },
+  "wheat": {
+   "call": "wheat(name, x, z, depth, scale=1.0, seed=1, count=16, width=1.6, roles=('wheat_dark', 'wheat', 'straw_light'), flip=1)",
+   "category": "nature",
+   "parts": [],
+   "recipe": "Stems as thin strokes; each ear is a slim oval with short awn strokes; lighter ears in front.",
+   "shines": false,
+   "standard": true,
+   "summary": "A stand of ripe wheat (sower, harvest, gleaning, grain fields on the Sabbath).",
+   "wings": false
+  },
+  "wheel": {
+   "call": "wheel(name, x, z, depth, scale=1.0)",
+   "category": "objects",
+   "parts": [
+    "halo",
+    "rings"
+   ],
+   "recipe": "Two glowing ring strokes, one seen face-on and one edge-on, with small bright dots along the rims; parts 'rings' turn with 'spin'.",
+   "shines": true,
+   "standard": true,
+   "summary": "Ezekiel's wheel within a wheel, its rims full of eyes (Ezekiel 1), glowing like beryl.",
+   "wings": false
+  },
+  "whirlwind": {
+   "call": "whirlwind(name, x, z, depth, scale=1.0, roles=('cloud_shade', 'cloud'))",
+   "category": "weather",
+   "parts": [
+    "rings"
+   ],
+   "recipe": "Seven tilted ellipse rings, narrow at the ground and wide at the top, each its own sheet so 'sway' or 'spin' can twist them one after another.",
+   "shines": false,
+   "standard": true,
+   "summary": "A whirlwind (Elijah taken up, the Lord answering Job out of the storm).",
+   "wings": false
+  },
+  "writing": {
+   "call": "writing(name, x, z, depth, scale=1.0, rows=3, per_row=7, role='gold', seed=3)",
+   "category": "objects",
+   "parts": [
+    "marks"
+   ],
+   "recipe": "Four rows of short glowing mark strokes; every mark is its own part (list 'marks') so 'appear' writes them one by one. They are marks, not readable letters.",
+   "shines": true,
+   "standard": true,
+   "summary": "The writing on the wall: MENE, MENE, TEKEL (Daniel 5), or the law written on the heart.",
+   "wings": false
+  }
+ },
+ "kinds": [
+  "baptist",
+  "child",
+  "david",
+  "disciple",
+  "disciple_b",
+  "disciple_c",
+  "dreamer",
+  "elder",
+  "fourth",
+  "giant",
+  "jesus",
+  "john",
+  "joseph",
+  "king",
+  "magus",
+  "mary",
+  "middle",
+  "moses",
+  "peter",
+  "pharisee",
+  "priest",
+  "prophet",
+  "queen",
+  "rich_man",
+  "servant",
+  "shadow",
+  "soldier",
+  "widow",
+  "woman",
+  "woman_b",
+  "wrapped",
+  "youth"
+ ],
+ "moment_pages": [
+  {
+   "file": "moments_01.jpg",
+   "names": [
+    "let_there_be_light",
+    "spirit_over_waters",
+    "sun_moon_stars",
+    "animals_created",
+    "eden_garden",
+    "forbidden_fruit",
+    "east_of_eden",
+    "animals_enter_ark",
+    "flood_rises",
+    "dove_returns",
+    "rainbow_covenant",
+    "tower_of_babel",
+    "abraham_stars",
+    "three_visitors",
+    "isaac_ram",
+    "jacobs_ladder",
+    "joseph_dream_sheaves",
+    "joseph_pit"
+   ]
+  },
+  {
+   "file": "moments_02.jpg",
+   "names": [
+    "joseph_storehouses",
+    "joseph_forgives",
+    "moses_basket",
+    "burning_bush",
+    "staff_to_serpent",
+    "nile_to_blood",
+    "plague_frogs",
+    "plague_locusts",
+    "plague_darkness",
+    "passover_blood",
+    "passover_passes_over",
+    "passover_meal",
+    "red_sea_parts",
+    "red_sea_crossing",
+    "red_sea_closes",
+    "pillar_of_fire",
+    "pillar_of_cloud",
+    "manna_falls"
+   ]
+  },
+  {
+   "file": "moments_03.jpg",
+   "names": [
+    "quail_come",
+    "water_from_rock",
+    "sinai_thunder",
+    "ten_commandments",
+    "golden_calf",
+    "tabernacle_glory",
+    "bronze_serpent",
+    "spies_grapes",
+    "jordan_stops",
+    "jericho_walls",
+    "gideon_fleece",
+    "gideon_torches",
+    "samson_pillars",
+    "ruth_gleans",
+    "samuel_called",
+    "david_anointed",
+    "david_goliath",
+    "david_harp"
+   ]
+  },
+  {
+   "file": "moments_04.jpg",
+   "names": [
+    "solomon_temple",
+    "solomon_wisdom",
+    "elijah_ravens",
+    "widow_oil",
+    "carmel_fire",
+    "still_small_voice",
+    "elijah_chariot",
+    "naaman_washes",
+    "jonah_storm",
+    "jonah_fish",
+    "jonah_vine",
+    "writing_on_wall",
+    "fiery_furnace",
+    "daniel_lions",
+    "daniel_statue",
+    "dry_bones",
+    "ezekiel_wheels",
+    "isaiah_vision"
+   ]
+  },
+  {
+   "file": "moments_05.jpg",
+   "names": [
+    "potter_and_clay",
+    "nehemiah_wall",
+    "esther_scepter",
+    "psalm_23",
+    "valley_of_shadow",
+    "deer_pants",
+    "eagles_wings",
+    "job_whirlwind",
+    "lamp_to_my_feet",
+    "annunciation",
+    "journey_to_bethlehem",
+    "manger_birth",
+    "shepherds_glory",
+    "magi_star",
+    "magi_gifts",
+    "flight_to_egypt",
+    "boy_in_temple",
+    "baptism_of_jesus"
+   ]
+  },
+  {
+   "file": "moments_06.jpg",
+   "names": [
+    "temptation",
+    "follow_me",
+    "sermon_on_mount",
+    "lilies_and_birds",
+    "woman_at_well",
+    "nicodemus_night",
+    "children_blessed",
+    "zacchaeus_tree",
+    "transfiguration",
+    "widows_mite",
+    "cleansing_temple",
+    "water_to_wine",
+    "catch_of_fish",
+    "storm_calmed",
+    "walking_on_water",
+    "loaves_multiply",
+    "twelve_baskets",
+    "paralytic_roof"
+   ]
+  },
+  {
+   "file": "moments_07.jpg",
+   "names": [
+    "leper_cleansed",
+    "blind_man_sees",
+    "hem_of_garment",
+    "jairus_daughter",
+    "lazarus_come_out",
+    "demoniac_freed",
+    "fig_tree_withers",
+    "sower_seed",
+    "mustard_seed",
+    "lost_sheep",
+    "lost_coin",
+    "prodigal_returns",
+    "prodigal_pigs",
+    "good_samaritan",
+    "house_on_rock",
+    "hidden_treasure",
+    "pearl_of_great_price",
+    "ten_virgins"
+   ]
+  },
+  {
+   "file": "moments_08.jpg",
+   "names": [
+    "vine_and_branches",
+    "good_shepherd",
+    "triumphal_entry",
+    "last_supper",
+    "washing_feet",
+    "gethsemane",
+    "betrayal_arrest",
+    "peter_denies",
+    "trial_pilate",
+    "carrying_cross",
+    "crucifixion",
+    "veil_torn",
+    "burial",
+    "stone_rolled_away",
+    "empty_tomb_women",
+    "mary_magdalene_garden",
+    "emmaus_road",
+    "emmaus_bread"
+   ]
+  },
+  {
+   "file": "moments_09.jpg",
+   "names": [
+    "thomas_believes",
+    "breakfast_on_shore",
+    "great_commission",
+    "ascension",
+    "pentecost",
+    "lame_man_walks",
+    "stephen_stoned",
+    "damascus_road",
+    "philip_ethiopian",
+    "peter_freed",
+    "paul_silas_prison",
+    "paul_shipwreck",
+    "paul_writes",
+    "armor_of_god",
+    "door_knock",
+    "throne_room",
+    "lamb_and_scroll",
+    "four_horsemen"
+   ]
+  },
+  {
+   "file": "moments_10.jpg",
+   "names": [
+    "seven_trumpets",
+    "woman_and_dragon",
+    "babylon_falls",
+    "new_jerusalem",
+    "river_of_life",
+    "no_more_tears",
+    "prayer_at_night",
+    "open_bible",
+    "clean_heart",
+    "anchor_of_hope",
+    "church_at_dawn",
+    "candle_and_cross",
+    "stained_glass_light",
+    "grave_and_hope",
+    "wedding_blessing",
+    "believers_baptism"
+   ]
+  }
+ ],
+ "natives": {
+  "act": {
+   "options": {
+    "actions": "list of {'do': verb, 'who': names, 'at': second, 'over': seconds, ...}; see docs/paper-film/ACTIONS.md",
+    "ease": "'linear' (default) or 'smooth' camera",
+    "focus": "depth in focus",
+    "fstop": "smaller = blurrier",
+    "state": "set state at the start, e.g. {'fire': 1.0}"
+   },
+   "summary": "The action script: any list of timed actions (appear, fall, rise, grow, turn, tint, glow, walk, fly, gesture, light, waves, part, flash, shake, quake) played over the living set while the real camera moves. This is how miracles and events are staged."
+  },
+  "calm": {
+   "options": {
+    "at": "second at which the calm begins (default 1.0)",
+    "over": "seconds the calming takes (default 3.0)"
+   },
+   "summary": "Peace, be still: a storm that dies away. Waves flatten, the sky lightens, the boat steadies."
+  },
+  "descends": {
+   "options": {
+    "from": "[x, z] start",
+    "light": "True grows the column of light as it descends",
+    "to": "[x, z] landing",
+    "who": "name of an extra (default 'dove')"
+   },
+   "summary": "Something comes down from heaven along a gentle curve: a dove at the Jordan, fire on the altar, a light on a person."
+  },
+  "glory_arrives": {
+   "options": {
+    "rise": "seconds the light takes (default 2.3)",
+    "start": "seconds before the light begins (default 0.7)"
+   },
+   "summary": "Night, then heaven opens: the light swings every shadow, people throw up an arm, an angel unfolds out of the light if the set has one."
+  },
+  "glory_flash": {
+   "options": {
+    "from": "glory level at the start (default 0.8)",
+    "to": "level at the end (default 1.0)"
+   },
+   "summary": "The field already flooded with glory while people tremble on the ground (a flash-forward or the height of a vision)."
+  },
+  "hold": {
+   "options": {
+    "focus": "depth in focus",
+    "fstop": "smaller = blurrier",
+    "state": "dict of set state, e.g. {'glory': 1.0, 'fire': 0.5}"
+   },
+   "summary": "Nothing changes but life goes on: stars twinkle, fires and lamps flicker, people breathe, while the real camera moves with depth of field. The safe choice for any set."
+  },
+  "host_appears": {
+   "options": {},
+   "summary": "The sky fills with the heavenly host, wave after wave, while the camera lifts from the earth to the heavens."
+  },
+  "light_departs": {
+   "options": {
+    "seconds": "how long the light takes to leave (default 3.6)"
+   },
+   "summary": "The host rises and is gone, the glory closes, the old darkness and the same stars return."
+  },
+  "push_in": {
+   "options": {
+    "bow": "name of a cast member whose head slowly bows",
+    "focus": "depth to keep sharp (default 2.0)"
+   },
+   "summary": "A slow real move toward what matters (the manger, a face, a lamp) with the focus narrowing as the camera arrives."
+  },
+  "sea": {
+   "options": {
+    "flashes": "list of seconds at which lightning strikes",
+    "storm": "0 = calm lake, 1 = full storm (default 0)"
+   },
+   "summary": "The sea alive: every band of water sways, the boat rocks; with storm > 0 the waves grow and lightning flashes."
+  },
+  "stone_rolls": {
+   "options": {
+    "at": "second at which the stone starts to move (default 1.0)",
+    "over": "seconds it takes (default 3.0)"
+   },
+   "summary": "The stone rolls away from the tomb and light pours out of it (Easter morning)."
+  },
+  "sunrise": {
+   "options": {
+    "rise": "how far the sun climbs in canvas units (default 1.8)"
+   },
+   "summary": "The sun clears the ridge: the light warms, shadows shorten and anyone in the 'praise' pose lifts their hands."
+  },
+  "walk": {
+   "options": {
+    "ground": "fixed ground height; default follows the hill",
+    "speed": "canvas units per second, negative walks left (default 0.42)",
+    "state": "set state while they walk"
+   },
+   "summary": "The whole cast walks (or hurries) across the set like paper puppets while the camera travels with them."
+  }
+ },
+ "palette": {
+  "amber": "#F4A63F",
+  "bark": "#2A2238",
+  "beard": "#CFC7BA",
+  "black": "#000000",
+  "blue_robe": "#3E6EA7",
+  "blue_robe_dark": "#294C78",
+  "bread": "#D8A765",
+  "bread_dark": "#A8743A",
+  "brick": "#9A5A40",
+  "brick_dark": "#6E3D2B",
+  "bronze": "#B0793A",
+  "bronze_dark": "#7A5226",
+  "brown_hair": "#4A3023",
+  "brown_robe": "#7A5A3E",
+  "brown_robe_dark": "#523B28",
+  "camel": "#B08A5C",
+  "camel_dark": "#7C5F3E",
+  "cave": "#3A2A2A",
+  "cave_dark": "#201618",
+  "cave_light": "#5E4336",
+  "cave_mid": "#47322D",
+  "cedar": "#244A39",
+  "clay": "#B4663E",
+  "clay_dark": "#7D4228",
+  "cloud": "#F3F1EA",
+  "cloud_night": "#2A3464",
+  "cloud_shade": "#C8CDD9",
+  "cloud_storm": "#3C4459",
+  "coal": "#3A1A16",
+  "cream": "#F1E6CE",
+  "crimson": "#9D2A31",
+  "crimson_dark": "#6A1B23",
+  "dawn_blue": "#8FA9D2",
+  "dawn_earth": "#4A4666",
+  "dawn_gold": "#FBE0A6",
+  "dawn_grass": "#5F6E63",
+  "dawn_hill_far": "#8A84B4",
+  "dawn_hill_mid": "#6E6C9C",
+  "dawn_hill_near": "#55577F",
+  "dawn_peach": "#F6C79A",
+  "dawn_rose": "#E79A86",
+  "dawn_violet": "#6C6AA6",
+  "day_earth": "#B9A06E",
+  "day_hill_far": "#A9C2D6",
+  "day_hill_mid": "#8FAE9B",
+  "day_hill_near": "#7C9C6A",
+  "day_horizon": "#C4DDED",
+  "day_sky": "#6DA2D9",
+  "day_zenith": "#3A74BE",
+  "deep": "#131C47",
+  "desert_rock": "#A8754F",
+  "donkey": "#6D6660",
+  "door": "#2B2136",
+  "dusk": "#35447F",
+  "dusk_hill": "#4A3B63",
+  "dusk_orange": "#F1955A",
+  "dusk_purple": "#5A3E79",
+  "dusk_red": "#C5533F",
+  "earth_dark": "#0C102A",
+  "earth_far": "#1A2350",
+  "earth_mid": "#18204A",
+  "earth_near": "#141A3C",
+  "ember": "#B8431F",
+  "fig": "#5C7F3F",
+  "flame": "#E9742A",
+  "flower": "#F3E9F0",
+  "flower_heart": "#E7B84C",
+  "foam": "#DDEFF2",
+  "glory": "#FFEBB8",
+  "gold": "#FFD27A",
+  "gold_dark": "#B98A2E",
+  "grape": "#5B2E63",
+  "grass": "#1F2C4F",
+  "grass_light": "#2E3F63",
+  "green_robe": "#4E795A",
+  "green_robe_dark": "#33533D",
+  "grey_robe": "#898690",
+  "grey_robe_dark": "#5F5C68",
+  "hair": "#2A1E1C",
+  "haze": "#4A5B96",
+  "horizon": "#2C3A78",
+  "indigo": "#1B2658",
+  "ink": "#2A2330",
+  "iron": "#3A3D46",
+  "jerusalem": "#D8C399",
+  "jerusalem_dark": "#A78E62",
+  "jerusalem_night": "#6C6A8C",
+  "joseph": "#7A5236",
+  "joseph_dark": "#523523",
+  "lamp": "#FFC766",
+  "leaf": "#4D7A49",
+  "leaf_dark": "#2E5135",
+  "leaf_light": "#7EA761",
+  "leather": "#6A4A30",
+  "lightning": "#EAF2FF",
+  "linen": "#D9CBB0",
+  "marble": "#EDE6D6",
+  "marble_shade": "#C8BDA5",
+  "mary_blue": "#4F78B0",
+  "mary_blue_dark": "#35548A",
+  "meadow": "#7EA65A",
+  "meadow_dark": "#56793F",
+  "mist": "#6A7BB0",
+  "moon": "#C8D4F2",
+  "night": "#0D1436",
+  "night_garden": "#16302E",
+  "night_leaf": "#1F3F3A",
+  "ochre": "#C79A4E",
+  "olive": "#1B2C46",
+  "olive_light": "#2B4459",
+  "ox": "#5A3F33",
+  "palm": "#3E7951",
+  "parchment": "#E8D7AE",
+  "path": "#3A4474",
+  "pearl": "#F6F2EA",
+  "plum": "#6B4A72",
+  "plum_dark": "#47304E",
+  "rainbow_1": "#D9534F",
+  "rainbow_2": "#EE9A4D",
+  "rainbow_3": "#F2D16B",
+  "rainbow_4": "#7FB86A",
+  "rainbow_5": "#5B9BD5",
+  "rainbow_6": "#6D6BB5",
+  "river": "#3F86A8",
+  "river_light": "#7FBAD0",
+  "roman_red": "#B4342A",
+  "roof": "#3C3A63",
+  "rose_robe": "#B86A72",
+  "rose_robe_dark": "#8A4153",
+  "royal": "#59398D",
+  "royal_dark": "#3A2362",
+  "russet": "#8A4A34",
+  "russet_dark": "#5E3024",
+  "sage": "#5F7662",
+  "sage_dark": "#3F5245",
+  "sand": "#E1C189",
+  "sand_dark": "#BA9661",
+  "sand_light": "#F0D9A8",
+  "sand_shadow": "#8E6E4B",
+  "sea": "#1F5D85",
+  "sea_deep": "#12395D",
+  "sea_light": "#3D8CAF",
+  "sea_night": "#0E2143",
+  "sea_night_light": "#1D3A6B",
+  "sheep_face": "#2B2630",
+  "silver": "#C9CFD6",
+  "silver_dark": "#8A929C",
+  "skin": "#B9825C",
+  "skin_dark": "#8F5E42",
+  "skin_light": "#CC9165",
+  "slate": "#27336B",
+  "smoke": "#6B6672",
+  "steel": "#8D97A5",
+  "steel_dark": "#596270",
+  "stone": "#5B6390",
+  "stone_dark": "#343B66",
+  "stone_light": "#8089B3",
+  "storm": "#303850",
+  "storm_dark": "#161B29",
+  "storm_light": "#566078",
+  "straw": "#E2B45A",
+  "straw_dark": "#B98A3B",
+  "straw_light": "#F4D58A",
+  "teal": "#2F6470",
+  "teal_dark": "#1F444E",
+  "temple_gold": "#E2B246",
+  "temple_gold_dark": "#A7782A",
+  "terracotta": "#B5583B",
+  "tomb_dark": "#5B564F",
+  "tomb_night": "#3B3F5C",
+  "tomb_stone": "#9B958A",
+  "veil_blue": "#3C4F9A",
+  "veil_purple": "#6A3F8E",
+  "veil_scarlet": "#B23A3A",
+  "vine": "#4A6B3A",
+  "wall": "#8A86A8",
+  "wall_dark": "#514F7A",
+  "wall_light": "#B1ABC4",
+  "wall_warm": "#C9A871",
+  "wall_warm_dark": "#8F6D45",
+  "water": "#6EB2D1",
+  "wax": "#9C2B26",
+  "wheat": "#E0B55A",
+  "wheat_dark": "#B88A3C",
+  "white": "#FFFFFF",
+  "white_gold": "#FFF7E2",
+  "white_hair": "#E5E0D6",
+  "white_robe": "#F4EFE2",
+  "white_robe_shade": "#D6CFBE",
+  "wine": "#6D1E2D",
+  "wood": "#6E4A2E",
+  "wood_dark": "#452C1C",
+  "wood_light": "#9A6C42",
+  "wool": "#E6DCC6",
+  "wool_dark": "#8C8477",
+  "wool_shade": "#B9AE9C",
+  "yellow_robe": "#D7A53D",
+  "zenith": "#070B22"
+ },
+ "poses": [
+  "bow",
+  "carry",
+  "cower",
+  "kneel",
+  "lie",
+  "point",
+  "praise",
+  "pray",
+  "prostrate",
+  "reach",
+  "sit",
+  "stand",
+  "teach",
+  "walk"
+ ],
+ "set_previews": [
+  {
+   "arguments": {},
+   "file": "set_hill.jpg",
+   "set": "hill",
+   "variant": ""
+  },
+  {
+   "arguments": {},
+   "file": "set_bethlehem.jpg",
+   "set": "bethlehem",
+   "variant": ""
+  },
+  {
+   "arguments": {},
+   "file": "set_road.jpg",
+   "set": "road",
+   "variant": ""
+  },
+  {
+   "arguments": {},
+   "file": "set_palace.jpg",
+   "set": "palace",
+   "variant": ""
+  },
+  {
+   "arguments": {},
+   "file": "set_street.jpg",
+   "set": "street",
+   "variant": ""
+  },
+  {
+   "arguments": {},
+   "file": "set_stable.jpg",
+   "set": "stable",
+   "variant": ""
+  },
+  {
+   "arguments": {},
+   "file": "set_desert.jpg",
+   "set": "desert",
+   "variant": ""
+  },
+  {
+   "arguments": {
+    "camp": true,
+    "time": "night"
+   },
+   "file": "set_desert_night_camp.jpg",
+   "set": "desert",
+   "variant": "night_camp"
+  },
+  {
+   "arguments": {},
+   "file": "set_sea.jpg",
+   "set": "sea",
+   "variant": ""
+  },
+  {
+   "arguments": {
+    "time": "storm"
+   },
+   "file": "set_sea_storm.jpg",
+   "set": "sea",
+   "variant": "storm"
+  },
+  {
+   "arguments": {
+    "time": "dawn"
+   },
+   "file": "set_sea_dawn.jpg",
+   "set": "sea",
+   "variant": "dawn"
+  },
+  {
+   "arguments": {},
+   "file": "set_mountain.jpg",
+   "set": "mountain",
+   "variant": ""
+  },
+  {
+   "arguments": {
+    "summit": "tablets",
+    "time": "storm"
+   },
+   "file": "set_mountain_sinai.jpg",
+   "set": "mountain",
+   "variant": "sinai"
+  },
+  {
+   "arguments": {},
+   "file": "set_jerusalem.jpg",
+   "set": "jerusalem",
+   "variant": ""
+  },
+  {
+   "arguments": {
+    "time": "night"
+   },
+   "file": "set_jerusalem_night.jpg",
+   "set": "jerusalem",
+   "variant": "night"
+  },
+  {
+   "arguments": {},
+   "file": "set_temple_court.jpg",
+   "set": "temple_court",
+   "variant": ""
+  },
+  {
+   "arguments": {
+    "menorah": true,
+    "time": "night"
+   },
+   "file": "set_temple_court_night.jpg",
+   "set": "temple_court",
+   "variant": "night"
+  },
+  {
+   "arguments": {},
+   "file": "set_garden.jpg",
+   "set": "garden",
+   "variant": ""
+  },
+  {
+   "arguments": {
+    "time": "dawn",
+    "tomb": "open"
+   },
+   "file": "set_garden_easter.jpg",
+   "set": "garden",
+   "variant": "easter"
+  },
+  {
+   "arguments": {
+    "eden": true,
+    "time": "day"
+   },
+   "file": "set_garden_eden.jpg",
+   "set": "garden",
+   "variant": "eden"
+  },
+  {
+   "arguments": {},
+   "file": "set_golgotha.jpg",
+   "set": "golgotha",
+   "variant": ""
+  },
+  {
+   "arguments": {},
+   "file": "set_upper_room.jpg",
+   "set": "upper_room",
+   "variant": ""
+  },
+  {
+   "arguments": {},
+   "file": "set_room.jpg",
+   "set": "room",
+   "variant": ""
+  },
+  {
+   "arguments": {},
+   "file": "set_prison.jpg",
+   "set": "prison",
+   "variant": ""
+  },
+  {
+   "arguments": {},
+   "file": "set_den.jpg",
+   "set": "den",
+   "variant": ""
+  },
+  {
+   "arguments": {},
+   "file": "set_river.jpg",
+   "set": "river",
+   "variant": ""
+  },
+  {
+   "arguments": {
+    "presence_at": 0.3
+   },
+   "file": "set_river_baptism.jpg",
+   "set": "river",
+   "variant": "baptism"
+  },
+  {
+   "arguments": {},
+   "file": "set_well_side.jpg",
+   "set": "well_side",
+   "variant": ""
+  },
+  {
+   "arguments": {},
+   "file": "set_flood.jpg",
+   "set": "flood",
+   "variant": ""
+  },
+  {
+   "arguments": {
+    "rainbow": true,
+    "time": "dawn"
+   },
+   "file": "set_flood_covenant.jpg",
+   "set": "flood",
+   "variant": "covenant"
+  },
+  {
+   "arguments": {},
+   "file": "set_field.jpg",
+   "set": "field",
+   "variant": ""
+  },
+  {
+   "arguments": {
+    "crop": "vine"
+   },
+   "file": "set_field_vineyard.jpg",
+   "set": "field",
+   "variant": "vineyard"
+  },
+  {
+   "arguments": {},
+   "file": "set_heaven.jpg",
+   "set": "heaven",
+   "variant": ""
+  },
+  {
+   "arguments": {
+    "throne": true
+   },
+   "file": "set_heaven_throne.jpg",
+   "set": "heaven",
+   "variant": "throne"
+  },
+  {
+   "arguments": {
+    "stairway": true
+   },
+   "file": "set_heaven_bethel.jpg",
+   "set": "heaven",
+   "variant": "bethel"
+  }
+ ],
+ "sets": {
+  "bethlehem": {
+   "call": "bethlehem(time='night', travellers=True, lit=0.55, samples=16, shepherds=False, returning=False, cast=None, extras=None)",
+   "camera": [
+    0.2,
+    4.0,
+    16.0
+   ],
+   "options": {
+    "lit": "share of lit windows, 0..1",
+    "returning": "True turns them away from the town",
+    "shepherds": "True puts four shepherds on the road",
+    "time": "night | dawn | day | dusk",
+    "travellers": "True puts walkers and a pack donkey on the road"
+   },
+   "parts": [
+    "glory_fill",
+    "glory_light",
+    "moon",
+    "pack",
+    "sky",
+    "stars",
+    "theme",
+    "town",
+    "town_haze",
+    "walkers",
+    "warm"
+   ],
+   "summary": "A hill town seen from outside, with the road that climbs to it: Bethlehem, Nazareth, Bethany, Emmaus."
+  },
+  "den": {
+   "call": "den(cast=None, extras=None, lions=3, samples=16)",
+   "camera": [
+    0.0,
+    4.2,
+    15.0
+   ],
+   "options": {
+    "cast": "people (default: nobody)",
+    "extras": "any assets",
+    "lions": "0 to 4 lions lying around"
+   },
+   "parts": [
+    "glory_fill",
+    "glory_light",
+    "lions",
+    "moon",
+    "presence",
+    "shaft_light",
+    "sky",
+    "stars",
+    "theme"
+   ],
+   "summary": "The lions' den: a rock pit with a round opening far above and a shaft of light. Daniel, and any story of a pit or a cave (Joseph's cistern, Jeremiah, David at Adullam, Elijah's cave)."
+  },
+  "desert": {
+   "call": "desert(time='day', cast=None, extras=None, camp=False, samples=16, sun_at=(5.2, 7.4))",
+   "camera": [
+    0.0,
+    4.2,
+    17.0
+   ],
+   "options": {
+    "camp": "True pitches three tents and a fire",
+    "cast": "people",
+    "extras": "any assets",
+    "sun_at": "(x, z) of the sun disc",
+    "time": "day | night | dawn | dusk | storm"
+   },
+   "parts": [
+    "fire",
+    "glory_fill",
+    "glory_light",
+    "moon",
+    "moon_disc",
+    "sky",
+    "stars",
+    "sun_disc",
+    "sun_glow",
+    "tents",
+    "theme"
+   ],
+   "summary": "Wilderness: dunes, a far mesa, thorn bushes and rocks under a hard sun or a cold night. The forty years, the temptation, Elijah's flight, Hagar, the Exodus camp."
+  },
+  "field": {
+   "call": "field(time='day', crop='wheat', cast=None, extras=None, samples=16)",
+   "camera": [
+    0.0,
+    3.9,
+    15.0
+   ],
+   "options": {
+    "cast": "people on the path",
+    "crop": "'wheat', 'vine', 'lilies' or 'meadow'",
+    "extras": "any assets",
+    "time": "day | dawn | dusk | night"
+   },
+   "parts": [
+    "glory_fill",
+    "glory_light",
+    "moon",
+    "sky",
+    "sun_disc",
+    "sun_glow",
+    "theme",
+    "town"
+   ],
+   "summary": "Farmland with a path and a far village: the sower, wheat and weeds, Ruth gleaning, the lilies of the field, the workers in the vineyard, the true vine."
+  },
+  "flood": {
+   "call": "flood(time='storm', cast=None, extras=None, rainbow=False, samples=16)",
+   "camera": [
+    0.2,
+    4.4,
+    18.0
+   ],
+   "options": {
+    "cast": "people",
+    "extras": "any assets (a dove)",
+    "rainbow": "True draws the bow",
+    "time": "storm | dawn | day | night"
+   },
+   "parts": [
+    "ark",
+    "boat",
+    "glory_fill",
+    "glory_light",
+    "lightning",
+    "moon",
+    "rainbow",
+    "sky",
+    "sun_disc",
+    "sun_glow",
+    "theme",
+    "water"
+   ],
+   "summary": "The flood: water to the horizon, the ark riding it under rain clouds, or resting under the rainbow."
+  },
+  "garden": {
+   "call": "garden(time='night', cast=None, extras=None, tomb=None, eden=False, samples=16)",
+   "camera": [
+    0.0,
+    4.0,
+    16.0
+   ],
+   "options": {
+    "cast": "people",
+    "eden": "True swaps olives for fruit trees, lilies and a palm",
+    "extras": "any assets",
+    "time": "night | dawn | day | dusk",
+    "tomb": "None, 'closed', 'open' (glows from inside) or 'rising' (closed, with the light ready behind the stone: only for the stone_rolls native or an act script)"
+   },
+   "parts": [
+    "glory_fill",
+    "glory_light",
+    "moon",
+    "moon_disc",
+    "sky",
+    "stars",
+    "sun_disc",
+    "sun_glow",
+    "theme",
+    "tomb",
+    "tomb_light"
+   ],
+   "summary": "A garden of old olive trees. Gethsemane by night, Eden by day, the garden of the tomb at dawn."
+  },
+  "golgotha": {
+   "call": "golgotha(time='dusk', cast=None, extras=None, samples=16)",
+   "camera": [
+    0.0,
+    4.2,
+    17.0
+   ],
+   "options": {
+    "cast": "watchers standing far off",
+    "extras": "any assets",
+    "time": "dusk | storm | night | dawn"
+   },
+   "parts": [
+    "glory_fill",
+    "glory_light",
+    "moon",
+    "sky",
+    "stars",
+    "sun_disc",
+    "sun_glow",
+    "theme"
+   ],
+   "summary": "The hill of the three crosses under a dark sky, seen from far away. Told with restraint: no figures on the crosses."
+  },
+  "heaven": {
+   "call": "heaven(cast=None, extras=None, throne=False, stairway=False, host=False, samples=16)",
+   "camera": [
+    0.0,
+    4.6,
+    18.0
+   ],
+   "options": {
+    "cast": "people on the near cloud",
+    "extras": "any assets",
+    "host": "True fills the sky with angels",
+    "stairway": "True raises the stairway of light",
+    "throne": "True shows the far throne with the rainbow around it"
+   },
+   "parts": [
+    "glory_fill",
+    "glory_light",
+    "heaven_glory",
+    "moon",
+    "rainbow",
+    "sky",
+    "stairway",
+    "theme",
+    "throne"
+   ],
+   "summary": "Heaven opened: cloud floors, a great light, and optionally the throne with the rainbow, a stairway of light or the multitude. Isaiah 6, Jacob's dream, Stephen's vision, Revelation, any prayer that looks up."
+  },
+  "hill": {
+   "call": "hill(time='night', shepherds=None, flock='rest', fire=True, with_town=True, foreground=True, samples=16, glory_at=None, angel_at=None, host=False, fire_scale=0.55, cast=None, extras=None, sun_at=None)",
+   "camera": [
+    0.3,
+    3.6,
+    15.0
+   ],
+   "options": {
+    "angel_at": "(x, z, scale)",
+    "fire": "True/False",
+    "flock": "'rest', 'awake' or None",
+    "glory_at": "(x, z) to prepare the opening sky",
+    "host": "True for the multitude",
+    "shepherds or cast": "people on the field (default: four shepherds)",
+    "sun_at": "(x, z) for a sun disc",
+    "time": "night | dawn | day | dusk | storm",
+    "with_town": "True/False"
+   },
+   "parts": [
+    "fire",
+    "glory_fill",
+    "glory_light",
+    "moon",
+    "sheep",
+    "sky",
+    "stars",
+    "theme",
+    "town",
+    "town_haze"
+   ],
+   "summary": "Open hill country with terraces, olive trees, a watch fire, a flock and a far town: the shepherds' field, David's pasture, the hill of a parable, Abraham under the stars."
+  },
+  "jerusalem": {
+   "call": "jerusalem(time='day', cast=None, extras=None, golgotha=False, samples=16)",
+   "camera": [
+    0.0,
+    4.2,
+    17.0
+   ],
+   "options": {
+    "cast": "people on the near slope",
+    "extras": "any assets",
+    "golgotha": "True puts three far crosses outside the wall",
+    "time": "day | night | dawn | dusk | storm"
+   },
+   "parts": [
+    "glory_fill",
+    "glory_light",
+    "moon",
+    "moon_disc",
+    "sky",
+    "stars",
+    "sun_disc",
+    "sun_glow",
+    "theme",
+    "town",
+    "town_haze"
+   ],
+   "summary": "Jerusalem seen from the Mount of Olives: walls, towers, the temple above them, olive trees in front. Palm Sunday, Jesus weeping over the city, Nehemiah's walls, pilgrims going up."
+  },
+  "mountain": {
+   "call": "mountain(time='day', summit=None, cast=None, extras=None, glory_at=None, samples=16)",
+   "camera": [
+    0.0,
+    4.6,
+    18.0
+   ],
+   "options": {
+    "cast": "people on the ledge",
+    "extras": "any assets",
+    "glory_at": "(x, z) to prepare light over the peak",
+    "summit": "None, 'tablets', 'bush' or 'altar' on the ledge",
+    "time": "day | night | dawn | dusk | storm"
+   },
+   "parts": [
+    "glory_fill",
+    "glory_light",
+    "lightning",
+    "moon",
+    "sky",
+    "tablets",
+    "theme"
+   ],
+   "summary": "A great mountain with a rock ledge in front: Sinai, Horeb, Carmel, Moriah, the mount of the sermon or of the transfiguration."
+  },
+  "palace": {
+   "call": "palace(samples=16, decree=True, throne=False, cast=None, extras=None)",
+   "camera": [
+    0.3,
+    4.4,
+    15.0
+   ],
+   "options": {
+    "cast": "people in the hall",
+    "decree": "True shows the scroll on the table",
+    "throne": "True adds a throne on the right"
+   },
+   "parts": [
+    "glory_fill",
+    "glory_light",
+    "lamps",
+    "moon",
+    "sky",
+    "theme"
+   ],
+   "summary": "A hall of power at night: columns, an eagle standard, a decree on a table. Rome, Herod's court, Pharaoh's house, Pilate's hall, Nebuchadnezzar's palace."
+  },
+  "prison": {
+   "call": "prison(cast=None, extras=None, moonlight=1.0, samples=16)",
+   "camera": [
+    0.0,
+    4.0,
+    14.5
+   ],
+   "options": {
+    "cast": "people",
+    "extras": "any assets",
+    "moonlight": "strength of the shaft from the window"
+   },
+   "parts": [
+    "glory_fill",
+    "glory_light",
+    "moon",
+    "pool",
+    "shaft",
+    "sky",
+    "theme",
+    "wall"
+   ],
+   "summary": "A prison cell: block wall, barred window with moonlight, chains, straw. Joseph, Jeremiah, John the Baptist, Peter, Paul and Silas at midnight."
+  },
+  "river": {
+   "call": "river(time='day', cast=None, extras=None, presence_at=None, samples=16)",
+   "camera": [
+    0.0,
+    4.0,
+    16.0
+   ],
+   "options": {
+    "cast": "people; without 'z' they stand in the water",
+    "extras": "any assets (a dove, a basket)",
+    "presence_at": "x of a column of light over the water",
+    "time": "day | dawn | dusk | night"
+   },
+   "parts": [
+    "glory_fill",
+    "glory_light",
+    "moon",
+    "presence",
+    "sky",
+    "sun_disc",
+    "sun_glow",
+    "theme",
+    "water"
+   ],
+   "summary": "A river between green banks with reeds: the Jordan (baptism, Naaman, the crossing), the Nile (the basket in the reeds), the brook Cherith."
+  },
+  "road": {
+   "call": "road(samples=16, time='night', family=True, cast=None, extras=None)",
+   "camera": [
+    0.8,
+    3.6,
+    12.0
+   ],
+   "options": {
+    "cast": "other travellers",
+    "family": "True puts Joseph leading the donkey that carries Mary",
+    "time": "night | dawn | day | dusk"
+   },
+   "parts": [
+    "donkey",
+    "glory_fill",
+    "glory_light",
+    "moon",
+    "sky",
+    "stars",
+    "theme",
+    "town"
+   ],
+   "summary": "A road over open country with a far town: the journey to Bethlehem, the road to Emmaus, Damascus, Jericho."
+  },
+  "room": {
+   "call": "room(cast=None, extras=None, window='night', door='closed', bed=True, lamp=1.0, samples=16)",
+   "camera": [
+    0.0,
+    4.0,
+    14.5
+   ],
+   "options": {
+    "bed": "True/False",
+    "cast": "people",
+    "door": "'closed' or 'open'",
+    "extras": "any assets",
+    "lamp": "lamp strength",
+    "window": "'night' or 'day'"
+   },
+   "parts": [
+    "door",
+    "fill",
+    "glory_fill",
+    "glory_light",
+    "lamps",
+    "moon",
+    "sky",
+    "stars",
+    "theme"
+   ],
+   "summary": "A plain house room with a window, a door, a sleeping mat, a jar and a lamp in a niche. Healings, Mary and Martha, the widow's oil, a prayer in secret, the annunciation."
+  },
+  "sea": {
+   "call": "sea(time='day', boat=True, cast=None, extras=None, shore=True, sail=True, parted_at=None, samples=16)",
+   "camera": [
+    0.3,
+    4.2,
+    17.0
+   ],
+   "options": {
+    "boat": "True/False",
+    "cast": "people; without 'z' they stand in the boat",
+    "extras": "any assets",
+    "parted_at": "canvas x where the water is cut in two so the action 'part' can open it (the Red Sea, the Jordan)",
+    "sail": "True/False",
+    "shore": "True/False",
+    "time": "day | night | dawn | dusk | storm"
+   },
+   "parts": [
+    "boat",
+    "glory_fill",
+    "glory_light",
+    "lightning",
+    "moon",
+    "sky",
+    "sun_disc",
+    "sun_glow",
+    "theme",
+    "water"
+   ],
+   "summary": "Open water with far hills, a fishing boat and a strip of shore: Galilee calm or in a storm, the catch of fish, Jonah's sea, Paul's voyage, breakfast on the beach."
+  },
+  "stable": {
+   "call": "stable(shepherds='none', lamp=1.0, child=True, mary='kneel', joseph=True, samples=16, cast=None, extras=None)",
+   "camera": [
+    0.0,
+    3.6,
+    13.0
+   ],
+   "options": {
+    "cast": "extra people",
+    "child": "False leaves the manger empty",
+    "joseph": "True/False",
+    "lamp": "lamp strength",
+    "mary": "pose name or None",
+    "shepherds": "'none', 'door', 'near', 'kneel' or 'tell'"
+   },
+   "parts": [
+    "donkey",
+    "fill",
+    "glory_fill",
+    "glory_light",
+    "lamps",
+    "manger",
+    "moon",
+    "ox",
+    "sky",
+    "stars",
+    "theme"
+   ],
+   "summary": "The stable: a cave stall with beams, hay, ox and donkey, the manger under a hanging lamp, night outside the entrance."
+  },
+  "street": {
+   "call": "street(shepherds=None, inn=False, awake=False, stall=False, family=False, samples=16, cast=None, extras=None)",
+   "camera": [
+    0.5,
+    4.0,
+    14.0
+   ],
+   "options": {
+    "awake": "True: more lamps and one open, lit doorway with a listener",
+    "family": "True: Joseph and Mary standing in the street",
+    "inn": "True: a lit inn window and Joseph and Mary at the door",
+    "shepherds or cast": "people walking the street",
+    "stall": "True: the lit stable on the right"
+   },
+   "parts": [
+    "glory_fill",
+    "glory_light",
+    "moon",
+    "sky",
+    "stars",
+    "theme"
+   ],
+   "summary": "A narrow town street at night: closed doors, a few lamps, an inn, or the lit stall at the end of it."
+  },
+  "temple_court": {
+   "call": "temple_court(time='day', cast=None, extras=None, menorah=False, altar=False, samples=16)",
+   "camera": [
+    0.0,
+    4.4,
+    17.0
+   ],
+   "options": {
+    "altar": "True builds the altar with fire on the right",
+    "cast": "people on the floor",
+    "extras": "any assets",
+    "menorah": "True stands the lampstand on the left",
+    "time": "day | night | dawn | dusk"
+   },
+   "parts": [
+    "glory_fill",
+    "glory_light",
+    "lamps",
+    "moon",
+    "moon_disc",
+    "sky",
+    "stars",
+    "theme"
+   ],
+   "summary": "The temple court: the sanctuary front, two colonnades, a paved floor. The boy Jesus among the teachers, Simeon and Anna, the widow's offering, Isaiah's vision, Hannah at Shiloh."
+  },
+  "upper_room": {
+   "call": "upper_room(cast=None, extras=None, window='night', lamp=1.0, served=True, samples=16)",
+   "camera": [
+    0.0,
+    4.2,
+    15.0
+   ],
+   "options": {
+    "cast": "people (use pose 'sit' behind the table at z about 2.35, depth 2.9)",
+    "extras": "any assets",
+    "lamp": "lamp strength",
+    "served": "False clears the table",
+    "window": "'night' or 'day' sky in the windows"
+   },
+   "parts": [
+    "fill",
+    "glory_fill",
+    "glory_light",
+    "lamps",
+    "moon",
+    "sky",
+    "stars",
+    "table",
+    "theme"
+   ],
+   "summary": "The upper room: a lamp-lit hall with two windows and a long table. The last supper, Pentecost, the locked room on Easter night, a wedding table, a house meal."
+  },
+  "well_side": {
+   "call": "well_side(time='day', cast=None, extras=None, samples=16)",
+   "camera": [
+    0.2,
+    3.8,
+    14.0
+   ],
+   "options": {
+    "cast": "people beside the well",
+    "extras": "any assets",
+    "time": "day | dawn | dusk | night"
+   },
+   "parts": [
+    "glory_fill",
+    "glory_light",
+    "moon",
+    "sky",
+    "sun_disc",
+    "sun_glow",
+    "theme",
+    "town",
+    "well"
+   ],
+   "summary": "A well outside a village at noon, with palms: the woman of Samaria, Rebekah, Jacob and Rachel, Moses in Midian."
+  }
+ },
+ "sheets": [
+  {
+   "category": "animals",
+   "file": "assets_animals_1.jpg",
+   "names": [
+    "sheep",
+    "donkey",
+    "ox",
+    "camel",
+    "dove",
+    "lion",
+    "fish",
+    "great_fish"
+   ]
+  },
+  {
+   "category": "animals",
+   "file": "assets_animals_2.jpg",
+   "names": [
+    "raven",
+    "rooster",
+    "serpent",
+    "sparrow",
+    "horse",
+    "goat",
+    "ram",
+    "pig"
+   ]
+  },
+  {
+   "category": "animals",
+   "file": "assets_animals_3.jpg",
+   "names": [
+    "dog",
+    "deer",
+    "eagle",
+    "frog",
+    "quail",
+    "elephant",
+    "giraffe",
+    "dragon"
+   ]
+  },
+  {
+   "category": "buildings",
+   "file": "assets_buildings_1.jpg",
+   "names": [
+    "town",
+    "house",
+    "city_wall",
+    "temple",
+    "column",
+    "tomb",
+    "well",
+    "tent"
+   ]
+  },
+  {
+   "category": "buildings",
+   "file": "assets_buildings_2.jpg",
+   "names": [
+    "altar",
+    "boat",
+    "ark",
+    "cross",
+    "crosses",
+    "prison_wall",
+    "table",
+    "throne"
+   ]
+  },
+  {
+   "category": "buildings",
+   "file": "assets_buildings_3.jpg",
+   "names": [
+    "stairway",
+    "door",
+    "pyramids",
+    "furnace",
+    "tabernacle",
+    "veil",
+    "tower",
+    "church"
+   ]
+  },
+  {
+   "category": "buildings",
+   "file": "assets_buildings_4.jpg",
+   "names": [
+    "new_jerusalem",
+    "pit",
+    "cave"
+   ]
+  },
+  {
+   "category": "light",
+   "file": "assets_light_1.jpg",
+   "names": [
+    "campfire",
+    "angel",
+    "oil_lamp",
+    "star",
+    "candle",
+    "torch",
+    "lightning",
+    "pillar_of_fire"
+   ]
+  },
+  {
+   "category": "light",
+   "file": "assets_light_2.jpg",
+   "names": [
+    "pillar_of_cloud",
+    "chariot_of_fire",
+    "tongues_of_fire",
+    "smoke"
+   ]
+  },
+  {
+   "category": "nature",
+   "file": "assets_nature_1.jpg",
+   "names": [
+    "olive_tree",
+    "palm_tree",
+    "cypress",
+    "leafy_tree",
+    "bush",
+    "reeds",
+    "wheat",
+    "vine"
+   ]
+  },
+  {
+   "category": "nature",
+   "file": "assets_nature_2.jpg",
+   "names": [
+    "lilies",
+    "burning_bush"
+   ]
+  },
+  {
+   "category": "objects",
+   "file": "assets_objects_1.jpg",
+   "names": [
+    "manger",
+    "scroll",
+    "tablets",
+    "jar",
+    "basket",
+    "bread",
+    "cup",
+    "crown"
+   ]
+  },
+  {
+   "category": "objects",
+   "file": "assets_objects_2.jpg",
+   "names": [
+    "crown_of_thorns",
+    "harp",
+    "net",
+    "coins",
+    "menorah",
+    "ark_of_covenant",
+    "book",
+    "gifts"
+   ]
+  },
+  {
+   "category": "objects",
+   "file": "assets_objects_3.jpg",
+   "names": [
+    "sword",
+    "infant",
+    "moses_basket",
+    "linen",
+    "palm_branch",
+    "shofar",
+    "stones",
+    "basin"
+   ]
+  },
+  {
+   "category": "objects",
+   "file": "assets_objects_4.jpg",
+   "names": [
+    "pearl",
+    "key",
+    "mat",
+    "scatter",
+    "censer",
+    "staff",
+    "bronze_serpent",
+    "golden_calf"
+   ]
+  },
+  {
+   "category": "objects",
+   "file": "assets_objects_5.jpg",
+   "names": [
+    "fruit",
+    "flaming_sword",
+    "stream",
+    "passover_door",
+    "sheaf",
+    "sack",
+    "grapes",
+    "fleece"
+   ]
+  },
+  {
+   "category": "objects",
+   "file": "assets_objects_6.jpg",
+   "names": [
+    "millstone",
+    "idol",
+    "statue",
+    "sling",
+    "spear",
+    "shield",
+    "scepter",
+    "axe"
+   ]
+  },
+  {
+   "category": "objects",
+   "file": "assets_objects_7.jpg",
+   "names": [
+    "potters_wheel",
+    "wheel",
+    "bones",
+    "writing",
+    "hand",
+    "chains",
+    "treasure_chest",
+    "nails"
+   ]
+  },
+  {
+   "category": "objects",
+   "file": "assets_objects_8.jpg",
+   "names": [
+    "ladder",
+    "trumpet",
+    "bricks",
+    "chariot"
+   ]
+  },
+  {
+   "category": "sky",
+   "file": "assets_sky_1.jpg",
+   "names": [
+    "moon",
+    "cloud",
+    "rainbow"
+   ]
+  },
+  {
+   "category": "symbols",
+   "file": "assets_symbols_1.jpg",
+   "names": [
+    "anchor",
+    "heart",
+    "praying_hands",
+    "halo",
+    "bell",
+    "rosary",
+    "rings",
+    "gravestone"
+   ]
+  },
+  {
+   "category": "symbols",
+   "file": "assets_symbols_2.jpg",
+   "names": [
+    "stained_glass"
+   ]
+  },
+  {
+   "category": "weather",
+   "file": "assets_weather_1.jpg",
+   "names": [
+    "swarm",
+    "whirlwind"
+   ]
+  },
+  {
+   "category": "people",
+   "file": "people_kinds_1.jpg",
+   "names": [
+    "baptist",
+    "child",
+    "david",
+    "disciple",
+    "disciple_b",
+    "disciple_c",
+    "dreamer",
+    "elder",
+    "fourth",
+    "giant",
+    "jesus",
+    "john",
+    "joseph",
+    "king"
+   ]
+  },
+  {
+   "category": "people",
+   "file": "people_kinds_2.jpg",
+   "names": [
+    "magus",
+    "mary",
+    "middle",
+    "moses",
+    "peter",
+    "pharisee",
+    "priest",
+    "prophet",
+    "queen",
+    "rich_man",
+    "servant",
+    "shadow",
+    "soldier",
+    "widow"
+   ]
+  },
+  {
+   "category": "people",
+   "file": "people_kinds_3.jpg",
+   "names": [
+    "woman",
+    "woman_b",
+    "wrapped",
+    "youth"
+   ]
+  },
+  {
+   "category": "people",
+   "file": "people_poses_1.jpg",
+   "names": [
+    "bow",
+    "carry",
+    "cower",
+    "kneel",
+    "lie",
+    "point",
+    "praise",
+    "pray",
+    "prostrate",
+    "reach",
+    "sit",
+    "stand",
+    "teach",
+    "walk"
+   ]
+  }
+ ],
+ "themes": [
+  "dawn",
+  "day",
+  "dusk",
+  "night",
+  "storm"
+ ]
+}
