@@ -1,0 +1,61 @@
+{
+  "sound": "dry",
+  "shots": [
+    {
+      "name": "unwritten_threshold",
+      "at": 0,
+      "native": true
+    },
+    {
+      "name": "practiced_words",
+      "at": 2.7
+    },
+    {
+      "name": "the_second_cup",
+      "at": 8.94,
+      "zoom": [
+        1.006,
+        1.068
+      ]
+    },
+    {
+      "name": "paper_months",
+      "at": 14.18,
+      "transition": "fade",
+      "blend": 0.17,
+      "zoom": [
+        1.01,
+        1.065
+      ]
+    },
+    {
+      "name": "upstairs_at_dawn",
+      "at": 21.86,
+      "native": true
+    },
+    {
+      "name": "knuckles_hover",
+      "at": 24.94,
+      "native": true
+    },
+    {
+      "name": "light_yields",
+      "at": 28.08,
+      "native": true
+    },
+    {
+      "name": "words_out_loud",
+      "at": 31.38
+    },
+    {
+      "name": "quiet_after",
+      "at": 33.44,
+      "transition": "fade",
+      "blend": 0.19,
+      "zoom": [
+        1.045,
+        1.0
+      ]
+    }
+  ]
+}

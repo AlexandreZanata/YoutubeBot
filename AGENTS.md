@@ -78,6 +78,10 @@ English in code, comments, documentation and commits; user-facing UI may use Por
 - Schedule only: up to 2 videos/day for fallem prince at 10:00 and 21:00 in
   America/Cuiaba (09:00/20:00 US Eastern), at least 60 minutes ahead, not made for kids, custom
   thumbnail and Subscribe + Best for viewer end screen.
+- New Fallem Prince long-form renders repeat the approved, silent Ember Watch day-and-night
+  background under the existing English subtitles. The master lives at
+  `.local/ytbot/backgrounds/fallem-prince-ember-watch.mp4`. See the
+  [editable scene and installation guide](docs/channels/fallem-prince-ember-watch.md).
 - The owner reduced fallem prince to 2/day on 2026-11-20. Days with four scheduled videos
   are rebalanced: the extras move to future days at 10:00/21:00 until
   every day holds at most two. Use `--start-date YYYY-MM-DD` for a specific first day.
@@ -204,6 +208,10 @@ web automatically (script, background and narration), so the batch never stops. 
 selected with `faith-shorts --engine gemini` and `distribute-shorts` passes it automatically.
 
 ## Shorts
+
+Handcrafted Fallem Prince Shorts follow the [Silver Scratchboard guide](docs/channels/fallem-prince-silver-scratchboard.md).
+Use story-specific assets and animation, the approved English Gemini narration, and a caption-free composition.
+Schedule reviewed masters with the channel's standard Shorts slot and Related video field.
 
 Every channel now publishes Vertical Shorts through the `faith-shorts` protocol: 1080x1920,
 35 to 55 seconds, one generated image per Short as its background, burned-in subtitles and no
