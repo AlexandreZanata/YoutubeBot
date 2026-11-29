@@ -33,6 +33,7 @@ FLAME_PHASES = 6
 GLOW_SCALE = 34      # soft light cards are rendered small and enlarged by the compositor
 LONG_SIDE = 1920
 MAX_LONG = 3072
+MAX_MARGIN = 4.0     # widest view a single layer render may take (beyond 1.6 frames it is enlarged later)
 
 
 def option(args, name, default=None):
@@ -79,23 +80,28 @@ def classify(shot, ctx):
     return groups
 
 
-def plate_camera(shot, depths, layout):
-    """A camera wide enough to hold the whole move for every layer, sharp at the closest position."""
-    (x0, z0, d0), (x1, z1, d1) = shot["cam"]
-    half_w, half_h = direction.HALF[layout]
-    cx, cz, dist = (x0 + x1) / 2, (z0 + z1) / 2, min(d0, d1)
-    margin = 1.0
-    for depth in depths:
-        for x, z, d in shot["cam"]:
-            reach = max(1e-3, dist + depth)
-            need_x = ((d + depth) / reach) + 20.0 * abs(x - cx) / (half_w * reach)
-            need_z = ((d + depth) / reach) + 20.0 * abs(z - cz) / (half_h * reach)
-            margin = max(margin, need_x, need_z)
-    margin = min(2.2, margin * 1.03 + 0.02)
+def layer_camera(cams, depth, layout):
+    """The render camera of one layer: wide enough to hold every camera move that uses it, sharp at the closest one.
+
+    Every layer gets its own: far sheets need little extra view and near sheets need much, so sizing all of
+    them by the neediest one (as a single shared camera would) wastes pixels on the far ones and starves the
+    sheet the people stand on. None when the layer is behind the lens for every camera.
+    """
+    cover = direction.coverage(cams, layout, depth)
+    if cover is None:
+        return None
+    margin = min(MAX_MARGIN, cover["margin"] * 1.03 + 0.02)
     long_side = min(MAX_LONG, int(math.ceil(LONG_SIDE * margin / 2) * 2))
     short_side = int(round(long_side * 9 / 16 / 2) * 2)
     width, height = (long_side, short_side) if layout == "wide" else (short_side, long_side)
-    return {"x": cx, "z": cz, "dist": dist, "margin": margin, "width": width, "height": height, "format": layout}
+    return {"x": cover["x"], "z": cover["z"], "dist": cover["dist"], "margin": margin, "width": width, "height": height,
+            "format": layout}
+
+
+def aim(scene, camera):
+    scene.render.resolution_x, scene.render.resolution_y = camera["width"], camera["height"]
+    scene.camera.data.lens = stage.LENS / camera["margin"]
+    stage.set_camera(scene, camera["x"], camera["z"], camera["dist"])
 
 
 def render_png(scene, path, transparent, percent=100, border=None):
@@ -148,8 +154,8 @@ def build(shot, project):
 
 
 def render_plates(shot, project, force=False):
-    out = project.work / "plates" / shot.get("plates", shot["id"])
-    if (out / "meta.json").is_file() and not force:
+    out = project.work / "plates" / shot["id"]
+    if not force and project.plates_current(shot):
         return False
     out.mkdir(parents=True, exist_ok=True)
     started = time.time()
@@ -171,10 +177,7 @@ def render_plates(shot, project, force=False):
         else:
             rank[key] = (band_order[base], 2 if key.endswith(".flame") else 3 if key.endswith(".glow") else 0, 0.0)
         depth[key] = named[base]
-    camera = plate_camera(shot, [d for key, d in depth.items() if key != "sky"], project.format)
-    scene.render.resolution_x, scene.render.resolution_y = camera["width"], camera["height"]
-    scene.camera.data.lens = stage.LENS / camera["margin"]
-    stage.set_camera(scene, camera["x"], camera["z"], camera["dist"])
+    cams = shot.get("plate_cams") or [list(cam) for cam in shot["cam"]]
     world = scene.world.node_tree.nodes.get("Background")
     ambient = world.inputs["Strength"].default_value
     layers = []
@@ -182,10 +185,14 @@ def render_plates(shot, project, force=False):
     blend_groups = shot.get("blend")
     state_b = shot.get("state_b")
     for key in order:
+        camera = layer_camera(cams, depth[key], project.format)
+        if camera is None:
+            continue                      # behind the lens for every camera that uses these layers
+        aim(scene, camera)
         glow = key.endswith(".glow")
         show_only(groups, key, glow)
         world.inputs["Strength"].default_value = 0.0 if glow else ambient
-        entry = {"name": key, "depth": depth[key], "kind": "add" if glow else "over", "file": f"{key}.png"}
+        entry = {"name": key, "depth": depth[key], "kind": "add" if glow else "over", "file": f"{key}.png", "camera": camera}
         if key.endswith(".flame"):
             bpy.context.view_layer.update()
             box = screen_box(scene, groups[key])
@@ -209,14 +216,17 @@ def render_plates(shot, project, force=False):
             key = entry["name"]
             if key.endswith(".flame") or (blend_groups and key.split(".")[0] not in blend_groups and key not in blend_groups):
                 continue
+            aim(scene, entry["camera"])
             glow = key.endswith(".glow")
             show_only(groups, key, glow)
             world.inputs["Strength"].default_value = 0.0 if glow else ambient
             entry["file_b"] = f"{key}__b.png"
             render_png(scene, out / entry["file_b"], not glow and key != "sky", GLOW_SCALE if glow else 100)
-    meta = {"id": shot["id"], "camera": camera, "layers": layers, "seconds": round(time.time() - started, 1)}
+    subject = layer_camera(cams, direction.SUBJECT_DEPTH, project.format) or layers[0]["camera"]
+    meta = {"id": shot["id"], "camera": subject, "layers": layers, "seconds": round(time.time() - started, 1),
+            "key": direction.plate_key(shot), "cams": shot.get("plate_cams")}
     (out / "meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
-    print(f"PLATES {shot['id']}: {len(layers)} layers {camera['width']}x{camera['height']} in {meta['seconds']}s", flush=True)
+    print(f"PLATES {shot['id']}: {len(layers)} layers for {len(cams) // 2} shot(s) in {meta['seconds']}s", flush=True)
     return True
 
 
@@ -490,7 +500,13 @@ def main():
     project = direction.Project(option(args, "--project"), option(args, "--work"))
     wanted = options(args, "--shot")
     force = "--force" in args
-    todo = [s for s in project.shots() if not wanted or s["id"] in wanted]
+    every = project.shots()
+    wanted = set(wanted) | {s["plates"] for s in every if s["id"] in wanted and "plates" in s}     # a borrower names its owner
+    todo = [s for s in every if not wanted or s["id"] in wanted]
+    if command == "native":         # longest first, dealt out in turn, so every worker gets the same amount of frames
+        todo = sorted((s for s in todo if s.get("native")), key=lambda s: -s["frames"])
+    else:
+        todo = [s for s in todo if not s.get("native") and "plates" not in s]
     part = option(args, "--part")
     if part:
         index, count = (int(v) for v in part.split("/"))

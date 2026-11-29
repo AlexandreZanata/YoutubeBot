@@ -18,6 +18,7 @@ library so Blender's own Python can import it.
     }
 """
 
+import hashlib
 import json
 import runpy
 from pathlib import Path
@@ -96,6 +97,95 @@ def drift(names, dx=0.0, dz=0.0, sway=0.0, period=4.0, pivot=(0.0, 3.0)):
     return {"sprites": {name: list(prefixes) for name, prefixes in names.items()}, "move": move}
 
 
+# ----------------------------------------------------------------------------- shared layers
+
+SUBJECT_DEPTH = 1.5      # where people stand
+FRONT_DEPTH = -1.5       # the nearest sheet that still carries drawing that matters
+NEAR_DEPTH = -5.0        # framing grass and rocks right at the lens
+SHARE_LIMIT = 1.6        # a layer is rendered at most 3072 pixels long: 1.6 frames, so nothing is ever enlarged
+NEAR_LIMIT = 2.2         # the framing sheet may be enlarged a little; it is out of focus anyway
+LENS_REACH = 1.0         # a sheet closer than this to the lens is not drawn
+
+
+def coverage(cams, layout, depth=SUBJECT_DEPTH):
+    """The one camera that holds every position in ``cams`` for a sheet at ``depth``.
+
+    ``margin`` is how many frames wide the sheet must be rendered, seen from the closest position, so that
+    every camera of the list finds its whole view inside it. None when the sheet is never in front of the lens.
+    """
+    seen = [cam for cam in cams if cam[2] + depth >= LENS_REACH]
+    if not seen:
+        return None
+    half_w, half_h = HALF[layout]
+    xs, zs = [cam[0] for cam in seen], [cam[1] for cam in seen]
+    cx, cz = (min(xs) + max(xs)) / 2, (min(zs) + max(zs)) / 2
+    dist = min(cam[2] for cam in seen)
+    reach = dist + depth
+    margin = 1.0
+    for x, z, d in seen:
+        grow = (d + depth) / reach
+        margin = max(margin, grow + 20.0 * abs(x - cx) / (half_w * reach), grow + 20.0 * abs(z - cz) / (half_h * reach))
+    return {"x": cx, "z": cz, "dist": dist, "margin": margin}
+
+
+def plate_key(spec):
+    """Everything that decides what Blender draws for a layered shot (the camera is not part of it)."""
+    scene = spec["set"]
+    return json.dumps([scene[0], scene[1] if len(scene) > 1 else {}, spec.get("state"), spec.get("state_b"), spec.get("blend"),
+                       spec.get("still"), spec.get("samples"), spec.get("sprites"), bool(spec.get("fire_flicker"))],
+                      sort_keys=True, default=str)
+
+
+def _fits(cams, layout):
+    front = coverage(cams, layout, FRONT_DEPTH)
+    near = coverage(cams, layout, NEAR_DEPTH)
+    subject = coverage(cams, layout, SUBJECT_DEPTH)
+    return all(cover is None or cover["margin"] <= limit
+               for cover, limit in ((subject, SHARE_LIMIT), (front, SHARE_LIMIT), (near, NEAR_LIMIT)))
+
+
+def share_plates(ordered, layout):
+    """Let shots that show the same scene use one set of rendered layers.
+
+    Two layered shots share when their set, options, lights and sprites are identical and their cameras are
+    close enough that one render holds both views at full sharpness. The earliest shot of each group owns the
+    layers: it gets ``plate_cams`` (every camera position the render must cover) and the others get
+    ``plates`` = its id. A ``plates`` written by hand is kept, and the owner's render is widened to cover it.
+    """
+    layered = [spec for spec in ordered if not spec.get("native")]
+    by_id = {spec["id"]: spec for spec in ordered}
+    named = {spec["plates"] for spec in layered if "plates" in spec}
+    groups = {}
+    for spec in layered:
+        if "plates" in spec:
+            groups.setdefault(spec["plates"], []).append(spec)
+    for owner in named:
+        if owner in by_id and not by_id[owner].get("native"):
+            groups.setdefault(owner, []).insert(0, by_id[owner])
+    clusters = {}
+    free = [spec for spec in layered if "plates" not in spec and spec["id"] not in named]
+    for spec in sorted(free, key=lambda item: (min(item["cam"][0][2], item["cam"][1][2]), item["start"])):
+        key = plate_key(spec)
+        for cluster in clusters.setdefault(key, []):
+            if _fits([cam for member in cluster for cam in member["cam"]] + list(spec["cam"]), layout):
+                cluster.append(spec)
+                break
+        else:
+            clusters[key].append([spec])
+    for cluster in (cluster for found in clusters.values() for cluster in found):
+        owner = min(cluster, key=lambda item: item["start"])
+        groups[owner["id"]] = [owner] + [spec for spec in cluster if spec is not owner]
+    for owner_id, members in groups.items():
+        owner = by_id.get(owner_id)
+        if owner is None:
+            continue
+        owner["plate_cams"] = [[round(float(value), 4) for value in cam] for member in members for cam in member["cam"]]
+        for member in members:
+            if member is not owner:
+                member["plates"] = owner_id
+    return ordered
+
+
 # ----------------------------------------------------------------------------- narration timeline
 
 class Timeline:
@@ -159,7 +249,7 @@ class Timeline:
         if isinstance(anchor, (int, float)):
             return float(anchor)
         if not self.paragraphs:
-            raise ValueError("this anchor needs the narration timing; run the 'time' step first or use seconds")
+            raise ValueError("this anchor needs the narration timing; run 'voice' first or use seconds")
         if "end" in anchor:
             return self.end(anchor["end"]) + anchor.get("plus", 0.0)
         if "phrase" in anchor:
@@ -199,7 +289,30 @@ class Project:
             if following and following.get("trans", ["cut"])[0] == "dissolve":
                 overlap = following["trans"][1]
             spec["frames"] = int(round((spec["length"] + overlap) * FPS)) + 3
+        share_plates(ordered, self.format)
         return ordered
+
+    def cut_signature(self):
+        """A short hash of everything the picture depends on: the cut, and when each shot was last rendered."""
+        parts = []
+        for spec in self.shots():
+            source = (self.work / "native" / f"{spec['id']}.done") if spec.get("native") else \
+                (self.work / "plates" / spec.get("plates", spec["id"]) / "meta.json")
+            stamp = int(source.stat().st_mtime) if source.is_file() else 0
+            parts.append([{key: value for key, value in spec.items() if key != "sound"}, stamp])
+        blob = json.dumps([parts, self.line.duration, self.film.get("fade_in"), self.film.get("fade_out"), self.film.get("crf"),
+                           self.film.get("preset")], sort_keys=True, default=str)
+        return hashlib.sha1(blob.encode("utf-8")).hexdigest()[:16]
+
+    def plates_current(self, spec):
+        """True when the rendered layers of this (owning) shot still match its scene and cover every camera that uses them."""
+        meta = self.work / "plates" / spec["id"] / "meta.json"
+        if not meta.is_file():
+            return False
+        saved = json.loads(meta.read_text(encoding="utf-8"))
+        if "key" not in saved:
+            return True                       # layers rendered before sharing existed: trusted as they are
+        return saved["key"] == plate_key(spec) and saved.get("cams") == spec.get("plate_cams")
 
     def validate(self, catalog=None):
         """Every problem found in the project, as sentences a director can act on. Empty list = ready."""

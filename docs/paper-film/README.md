@@ -49,8 +49,9 @@ Every command takes the project file. Working files go to `.local/paper_film/<sl
 | 10 | Hand off | report the paths and the checks | the owner can review locally |
 
 `build` is `render` + `compose` + `sound` + `export` + `verify`. Each can be run alone and each skips what is
-already done, so after changing one shot only that shot renders again (add `--force` when a shot's content
-changed but its id did not).
+already done and redoes what changed: a shot whose set, options, lights or camera group changed is rendered
+again by itself, and the film frames are composed again whenever the cut or a render changed. `--force` is
+only for a change the tool cannot see (a prop's code was edited).
 
 ### 1. The narration
 
@@ -74,8 +75,13 @@ only adds silence inside the narrator's own pauses (`"pauses"` in the project).
   `python3 -m tools.paper_film voice FILM.py --script S.txt --read-aloud` captures and times it in one step
   (it uses the signed-in Gemini profile of `tools/ytbot/gemini.py`; if the session is signed out, stop and
   follow the [session contract](../SESSION-CONTRACT.md)).
-- Long videos: the channel's ChatGPT Read aloud capture, as for every long video. Then
-  `python3 -m tools.paper_film voice FILM.py --script S.txt --audio narration.aac`.
+- Long videos: the channel's ChatGPT Read aloud voice, as for every long video.
+  `python3 -m tools.paper_film voice FILM.py --script S.txt --read-aloud` asks ChatGPT (legacy profile) to repeat
+  the script word for word, refuses to continue if the reply differs, captures Read aloud with the bot's
+  extension and times it. A capture that already exists is kept, never started twice. Run it from the main
+  checkout: the capture extension in the legacy browser is identified by that checkout's `dist/chrome` path, so
+  a git worktree cannot see the capture (capture there and pass the file with `--audio`).
+- A narration you already have: `voice FILM.py --script S.txt --audio narration.aac`.
 
 `voice` prints how many script words it heard. Under 95% means the capture is cut short or is not this script:
 capture again, do not continue.
@@ -153,7 +159,7 @@ Short everything important must sit within 2.5 units left or right of the camera
 | `state` | `{"glory": 1.0, "fire": 0.5}` | the set's lights for a layered shot |
 | `**FIRE` | | the fire in the set flickers (layered shots with a fire) |
 | `ease` | `"smooth"`, `"in"`, `"out"` | how the camera move accelerates |
-| `plates` | `"s03_field"` | reuse the layers of another shot with a new, nearby camera (free to render) |
+| `plates` | `"s03_field"` | reuse the layers of another shot of the same scene (its render is widened to hold this camera too). Rarely needed: identical scenes with nearby cameras already share by themselves |
 | `sprites` + `move` | `**walk(CAST, 0.16)` | people who walk in a layered shot |
 | `native` | `act(...)`, `{"name": "sunrise"}` | Blender animates this shot frame by frame |
 | `overlay` | `"rain"`, `"snow"`, `"motes"`, `"embers"` | weather drawn over the shot |
@@ -176,10 +182,24 @@ skip this step: a wrong shot found here costs seconds, found after `build` it co
 python3 -m tools.paper_film build FILM.py --out /home/iiii/Downloads/<title-in-dashes>.mp4
 ```
 
-Rough times on the reference machine (NVIDIA laptop GPU): a layered shot renders in 20 to 60 seconds whatever
-its length; a native shot takes about 0.5 to 1 second per frame (a 6-second moment: 2 to 3 minutes); the
-multiplane camera runs faster than real time. A 60-second Short builds in about 10 to 15 minutes, a 16-minute
-film in several hours, most of it layers. `--workers 3` uses three Blender processes.
+Rough times on the reference machine (NVIDIA laptop GPU, nothing else running): a layered shot renders in 4 to
+12 seconds whatever its length; a native shot takes about 0.5 to 1 second per frame (a 6-second moment: 2 to 3
+minutes); the multiplane camera runs near real time. `--workers 3` uses three Blender processes. When other
+jobs share the GPU everything is several times slower.
+
+What makes a film fast, in order of weight:
+
+1. **Few native shots.** They cost a hundred times more per second of film than layered shots. Keep them for
+   moments where something really moves or the light really changes (5 to 8 in a long film, each 8 seconds or
+   less). A set that only needs to sit there with its fire flickering is a layered shot, not a `hold`.
+2. **Capture the next narration while the current film renders.** Capture uses the browser, rendering uses the
+   GPU; they do not compete.
+3. **Look at `preview` before `build`**, so nothing is rendered twice.
+
+The tool already does the rest by itself: shots that show exactly the same scene from nearby cameras share one
+render; every layer is rendered by its own camera, only as wide as its shots need (far layers small, the layer
+people stand on always at full sharpness); the picture is encoded once, at delivery quality, and the export
+only joins the pieces; the sound is mixed while the GPU renders.
 
 `verify` must report a clean decode, a voice offset under 40 ms and cuts on their expected frames. The export
 is H.264 High + AAC at 30 fps with no subtitle track; the films carry no burned-in captions.
@@ -209,7 +229,7 @@ upload the same file twice.
 | `the camera travels from 20 to 6` | too much zoom for layers | bring the distances closer or make the shot native |
 | `action 'move' names 'breads'...` | no such thing in the shot | use a cast name, an extra's `name`, or a set part from CATALOG.md |
 | `FAILED <shot>` during render | Blender raised an error for that shot | run `preview FILM.py --shot <shot>` and read the error above the line |
-| `chunks hold N frames but the timeline needs M` | the cut changed after compose | `compose FILM.py --force` |
+| `chunks hold N frames but the timeline needs M` | the cut changed after compose | run `compose FILM.py` again |
 | a shot is black or empty in the preview | camera looks away from the set, or everything is hidden | compare the camera with the set's preview camera in CATALOG.md |
 | render is very slow (several seconds per frame) | Blender is on the integrated GPU | check `nvidia-smi`; the tool sets the offload variables when it finds it |
 

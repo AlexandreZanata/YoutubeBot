@@ -231,6 +231,75 @@ class ValidationTest(unittest.TestCase):
         self.assertEqual(first["frames"], int(round((6.0 + 1.0) * 30)) + 3)      # it keeps running under the dissolve
 
 
+class SharedLayersTest(unittest.TestCase):
+    """Shots of the same scene are rendered once, but only when no layer would have to be enlarged."""
+
+    SCENE = ["desert", {"time": "day"}]
+
+    def shots(self, *cams, **extra):
+        film = {"slug": "s", "title": "S", "format": "wide", "duration": 6.0 * len(cams),
+                "shots": [shot(f"s{i}", 6.0 * i, self.SCENE, cam, **extra) for i, cam in enumerate(cams)]}
+        return project_from(film).shots()
+
+    def test_nearby_cameras_share_one_render_that_covers_them_all(self):
+        first, second, third = self.shots([[0, 3.4, 10], [0, 3.4, 9]], [[0.4, 3.4, 10], [0.6, 3.4, 9.3]], [[-0.4, 3.5, 10.4], [-0.4, 3.5, 9.6]])
+        self.assertNotIn("plates", first)
+        self.assertEqual((second["plates"], third["plates"]), ("s0", "s0"))
+        self.assertEqual(len(first["plate_cams"]), 6)
+        cover = direction.coverage(first["plate_cams"], "wide")
+        self.assertLessEqual(cover["margin"], direction.SHARE_LIMIT)
+        self.assertEqual(cover["dist"], 9)                       # rendered from the closest position: nothing is enlarged
+
+    def test_a_close_up_and_a_wide_view_are_rendered_apart(self):
+        close, wide = self.shots([[0, 3.2, 5], [0, 3.2, 4.5]], [[0, 4.4, 18], [0, 4.4, 16]])
+        self.assertNotIn("plates", close)
+        self.assertNotIn("plates", wide)
+        self.assertEqual(len(close["plate_cams"]), 2)
+
+    def test_different_light_or_scene_never_shares(self):
+        film = {"slug": "s", "title": "S", "format": "wide", "duration": 18.0, "shots": [
+            shot("a", 0.0, self.SCENE, [[0, 3.4, 10], [0, 3.4, 9]], state={"fire": 1.0}),
+            shot("b", 6.0, self.SCENE, [[0, 3.4, 10], [0, 3.4, 9]], state={"fire": 0.2}),
+            shot("c", 12.0, ["desert", {"time": "night"}], [[0, 3.4, 10], [0, 3.4, 9]], state={"fire": 1.0})]}
+        self.assertEqual([spec.get("plates") for spec in project_from(film).shots()], [None, None, None])
+
+    def test_camera_only_options_do_not_prevent_sharing(self):
+        film = {"slug": "s", "title": "S", "format": "wide", "duration": 12.0, "shots": [
+            shot("a", 0.0, self.SCENE, [[0, 3.4, 10], [0, 3.4, 9]], dof=[1.5, 0.3]),
+            shot("b", 6.0, self.SCENE, [[0.5, 3.4, 10], [0.5, 3.4, 9]], trans=["dissolve", 1.0], ease="smooth", sound={"bed": "wind"})]}
+        self.assertEqual(project_from(film).shots()[1]["plates"], "a")
+
+    def test_native_shots_are_left_alone_and_hand_written_plates_widen_the_owner(self):
+        film = {"slug": "s", "title": "S", "format": "wide", "duration": 18.0, "shots": [
+            shot("a", 0.0, self.SCENE, [[0, 3.4, 10], [0, 3.4, 9]]),
+            shot("n", 6.0, self.SCENE, [[0, 3.4, 10], [0, 3.4, 9]], native={"name": "hold"}),
+            shot("b", 12.0, self.SCENE, [[3, 3.4, 14], [3, 3.4, 13]], plates="a")]}
+        first, native, borrowed = project_from(film).shots()
+        self.assertNotIn("plate_cams", native)
+        self.assertEqual(borrowed["plates"], "a")
+        self.assertIn([3.0, 3.4, 14.0], first["plate_cams"])
+
+    def test_a_sheet_behind_the_lens_needs_no_render(self):
+        self.assertIsNone(direction.coverage([[0, 3, 4.0], [0, 3, 3.6]], "wide", depth=-5.0))
+        near = direction.coverage([[0, 3, 12.0], [0, 3, 4.0]], "wide", depth=-5.0)
+        self.assertEqual(near["dist"], 12.0)                     # only the far position ever sees that sheet
+
+    def test_stale_layers_are_noticed(self):
+        project = project_from({"slug": "s", "title": "S", "format": "wide", "duration": 6.0,
+                                "shots": [shot("a", 0.0, self.SCENE, [[0, 3.4, 10], [0, 3.4, 9]])]})
+        owner = project.shots()[0]
+        self.assertFalse(project.plates_current(owner))
+        folder = project.work / "plates" / "a"
+        folder.mkdir(parents=True)
+        (folder / "meta.json").write_text(direction.json.dumps({"key": direction.plate_key(owner), "cams": owner["plate_cams"]}))
+        self.assertTrue(project.plates_current(owner))
+        before = project.cut_signature()
+        changed = dict(owner, set=["desert", {"time": "night"}])
+        self.assertFalse(project.plates_current(changed))
+        self.assertFalse(project.plates_current(dict(owner, plate_cams=owner["plate_cams"] + [[2, 3.4, 10]])))
+        self.assertEqual(before, project.cut_signature())
+
+
 class ExamplesTest(unittest.TestCase):
     def test_example_short_is_valid_and_short(self):
         project = example("do_not_be_afraid_short")
@@ -394,13 +463,13 @@ class MultiplaneTest(unittest.TestCase):
 
         seen = compose.Shot.__new__(compose.Shot)
         seen.width, seen.height = 1080, 1920
-        seen.meta = {"camera": {"x": 0.5, "z": 4.0, "dist": 12.0, "margin": 1.0, "width": 1080, "height": 1920}}
-        layer = SimpleNamespace(depth=3.0, phases=None, a=compose.torch.zeros((4, 1920, 1080)))
+        camera = {"x": 0.5, "z": 4.0, "dist": 12.0, "margin": 1.0, "width": 1080, "height": 1920}
+        layer = SimpleNamespace(depth=3.0, phases=None, a=compose.torch.zeros((4, 1920, 1080)), camera=camera)
         theta, scale = seen._theta(layer, (0.5, 4.0, 12.0))
         self.assertAlmostEqual(scale, 1.0, places=6)
         self.assertTrue(np.allclose(theta[0].cpu().numpy(), [[1, 0, 0], [0, 1, 0]], atol=1e-5))
         _, closer = seen._theta(layer, (0.5, 4.0, 6.0))
-        far_layer = SimpleNamespace(depth=30.0, phases=None, a=layer.a)
+        far_layer = SimpleNamespace(depth=30.0, phases=None, a=layer.a, camera=camera)
         _, far_closer = seen._theta(far_layer, (0.5, 4.0, 6.0))
         self.assertGreater(closer, far_closer)          # near sheets grow faster than far ones: that is the parallax
         self.assertGreater(far_closer, 1.0)

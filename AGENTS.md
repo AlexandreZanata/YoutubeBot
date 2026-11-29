@@ -310,7 +310,8 @@ vertical Shorts, in the style of *The Shepherds of Bethlehem* (Whispers From Hea
 renders the sets, a multiplane camera moves through the layers, and the music, ambience and effects are
 computed by the library, so they carry no third-party rights. Use it when the owner asks for a mini-film, a
 "paper" film or Shorts in this style. It only writes video files under `.local/paper_film/` and the path you
-give it; it never uploads, and uploading still follows the channel rules above.
+give it; it never uploads, and uploading still follows the channel rules above. `voice --read-aloud` captures
+the narration with the channel's approved voice (ChatGPT Read aloud for long films, Gemini for Shorts).
 
 Follow [the step-by-step guide](docs/paper-film/README.md) and [the art direction](docs/paper-film/ART-DIRECTION.md)
 literally. Build a film from the 178 ready-made Bible moments in [STORIES.md](docs/paper-film/STORIES.md), the
