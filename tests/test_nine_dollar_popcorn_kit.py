@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -195,6 +197,30 @@ class NarrationTakeTests(unittest.TestCase):
             approved = narrate_gemini.fingerprint(folder / "approved.wav")
             self.assertTrue(narrate_gemini.same_voice(approved, narrate_gemini.fingerprint(folder / "again.wav"))[0])
             self.assertFalse(narrate_gemini.same_voice(approved, narrate_gemini.fingerprint(folder / "other.wav"))[0])
+
+
+@unittest.skipUnless(HAS_DEPS and shutil.which("ffmpeg"), "ffmpeg and the kit's libraries are required")
+class MixTests(unittest.TestCase):
+    def test_music_keeps_playing_after_the_voice_ends(self):
+        import numpy as np
+        from scipy.io import wavfile
+
+        rate = render_storyboard.SR
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            tone = (np.sin(2 * np.pi * 220 * np.arange(rate * 3) / rate) * 0.3 * 32767).astype(np.int16)
+            stereo = np.stack([tone, tone], axis=1)
+            wavfile.write(root / "music.wav", rate, stereo)
+            wavfile.write(root / "effects.wav", rate, np.zeros_like(stereo))
+            wavfile.write(root / "voice.wav", rate, stereo[:rate])      # the voice stops after one second
+            subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i",
+                            f"anullsrc=r={rate}:cl=stereo", "-i", str(root / "music.wav"), "-i",
+                            str(root / "effects.wav"), "-i", str(root / "voice.wav"), "-filter_complex",
+                            render_storyboard.audio_graph(0.0, 3.0), "-map", "[out]", "-t", "3",
+                            str(root / "mix.wav")], check=True)
+            _, mix = wavfile.read(root / "mix.wav")
+            self.assertAlmostEqual(len(mix) / rate, 3.0, places=1)
+            self.assertGreater(np.abs(mix[int(2.2 * rate):int(2.8 * rate)]).max(), 1000)   # the closing card
 
 
 @unittest.skipUnless(HAS_DEPS, "skia-python, scipy, numpy and fonttools are required")

@@ -848,6 +848,17 @@ def narration_gain(path: Path, target: float = -16.0, ceiling: float = -1.5) -> 
     return round(max(-12.0, min(target - float(loudness[-1]), ceiling - float(peak[-1]))), 2)
 
 
+def audio_graph(gain: float, total: float) -> str:
+    """Voice (input 3), music (1) and effects (2) on one track, the music ducked under the voice.
+
+    The voice is padded with silence to the full length: the ducker ends with its key, so a voice
+    that stops before the closing card used to take the music away with it.
+    """
+    return (f"[3:a]volume={gain}dB,apad=whole_dur={total:.3f},asplit[voice][key];"
+            "[1:a][key]sidechaincompress=threshold=0.02:ratio=7:attack=15:release=380[bed];"
+            "[bed][2:a][voice]amix=inputs=3:normalize=0,alimiter=limit=0.89[out]")
+
+
 def render(board: dict, base: Path, out: Path, tall: bool) -> None:
     kit = Kit()
     fps = int(board.get("fps", 30))
@@ -860,10 +871,7 @@ def render(board: dict, base: Path, out: Path, tall: bool) -> None:
                    f"{width}x{height}", "-r", str(fps), "-i", "-", "-i", str(music), "-i", str(effects)]
         if narration:
             gain = narration_gain(narration)
-            command += ["-i", str(narration), "-filter_complex",
-                        f"[3:a]volume={gain}dB,asplit[voice][key];"
-                        "[1:a][key]sidechaincompress=threshold=0.02:ratio=7:attack=15:release=380[bed];"
-                        "[bed][2:a][voice]amix=inputs=3:normalize=0,alimiter=limit=0.89[out]"]
+            command += ["-i", str(narration), "-filter_complex", audio_graph(gain, total)]
         else:
             command += ["-filter_complex", "[1:a][2:a]amix=inputs=2:normalize=0,alimiter=limit=0.89[out]"]
         command += ["-map", "0:v", "-map", "[out]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "17",

@@ -280,6 +280,22 @@ sources from the storyboard).
 - **Review sheet.** Before narrating, render one late frame of every scene with an estimated
   timeline and look at all of them. Clipped labels and empty charts are cheap to fix then.
 
+## What episode 2 taught
+
+Episode 2 ("Why Printer Ink Costs So Much More Than the Printer", 106 scenes, 152 sentences,
+9:55) was produced by a second agent from a written brief and then reviewed.
+
+- **Sale prices.** A store page can show a sale price. Record both the sale and the list price
+  in the ledger, say "on sale" in the voice and on screen, and never call a calculation "at
+  list prices" when one side is discounted.
+- **Captions no stronger than the source.** "HP was ordered to change the packaging", not "HP
+  had to"; "HP says" on anything read from the company's own page.
+- **Narration takes two passes.** The first pass recorded 141 of 152 sentences in 52 minutes at
+  the default pace; the same command, run again, filled the gaps. Plan for the second pass and
+  never raise the pace to avoid it.
+- **Re-read in the browser.** A page that renders blank still has its price in the HTML; read
+  the page source there rather than trusting a summary of it.
+
 ## Troubleshooting
 
 | Problem | Action |
@@ -295,3 +311,5 @@ sources from the storyboard).
 | `scene X: shows numbers but cites no fact id` | Add `"facts": ["f03"]` to the scene, or remove the number. |
 | A scene is longer than 12 seconds | Split it at a sentence boundary and give the second half a different scene type. |
 | A prop is missing | Add it to `props_*.py` and rebuild (storyboard contract, "Adding to the library"). |
+| Loudness below -19 LUFS after the render | The voice's peaks capped its gain. Lift the finished mix without touching the picture: `ffmpeg -i video.mp4 -c:v copy -af volume=1.5dB -c:a aac -b:a 192k -movflags +faststart out.mp4`, then measure again. Keep the peak below -1 dBFS. |
+| The closing card is silent | Fixed in the renderer (the music used to stop with the voice). Episode 1 was published that way; never re-upload it for this. |
