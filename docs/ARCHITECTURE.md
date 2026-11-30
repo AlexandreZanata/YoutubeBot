@@ -24,6 +24,15 @@ algorithms are preserved; new account/adapter modules compose them.
   9:16 assembly. Strictly refuses long-form contexts. See [Google Flow Shorts](GOOGLE-FLOW-SHORTS.md).
 - `src/ui/shorts_video_panel.py`: Shorts-only AI video configuration, Google Flow connection
   status, non-blocking worker progress and clip preview panel inside `main_window.py`.
+- `scripts/nine_dollar_popcorn/`: the Nine Dollar Popcorn storyboard kit, independent of the batch:
+  `kit.py`/`props_*.py`/`build_art.py` (Receipt Noir vector props, backgrounds and cards),
+  `build_audio.py` (synthesized effects and music beds), `build_episode.py` (one episode file to
+  aligned narration and storyboard), `narrate_gemini.py` (sentence-by-sentence Gemini narration
+  shared between two profiles, with a timeline), `render_storyboard.py` (validated scene
+  storyboard to video, thumbnail, Shorts frame) and `upload_run.py` (owner-approved upload and
+  schedule through the bot's own path). Its built library is private state under
+  `.local/ytbot/library/nine-dollar-popcorn/`. See
+  [its pipeline](channels/nine-dollar-popcorn-pipeline.md).
 - `tools/ytbot/distribute.py`: audits the future scheduled uploads per channel and spreads a
   block of new videos toward the emptiest channels. See [distribution](DISTRIBUTE.md).
 - `tools/paper_film/`: Paper Diorama film maker for cut-paper Bible mini-films and Shorts. `direction.py`

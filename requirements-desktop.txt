@@ -7,6 +7,11 @@ psutil==7.2.2
 faster-whisper==1.2.1
 # PyAV 19 removed metadata_errors, still used by faster-whisper 1.2.1.
 av==18.1.0
+# Nine Dollar Popcorn storyboard kit (scripts/nine_dollar_popcorn): Skia drawing, audio synthesis
+# and text outlines. Its tests skip when these are absent.
+skia-python==144.1
+scipy==1.18.0
+fonttools==4.63.0
 
 # Install the appropriate official CPU/CUDA wheel first; the existing studio imports torch.
 torch>=2.6,<3

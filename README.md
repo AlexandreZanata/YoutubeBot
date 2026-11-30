@@ -76,6 +76,20 @@ A channel is always explicit. Uploads remain scheduled, never immediately public
 the existing 00:00/12:00 slots, audience policy, thumbnail and end-screen elements.
 Read [the full pipeline](tools/ytbot/README.md) before running real production.
 
+Nine Dollar Popcorn is produced scene by scene with its own kit instead of the batch:
+
+```bash
+python3 scripts/nine_dollar_popcorn/build_art.py
+python3 scripts/nine_dollar_popcorn/build_audio.py
+python3 scripts/nine_dollar_popcorn/build_episode.py RUN/episode.json
+PYTHONPATH=. python3 scripts/nine_dollar_popcorn/narrate_gemini.py RUN/narration.json
+python3 scripts/nine_dollar_popcorn/render_storyboard.py validate RUN/storyboard.json --facts RUN/facts.json
+python3 scripts/nine_dollar_popcorn/render_storyboard.py render RUN/storyboard.json --out RUN/video.mp4
+PYTHONPATH=. python3 scripts/nine_dollar_popcorn/upload_run.py RUN
+```
+
+See [its exact pipeline](docs/channels/nine-dollar-popcorn-pipeline.md).
+
 ### Paper Diorama films (cut-paper Bible mini-films and Shorts)
 
 ```bash

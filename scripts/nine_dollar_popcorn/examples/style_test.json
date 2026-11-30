@@ -1,0 +1,47 @@
+{
+  "title": "Receipt Noir style test",
+  "tall_title": "Why popcorn costs $9",
+  "fps": 30,
+  "music": [
+    {"bed": "counting_house", "start": 0, "end": 34.0},
+    {"bed": "closing_time", "start": 34.0, "end": 38.0}
+  ],
+  "scenes": [
+    {"id": "hook", "type": "hook_price", "start": 0, "end": 4.5, "prop": "popcorn_plain", "price": "$9.00",
+     "kicker": "WHY DOES THIS COST", "question": "The corn is the cheapest thing in the room.",
+     "source": "STYLE TEST / PLACEHOLDER NUMBERS, NOT REAL DATA"},
+    {"id": "claim", "type": "statement", "start": 4.5, "end": 7.5,
+     "text": "The theater *barely* profits from your *ticket.*"},
+    {"id": "chapter", "type": "chapter", "start": 7.5, "end": 10.0, "number": 1, "title": "WHERE THE MONEY GOES"},
+    {"id": "split", "type": "price_split", "start": 10.0, "end": 17.0, "title": "ONE BUCKET, FOUR POCKETS",
+     "parts": [
+       {"label": "Ingredients", "value": 0.9, "color": "butter"},
+       {"label": "Staff and rent", "value": 2.6, "color": "blue"},
+       {"label": "Everything else", "value": 1.5, "color": "steel"},
+       {"label": "Kept by the theater", "value": 4.0, "color": "green"}
+     ],
+     "verdict": "THE SNACK BAR IS THE BUSINESS",
+     "source": "STYLE TEST / PLACEHOLDER NUMBERS, NOT REAL DATA"},
+    {"id": "flow", "type": "flow", "start": 17.0, "end": 22.5, "title": "FOLLOW THE TICKET",
+     "nodes": [
+       {"prop": "person", "label": "YOU"},
+       {"prop": "cinema_screen", "label": "THEATER"},
+       {"prop": "clapperboard", "label": "STUDIO"}
+     ],
+     "amounts": ["ticket", "most of it"],
+     "verdict": "Placeholder flow used only to test the layout.",
+     "source": "STYLE TEST / PLACEHOLDER NUMBERS, NOT REAL DATA"},
+    {"id": "receipt", "type": "receipt", "start": 22.5, "end": 27.0, "title": "SNACK BAR",
+     "rows": [["Popcorn L", "$9.00"], ["Soda L", "$6.50"], ["Hot dog", "$7.00"]],
+     "total": ["TOTAL", "$22.50"], "headline": "THE REAL TICKET PRICE", "prop": "cash_register",
+     "source": "STYLE TEST / PLACEHOLDER NUMBERS, NOT REAL DATA"},
+    {"id": "stat", "type": "big_number", "start": 27.0, "end": 30.5, "value": "85%", "kicker": "SAMPLE STAT",
+     "caption": "Placeholder figure used only to test the layout.", "impact": true,
+     "source": "STYLE TEST / PLACEHOLDER NUMBERS, NOT REAL DATA"},
+    {"id": "versus", "type": "compare", "start": 30.5, "end": 34.0, "title": "WHAT YOU PAY FOR",
+     "left": {"prop": "ticket", "label": "THE TICKET", "value": "$15", "color": "red", "note": "placeholder"},
+     "right": {"prop": "popcorn", "label": "THE SNACKS", "value": "$22", "color": "green", "note": "placeholder"},
+     "source": "STYLE TEST / PLACEHOLDER NUMBERS, NOT REAL DATA"},
+    {"id": "end", "type": "end_card", "start": 34.0, "end": 38.0}
+  ]
+}

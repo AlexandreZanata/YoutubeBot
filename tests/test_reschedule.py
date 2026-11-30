@@ -28,6 +28,7 @@ class ChannelSlotPolicyTests(unittest.TestCase):
             "bathylora": ((21,), 2),
             "midnight-tales": ((21,), 2),
             "whispers-from-heaven": ((8, 22), 1),
+            "nine-dollar-popcorn": ((21,), 2),
         }
         for slug, (slots, interval) in expected.items():
             channel = channels.get(slug)

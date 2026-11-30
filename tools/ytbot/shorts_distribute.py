@@ -8,7 +8,7 @@ import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from . import config, logic
+from . import channels, config, logic
 from .distribute import log
 
 SHORTS_CHANNELS = {
@@ -22,6 +22,7 @@ SHORTS_CHANNELS = {
     "midnight-tales": {"command": "faith-shorts", "extra": []},
     "sepia-atlas": {"command": "faith-shorts", "extra": []},
     "bathylora": {"command": "faith-shorts", "extra": []},
+    "nine-dollar-popcorn": {"command": "faith-shorts", "extra": []},
 }
 
 
@@ -73,8 +74,10 @@ def plan_distribution(count: int, now: datetime | None = None) -> dict[str, int]
     from .faith_shorts import queued_topics
 
     now = now or datetime.now()
-    queue_ends = {slug: last_scheduled(slug, now) for slug in SHORTS_CHANNELS}
-    capacity = {slug: len(queued_topics(slug, shorts_root(slug))) for slug in SHORTS_CHANNELS}
+    # Storyboard channels cut their Shorts from each long video; never auto-generate them.
+    automatic = [slug for slug in SHORTS_CHANNELS if slug not in channels.STORYBOARD_CHANNELS]
+    queue_ends = {slug: last_scheduled(slug, now) for slug in automatic}
+    capacity = {slug: len(queued_topics(slug, shorts_root(slug))) for slug in automatic}
     log("shorts queue ends: " + ", ".join(
         f"{slug}={logic.slot_label(slot) if slot else 'empty'}" for slug, slot in queue_ends.items()))
     return allocate_by_date(count, queue_ends, capacity, now)
@@ -123,7 +126,7 @@ def run_distribution(
         except Exception as error:
             log(f"comments check warning: {error}")
     for slug in SHORTS_CHANNELS:
-        amount = plan[slug]
+        amount = plan.get(slug, 0)
         if not amount:
             continue
         if visual_mode == "ai-video" and slug in ("sepia-atlas", "bathylora"):

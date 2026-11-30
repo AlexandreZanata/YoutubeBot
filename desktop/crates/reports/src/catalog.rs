@@ -84,6 +84,13 @@ pub const CHANNELS: &[ChannelInfo] = &[
         channel_id: "UCxuhkOi4CDDStvQFpRGsoXA",
         has_shorts: true,
     },
+    ChannelInfo {
+        slug: "nine-dollar-popcorn",
+        name: "Nine Dollar Popcorn",
+        handle: "@NineDollarPopcorn",
+        channel_id: "UC66uwKFxDZX6iSTHucYW0QQ",
+        has_shorts: true,
+    },
 ];
 
 pub fn find(slug: &str) -> Option<&'static ChannelInfo> {

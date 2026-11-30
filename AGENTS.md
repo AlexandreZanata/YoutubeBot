@@ -21,7 +21,7 @@ English in code, comments, documentation and commits; user-facing UI may use Por
 - `tools/ytbot` keeps channel prompts, deduplication, resumable stage records and sequential
   upload/scheduling. Existing profiles are `fallem-prince`, `whispers-from-heaven`, `zaflas`,
   `infinite-random-worlds`, `vocal-pages`, `zanata`, `reflection`, `midnight-tales`,
-  `sepia-atlas` and `bathylora`.
+  `sepia-atlas`, `bathylora` and `nine-dollar-popcorn`.
   Whispers uses 2,400 to 2,800 words (15 to 17 minutes), Sacred Brown Engraving thumbnails,
   brown stippling background and the metadata/tag patterns in
   [its channel profile](docs/channels/whispers-from-heaven.md). Zaflas uses Brazilian
@@ -72,6 +72,14 @@ English in code, comments, documentation and commits; user-facing UI may use Por
   quick finish and a free per-episode thumbnail style. Stories target 4,500 to 6,000 words
   (32 to 43 minutes) with a unique world each. See
   [its channel profile](docs/channels/infinite-random-worlds.md).
+- Nine Dollar Popcorn (`@NineDollarPopcorn`, `UC66uwKFxDZX6iSTHucYW0QQ`) is English-only,
+  American English: the hidden economics of one everyday thing per video, 12 to 18 minutes
+  (1,900 to 2,900 words), one long video every two days at 21:00, **Receipt Noir** identity (Ink
+  `#0F1113`, Butter `#F5C542`, Ticket Red `#C8322B`, Cream `#F3E9D2`, Ledger Green `#2FA36B`) and
+  the striped `$9` bucket. Every figure comes from the episode's fact ledger, every word and
+  number on screen is drawn by code, and it never gives financial advice. It shares the Google
+  account and the `infinite` upload profile with Infinite Random Worlds: switch the brand
+  channel, never sign out. See [its channel profile](docs/channels/nine-dollar-popcorn.md).
 - Require an explicit channel. Verify its YouTube channel ID before mutating Studio.
   When the owner names a channel by theme ("fundo do mar", "canal de documentário"), resolve it
   through [channel nicknames](docs/CHANNEL-ALIAS.md) and never guess between two channels.
@@ -123,6 +131,22 @@ The service CLI is typed and bounded. Never expose a general shell, arbitrary su
 arguments or account secrets to ZaturoBot. Real generation/upload/Google consent tests
 are opt-in; CI uses fixtures. Read [accounts](docs/ACCOUNTS.md), [service](docs/SERVICE.md)
 and [migration](docs/MIGRATION.md) for those operations.
+
+## Storyboard channels (owner request 2026-11-30)
+
+Nine Dollar Popcorn is only produced scene by scene with `scripts/nine_dollar_popcorn/`
+(`build_art.py`, `build_audio.py`, `build_episode.py`, `narrate_gemini.py`, `render_storyboard.py`,
+`upload_run.py`): a fact ledger, a sentence-by-sentence narration, a storyboard timed by those
+sentences, and the channel's own art and sound library. Narration shares its sentences between
+the owner's two Gemini sessions (the `vocal` profile and the Shorts engine's `google-flow`
+profile) at a gentle pace; a Google robot check, sign-in page or first-use notice opens one
+visible window for the owner and stops that profile. `batch` and `run` refuse the channel and
+`distribute` and `distribute-shorts` skip it (`channels.STORYBOARD_CHANNELS`); never publish a
+still image with subtitles as its long video. Never show or say a figure that is not in
+`facts.json`, never let an image model draw text or numbers, and never upload without the
+owner's approval. Start at [its exact pipeline](docs/channels/nine-dollar-popcorn-pipeline.md),
+then the [creative playbook](docs/channels/nine-dollar-popcorn-playbook.md) and the
+[storyboard and library contract](docs/channels/nine-dollar-popcorn-storyboard.md).
 
 ## Documentary channels (strict, owner decision 2026-11-20)
 
@@ -206,6 +230,9 @@ minute episode. The approved Gemini read-aloud voice is fixed: never re-measure 
 same voice until the owner asks. If Gemini errors or times out, that Short falls back to ChatGPT
 web automatically (script, background and narration), so the batch never stops. The engine is
 selected with `faith-shorts --engine gemini` and `distribute-shorts` passes it automatically.
+One long-form exception was approved by the owner on 2026-11-30: Nine Dollar Popcorn narrates
+sentence by sentence (`scripts/nine_dollar_popcorn/narrate_gemini.py`), one short message per
+sentence, which the long-text refusal does not affect.
 
 ## Shorts
 
@@ -222,7 +249,8 @@ different, already-published long video of the same channel in Studio's Related 
 style, topic queue and slot hours: Zaflas
 09:00/18:00, reflection 08:00/20:00, Whispers 09:00/21:00, zanata 09:00, Fallem Prince 21:00,
 Infinite Random Worlds 09:00, Vocal Pages 21:00, Midnight Tales one every two days at 09:00,
-Sepia Atlas 21:00 and Bathylora 21:00.
+Sepia Atlas 21:00, Bathylora 21:00 and Nine Dollar Popcorn 12:00 (cut from its long videos,
+never auto-distributed).
 The Zaflas `shorts` command remains for legacy batches; new Shorts go through `faith-shorts`.
 Generation uses the legacy ChatGPT profile and only the upload touches the channel profile. Do
 not route Shorts through the long-form batch. See [Shorts](docs/SHORTS.md).
