@@ -161,6 +161,43 @@ class NarrationAssemblyTests(unittest.TestCase):
 
 
 @unittest.skipUnless(HAS_DEPS, "skia-python, scipy, numpy and fonttools are required")
+class NarrationTakeTests(unittest.TestCase):
+    def tone(self, path, pitch, seconds=1.0, level=0.4):
+        import numpy as np
+        from scipy.io import wavfile
+
+        rate = narrate_gemini.SR
+        t = np.arange(int(rate * seconds)) / rate
+        wave = sum(np.sin(2 * np.pi * pitch * harmonic * t) / harmonic for harmonic in range(1, 6))
+        wavfile.write(path, rate, (wave / abs(wave).max() * level * 32767).astype("int16"))
+
+    def test_takes_follow_their_words_when_sentences_are_renumbered(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            for name, reply in (("s001", "O Gemini disse\n\nFirst line."), ("s002", "Second... line."),
+                                ("s003", "Sorry, something went wrong. Please try your request again.")):
+                (folder / f"{name}.txt").write_text(reply + "\n")
+                self.tone(folder / f"{name}.wav", 150)
+            script = {"sentences": [{"id": "s001", "text": "A new opening."},
+                                    {"id": "s002", "text": "First line."},
+                                    {"id": "s003", "text": "Second line.", "say": "Second... line."}]}
+            narrate_gemini.adopt_existing(script, folder)
+            self.assertEqual(sorted(p.name for p in folder.glob("*.wav")), ["s002.wav", "s003.wav"])
+            self.assertEqual(narrate_gemini.clean((folder / "s002.txt").read_text()), "First line.")
+            self.assertFalse((folder / "s001.wav").exists())      # the error take is gone, not reused
+
+    def test_a_different_voice_is_told_apart_from_the_approved_one(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            self.tone(folder / "approved.wav", 134)
+            self.tone(folder / "again.wav", 134)
+            self.tone(folder / "other.wav", 205)
+            approved = narrate_gemini.fingerprint(folder / "approved.wav")
+            self.assertTrue(narrate_gemini.same_voice(approved, narrate_gemini.fingerprint(folder / "again.wav"))[0])
+            self.assertFalse(narrate_gemini.same_voice(approved, narrate_gemini.fingerprint(folder / "other.wav"))[0])
+
+
+@unittest.skipUnless(HAS_DEPS, "skia-python, scipy, numpy and fonttools are required")
 class LibraryTests(unittest.TestCase):
     def test_every_prop_has_a_category_and_a_meaning(self):
         self.assertGreaterEqual(len(PROPS), 70)

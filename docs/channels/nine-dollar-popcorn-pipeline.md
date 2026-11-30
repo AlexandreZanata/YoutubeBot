@@ -165,9 +165,14 @@ Write `$RUN/storyboard.json`. Each scene names the sentences it covers, so its s
 come from `timeline.json`. Choose scene types with the playbook's scene grammar.
 
 ```bash
+python3 $KIT/preview.py $RUN                      # one late frame of every scene -> $RUN/qc/sheet-*.png
 python3 $KIT/render_storyboard.py validate $RUN/storyboard.json --facts $RUN/facts.json
 python3 $KIT/render_storyboard.py frame $RUN/storyboard.json --at 42.0 --out $RUN/qc/frame-42.png
 ```
+
+`preview.py` works before the narration exists (it estimates the timing from the script), so
+run it as soon as the episode file is written, look at every sheet, and fix the pictures before
+recording anything. Run it again after the narration for the real timing.
 
 Gate: validation passes with `--facts`; no scene is longer than 12 seconds; you have looked at
 one frame of every scene type used and at every scene that shows a number.
@@ -235,6 +240,36 @@ uploaded once, then details, thumbnail, "not made for kids", checks, end screen 
 follow [upload recovery](../UPLOAD-RECOVERY.md). A run whose `upload.json` already has a video
 id is never uploaded again: the command only completes its schedule. Never retry an uncertain
 upload blindly; read `upload.json` and Studio first.
+
+## What episode 1 taught
+
+Episode 1 ("Why Movie Popcorn Costs Almost as Much as the Ticket", 98 scenes, 149 sentences,
+9:16) is the worked example. Its run folder holds the files to copy from: `episode.py` (scenes,
+sentences and cues in one place), `facts.json` (40 entries) and `make_metadata.py` (chapters and
+sources from the storyboard).
+
+- **Length.** The approved voice reads about 20 characters a second, faster than a human
+  narrator. 1,680 words came to 9 minutes. Aim for 1,700 to 2,300 words (9 to 12 minutes) and
+  never under 1,500, so the video clears 8 minutes with room to spare. Never pad to get there:
+  add a sourced beat.
+- **Research first, in parallel.** Three research agents with narrow briefs (company filings;
+  the explanation and the reporting; history and the newest twist) returned in 6 to 14 minutes.
+  Then re-open every headline figure yourself on the source page. One figure in episode 1 sat
+  behind a paywall and could not be re-read; its ledger entry says so.
+- **Derived numbers.** A calculation is allowed only from two ledger entries, with the
+  arithmetic written in the claim and "our arithmetic" in the source bar.
+- **Quotes.** Put a short quote on screen only from a public filing or a government page.
+  Paraphrase articles and name the outlet.
+- **Cues.** Give every chart, list, flow, comparison and big number a `cue`. Check every cue
+  word really is in its sentence; a missing word silently falls back to the sentence start.
+- **Scene length.** Keep a still scene under about 24 words. Split a long sentence into two
+  sentences and two scenes rather than letting one frame sit.
+- **Takes.** Three takes of the first run were Gemini error messages and one was cut off. The
+  narrator now rejects them, but still read its summary: every sentence must report `ok`.
+- **End screen.** End with the `end_card` scene carrying the sign-off and a second `end_card`
+  with `"hold": 12, "transition": "cut", "auto_sfx": false`, so the end screen has room.
+- **Review sheet.** Before narrating, render one late frame of every scene with an estimated
+  timeline and look at all of them. Clipped labels and empty charts are cheap to fix then.
 
 ## Troubleshooting
 

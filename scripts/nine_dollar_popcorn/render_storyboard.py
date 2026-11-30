@@ -473,7 +473,8 @@ def sfx_statement(scene, length):
 
 
 def draw_end_card(canvas, kit, scene, t, length):
-    kit.picture(canvas, "art/cards/end_card.png", 960, 540, 1920, 1080, alpha=ease_out(progress(t, 0, 0.5)))
+    shown = 1.0 if scene.get("transition") == "cut" else ease_out(progress(t, 0, 0.5))
+    kit.picture(canvas, "art/cards/end_card.png", 960, 540, 1920, 1080, alpha=shown)
 
 
 def sfx_end_card(scene, length):
