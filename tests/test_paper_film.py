@@ -362,6 +362,16 @@ class NarrationTest(unittest.TestCase):
         self.assertEqual([(entry["id"], entry["pause_after"]) for entry in script["sentences"]],
                          [("p000s00", 0.3), ("p000s01", 0.7), ("p001s00", 0.7)])
 
+    def test_quoted_speech_matches_however_gemini_writes_its_quotation_marks(self):
+        from tools.ytbot import sentence_voice
+
+        sentence = "Jesus said to the sea, \u201cPeace, be still.\u201d"
+        for reply in ('Jesus said to the sea, "Peace, be still."',            # straightened
+                      "Jesus said to the sea, Peace, be still.",              # dropped, as it is asked to
+                      "Gemini said\n\u201cJesus said to the sea, \u201cPeace, be still.\u201d\u201d"):    # wrapped again
+            self.assertEqual(sentence_voice.comparable(reply), sentence_voice.comparable(sentence), reply)
+        self.assertNotEqual(sentence_voice.comparable("Jesus spoke to the sea."), sentence_voice.comparable(sentence))
+
     def recording_gemini(self, recorded, blocked=frozenset()):
         """Stands in for the two Gemini sessions: half a second of tone per sentence it is asked for."""
         from tools.ytbot import sentence_voice

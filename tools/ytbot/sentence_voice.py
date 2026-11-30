@@ -109,17 +109,31 @@ def clean(reply: str) -> str:
     return " ".join(reply.replace("O Gemini disse", "").replace("Gemini said", "").split()).strip("\"\u201c\u201d ")
 
 
+_FLAT = str.maketrans({"\u201c": '"', "\u201d": '"', "\u2018": "'", "\u2019": "'", "\u2013": "-", "\u2014": "-",
+                       "\u2026": "..."})
+
+
+def comparable(text: str) -> str:
+    """What must match between a sentence and Gemini's reply.
+
+    Gemini curls, straightens, adds or drops quotation marks and dashes, so those are flattened and double
+    quotation marks are left out on both sides. A sentence that ends in quoted speech used to be refused
+    every time, because only the reply lost its closing mark.
+    """
+    return " ".join(clean(text).translate(_FLAT).replace('"', "").split())
+
+
 def adopt_existing(script: dict, folder: Path) -> None:
     """Sentence ids shift when a script is edited. Keep every take whose words are unchanged,
     under its new id, and drop the rest (including any take that is not the sentence at all)."""
     kept: dict[str, list[Path]] = {}
     for note in sorted(folder.glob("*.txt")):
         if note.with_suffix(".wav").is_file():
-            kept.setdefault(clean(note.read_text(encoding="utf-8")), []).append(note)
+            kept.setdefault(comparable(note.read_text(encoding="utf-8")), []).append(note)
     staging = folder / "adopted"
     staging.mkdir(exist_ok=True)
     for sentence in script["sentences"]:
-        matches = kept.get(" ".join(spoken_text(sentence).split()), [])
+        matches = kept.get(comparable(spoken_text(sentence)), [])
         if matches:
             note = matches.pop(0)
             note.rename(staging / f"{sentence['id']}.txt")
@@ -182,7 +196,7 @@ async def take(page, sentence: dict, folder: Path) -> Path:
     await page.keyboard.press("Enter")
     reply = await last_reply(page, replies)
     for _ in range(12):                       # a slow answer can look finished halfway through
-        if clean(reply) == " ".join(spoken.split()):
+        if comparable(reply) == comparable(spoken):
             break
         await page.wait_for_timeout(1500)
         reply = (await page.locator("model-response").last.inner_text()).strip()
