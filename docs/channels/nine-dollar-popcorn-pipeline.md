@@ -98,7 +98,8 @@ Each sentence carries its delivery in `say` and the silence after it in `pause`.
 PYTHONPATH=. python3 $KIT/narrate_gemini.py $RUN/narration.json
 ```
 
-It opens Gemini tabs in the owner's two signed-in Gemini sessions (`--profiles vocal,google-flow`
+The engine is `tools/ytbot/sentence_voice.py`, shared with the paper films. It opens Gemini tabs in the
+owner's two signed-in Gemini sessions (`--profiles vocal,google-flow`
 by default: the `vocal` bot profile, which holds the Gemini Pro account, and the Shorts engine's
 own profile). They share the sentences, so neither carries the whole load. Each sentence is one
 message; the audio of "Listen" is taken from the page as a file; the result is `voice/<id>.wav`,
@@ -111,7 +112,7 @@ Both profiles must speak with the voice the owner approved. Check it once whenev
 added or its Google account changes, never per episode:
 
 ```bash
-PYTHONPATH=. python3 $KIT/narrate_gemini.py --check-voice $RUN/narration.json
+PYTHONPATH=. python3 $KIT/narrate_gemini.py --check-voice
 ```
 
 It records one fixed line in each profile and compares it with the approved reference in

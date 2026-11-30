@@ -230,9 +230,11 @@ minute episode. The approved Gemini read-aloud voice is fixed: never re-measure 
 same voice until the owner asks. If Gemini errors or times out, that Short falls back to ChatGPT
 web automatically (script, background and narration), so the batch never stops. The engine is
 selected with `faith-shorts --engine gemini` and `distribute-shorts` passes it automatically.
-One long-form exception was approved by the owner on 2026-11-30: Nine Dollar Popcorn narrates
-sentence by sentence (`scripts/nine_dollar_popcorn/narrate_gemini.py`), one short message per
-sentence, which the long-text refusal does not affect.
+The owner approved sentence-by-sentence Gemini narration on 2026-11-30 for Nine Dollar Popcorn
+(`scripts/nine_dollar_popcorn/narrate_gemini.py`) and for the Paper Diorama films of Whispers From
+Heaven, Shorts and long (`python3 -m tools.paper_film voice ... --read-aloud`): one short message
+per sentence through `tools/ytbot/sentence_voice.py`, which the long-text refusal does not affect.
+The batch long videos of every channel still keep ChatGPT Read aloud.
 
 ## Shorts
 
@@ -338,8 +340,12 @@ vertical Shorts, in the style of *The Shepherds of Bethlehem* (Whispers From Hea
 renders the sets, a multiplane camera moves through the layers, and the music, ambience and effects are
 computed by the library, so they carry no third-party rights. Use it when the owner asks for a mini-film, a
 "paper" film or Shorts in this style. It only writes video files under `.local/paper_film/` and the path you
-give it; it never uploads, and uploading still follows the channel rules above. `voice --read-aloud` captures
-the narration with the channel's approved voice (ChatGPT Read aloud for long films, Gemini for Shorts).
+give it; it never uploads, and uploading still follows the channel rules above. `voice --read-aloud` records
+the narration for Shorts and long films the same way (owner decision 2026-11-30): Gemini reads the script one
+sentence at a time in the owner's two Gemini sessions and `tools/ytbot/sentence_voice.py` joins the takes, at
+its gentle default pace. A Google robot check, sign-in page or first-use notice opens one visible window for
+the owner and stops that profile; never answer it, never raise the pace, and never cut a sentence because its
+take is missing. `--engine gemini` and `--engine chatgpt` remain only for a film that must match an older one.
 
 Follow [the step-by-step guide](docs/paper-film/README.md) and [the art direction](docs/paper-film/ART-DIRECTION.md)
 literally. Build a film from the 178 ready-made Bible moments in [STORIES.md](docs/paper-film/STORIES.md), the

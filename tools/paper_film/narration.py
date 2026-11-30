@@ -25,6 +25,21 @@ def paragraphs_of(script):
     return [line.strip() for line in script.strip().split("\n") if line.strip()]
 
 
+def sentences_of(paragraph):
+    """The sentences of one paragraph, each keeping its closing quote. An ellipsis or a stop that is
+    followed by a lower-case word is a pause inside the sentence, not its end."""
+    pieces = [piece.strip() for piece in re.findall(r".+?(?:[.!?]+[\"'”’)\]]*(?=\s|$)|$)", paragraph.strip())
+              if piece.strip()]
+    sentences = []
+    for piece in pieces:
+        first = next((char for char in piece if char.isalpha()), "")
+        if sentences and first and first.islower():
+            sentences[-1] += " " + piece
+        else:
+            sentences.append(piece)
+    return sentences
+
+
 def prepare(project, audio, script):
     """Copy the script and convert the narration to the working WAV (48 kHz mono)."""
     folder = project.work / "narration"
@@ -153,13 +168,17 @@ def time(project, log=print):
 def read_aloud(project, script, engine=None, log=print):
     """Capture the narration with the owner's approved voice. Generation only: nothing is uploaded.
 
-    ``gemini`` is the Shorts voice (the Gemini app refuses long texts); ``chatgpt`` is the Read aloud voice of
-    every long video. Without ``engine`` a tall film uses Gemini and a wide film uses ChatGPT. A capture that
-    already exists is kept, so an interrupted run never starts the same Read aloud twice.
+    ``sentences`` is the default for Shorts and long films (owner decision 2026-11-30): Gemini reads the script
+    one sentence at a time in the owner's two Gemini sessions and the takes are joined, so the voice is the
+    same in every format, a sentence can be recorded again alone and no text is too long. ``gemini`` (the whole
+    Short in one Read aloud) and ``chatgpt`` (the earlier long-film voice) remain for a film that must match an
+    older one. A take or capture that already exists is kept, so an interrupted run never records twice.
     """
-    engine = engine or ("gemini" if project.format == "tall" else "chatgpt")
+    engine = engine or project.film.get("voice", {}).get("engine") or "sentences"
     folder = project.work / "narration"
     folder.mkdir(parents=True, exist_ok=True)
+    if engine == "sentences":
+        return _read_aloud_sentences(project, paragraphs_of(Path(script).read_text(encoding="utf-8")), folder, log)
     for name in ("narration.aac", "narration.webm"):
         if (folder / name).is_file() and (folder / name).stat().st_size > 10000:
             log(f"narration already captured ({folder / name}); keeping it")
@@ -170,6 +189,52 @@ def read_aloud(project, script, engine=None, log=print):
 
         return gemini.read_aloud(" ".join(paragraphs), folder / "narration.aac")
     return _read_aloud_chatgpt(project, paragraphs, folder, log)
+
+
+def narration_script(paragraphs, sentence_gap=0.32, paragraph_gap=0.6):
+    """The script as one entry per sentence, with the silence that follows each one."""
+    entries = []
+    for p, paragraph in enumerate(paragraphs):
+        pieces = sentences_of(paragraph)
+        for k, text in enumerate(pieces):
+            entries.append({"id": f"p{p:03d}s{k:02d}", "text": text,
+                            "pause_after": paragraph_gap if k == len(pieces) - 1 else sentence_gap})
+    return {"lead_in": 0.1, "pause": sentence_gap, "tail": 0.25, "sentences": entries}
+
+
+def _read_aloud_sentences(project, paragraphs, folder, log):
+    """One Gemini take per sentence, shared between the owner's two Gemini sessions, then joined.
+
+    The film file may tune it: ``"voice": {"profiles": ["vocal", "google-flow"], "tabs": 2, "pause": 10,
+    "sentence_gap": 0.32, "paragraph_gap": 0.6}``. The gaps are the narrator's own short breaths; the film's
+    ``"pauses"`` still add the breathing room between paragraphs afterwards. If Google shows a robot check on a
+    profile, the engine stops that profile, opens one visible window on it for the owner and goes on with the
+    other; this function raises when sentences are still missing so that nothing is timed on a partial voice.
+    """
+    from tools.ytbot import sentence_voice
+
+    settings = project.film.get("voice", {})
+    script = narration_script(paragraphs, float(settings.get("sentence_gap", 0.32)),
+                              float(settings.get("paragraph_gap", 0.6)))
+    (folder / "sentences.json").write_text(json.dumps(script, indent=1, ensure_ascii=False), encoding="utf-8")
+    takes = folder / "voice"
+    takes.mkdir(exist_ok=True)
+    sentence_voice.adopt_existing(script, takes)        # takes follow their words when the script is edited
+    missing = [s for s in script["sentences"] if not (takes / f"{s['id']}.wav").is_file()]
+    if missing:
+        profiles = list(settings.get("profiles") or sentence_voice.DEFAULT_PROFILES.split(","))
+        log(f"recording {len(missing)} of {len(script['sentences'])} sentences with Gemini ({', '.join(profiles)})")
+        _, blocked = sentence_voice.generate(missing, takes, int(settings.get("tabs", 2)), profiles,
+                                             float(settings.get("pause", 10.0)))
+        left = [s["id"] for s in script["sentences"] if not (takes / f"{s['id']}.wav").is_file()]
+        if left:
+            reason = (f"Google's robot check stopped {', '.join(sorted(blocked))}: a visible window is open for the "
+                      "owner to clear it. " if blocked else "")
+            raise RuntimeError(f"{reason}{len(left)} sentence(s) still have no voice ({', '.join(left[:6])}...). "
+                               "The takes already made are kept; run the same command again.")
+    result = sentence_voice.assemble(script, takes, folder)
+    log(f"voice joined from {len(result['sentences'])} sentence takes: {result['duration']:.1f}s")
+    return folder / "narration.wav"
 
 
 def _read_aloud_chatgpt(project, paragraphs, folder, log):

@@ -27,7 +27,8 @@ algorithms are preserved; new account/adapter modules compose them.
 - `scripts/nine_dollar_popcorn/`: the Nine Dollar Popcorn storyboard kit, independent of the batch:
   `kit.py`/`props_*.py`/`build_art.py` (Receipt Noir vector props, backgrounds and cards),
   `build_audio.py` (synthesized effects and music beds), `build_episode.py` (one episode file to
-  aligned narration and storyboard), `narrate_gemini.py` (sentence-by-sentence Gemini narration
+  aligned narration and storyboard), `narrate_gemini.py` (command over `tools/ytbot/sentence_voice.py`,
+  the shared engine that `tools/paper_film` also uses: sentence-by-sentence Gemini narration
   shared between two profiles, with a timeline), `render_storyboard.py` (validated scene
   storyboard to video, thumbnail, Shorts frame) and `upload_run.py` (owner-approved upload and
   schedule through the bot's own path). Its built library is private state under
