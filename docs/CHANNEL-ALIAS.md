@@ -15,6 +15,7 @@ The slug in parentheses is the only value the bot accepts for `--channel`.
 | "mundos", "ficção" | Infinite Random Worlds (`infinite-random-worlds`) |
 | "páginas", "ensaios", "vocal" | Vocal Pages (`vocal-pages`) |
 | "reflexão", "reflection", "bíblia" | the word of reflection (`reflection`) |
+| "pipoca", "popcorn", "canal de preços", "canal de economia", "canal do dinheiro" | Nine Dollar Popcorn (`nine-dollar-popcorn`) |
 
 Rules:
 - A nickname never changes the channel's language, cadence or visual identity.

@@ -94,5 +94,38 @@ class BrowserImageOptionsTests(unittest.TestCase):
         self.assertTrue(parser.parse_args(run.call_args.args[0][3:]).browser_images)
 
 
+class StoryboardChannelTests(unittest.TestCase):
+    def test_storyboard_channels_never_enter_the_water_fill(self):
+        from tools.ytbot import channels
+
+        self.assertIn("nine-dollar-popcorn", channels.STORYBOARD_CHANNELS)
+        for slug in channels.STORYBOARD_CHANNELS:
+            self.assertNotIn(slug, distribute.audit())
+            self.assertNotIn(slug, distribute.audit_dates())
+
+    def test_batch_refuses_storyboard_channels(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        from tools.ytbot import batch, config
+
+        fake = SimpleNamespace(slug="nine-dollar-popcorn")
+        with patch.object(config, "CHANNEL", fake):
+            with self.assertRaisesRegex(RuntimeError, "storyboard"):
+                batch.run_batch(1)
+
+    def test_shorts_distribution_skips_storyboard_channels(self):
+        from unittest.mock import patch
+
+        with patch.object(shorts_distribute, "last_scheduled", return_value=None), \
+                patch("tools.ytbot.faith_shorts.queued_topics", return_value=["a", "b", "c"]):
+            plan = shorts_distribute.plan_distribution(3)
+        self.assertIn("vocal-pages", plan)
+        self.assertNotIn("nine-dollar-popcorn", plan)
+
+    def test_upload_goes_through_the_shared_infinite_profile(self):
+        self.assertEqual(distribute.UPLOAD_ACCOUNTS["nine-dollar-popcorn"], "infinite")
+
+
 if __name__ == "__main__":
     unittest.main()

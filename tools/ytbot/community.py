@@ -277,6 +277,8 @@ ART_STYLES = {
     "vocal-pages": "dark navy and warm gold, contemplative cinematic still life",
     "zanata": "cinematic black and amber, restrained and bookish",
     "reflection": "full-bleed cinematic biblical scene with warm golden light",
+    "nine-dollar-popcorn": ("flat vector illustration on a near-black stage, butter yellow, "
+                            "ticket red and cream, one everyday object as the subject"),
 }
 
 

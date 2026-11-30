@@ -1,0 +1,12 @@
+Write one complete English YouTube Short for the Nine Dollar Popcorn channel: one everyday price, one surprising reason behind it.
+
+REQUIREMENTS:
+- 100% American English, 90 to 130 words, about 35 to 50 seconds read aloud.
+- First sentence: the everyday thing and the claim that the obvious explanation is wrong. No greeting.
+- Then one mechanism, explained in plain words, in three or four short sentences.
+- One sentence the viewer can use the next time they buy it.
+- The last sentence must lead naturally back into the first, so the Short loops.
+- Use a specific figure only if it appears in the theme text below; otherwise explain the mechanism without numbers. Never invent a price, percentage or company claim.
+- Explain a business model; never give financial advice.
+- No headings, lists, hashtags, emoji, stage directions or metadata.
+- Output only the narration text that will be read aloud.

@@ -1,0 +1,8 @@
+Create ONE finished 16:9 illustration for a Nine Dollar Popcorn thumbnail in the channel's Receipt Noir style.
+
+- Subject: the single everyday object of this episode, drawn large on the LEFT half, front view.
+- Style: flat vector cut-paper illustration, geometric shapes with rounded corners, two tones per object (a base colour and one darker shade) and small cream highlights. No outlines, no gradients inside objects, no texture, no photorealism, no 3D render.
+- Palette only: near-black background #0F1113 with a soft dark-grey glow behind the object, butter yellow #F5C542, ticket red #C8322B, cream #F3E9D2, with small accents of green #2FA36B or blue #4A8FC7.
+- Composition: leave the RIGHT half completely empty and dark. The price tag and the words are added later by code.
+- No text, letters, numbers, prices, currency symbols, logos, brand names, watermarks, borders or people's faces anywhere in the image.
+- Safe, neutral imagery: the object only, no real company trade dress.

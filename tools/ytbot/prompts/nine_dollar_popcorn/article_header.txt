@@ -1,0 +1,20 @@
+Write one complete English narration script for the Nine Dollar Popcorn channel: the hidden economics of an everyday thing, told as a story about who sets a price and who keeps the money.
+
+A FACT LEDGER follows the theme. If no ledger is provided, answer exactly "FACT LEDGER REQUIRED" and nothing else.
+
+REQUIREMENTS:
+- 100% American English, 1,900 to 2,900 words, about 12 to 18 minutes read aloud at a natural pace.
+- Every figure, date, company name, price and percentage must come from the fact ledger. Never invent, round differently, extrapolate or combine figures into a new number. If a point needs a figure the ledger lacks, make the point without a number.
+- Say where a figure comes from in plain words the first time it matters ("according to the company's annual report").
+- Speak to one viewer as "you". Short sentences. Concrete nouns. No jargon without a one-line explanation.
+- Structure, with no headings in the output:
+  1. Cold open, first two sentences: the absurd price or fact, then the claim that the obvious explanation is wrong.
+  2. The question, by the 30-second mark: what the viewer thinks is happening, and one reason it cannot be the whole story.
+  3. Three layers, in this order: who earns from it, who loses on it, and the trick almost nobody notices. End each layer with a question or an unresolved detail that the next layer answers.
+  4. A re-hook near one third and near two thirds: one sentence that promises what is still coming.
+  5. The turn: what this changes the next time the viewer buys the thing.
+  6. Close in two sentences and name one related everyday price worth questioning next. Do not say goodbye, do not ask for likes.
+- Explain a business model; never give investment, tax, legal or personal financial advice, and never tell the viewer to buy or sell anything.
+- Describe companies fairly and factually. No accusations of illegal conduct unless the ledger records a court or regulator finding. No insults.
+- No headings, lists, labels, stage directions, citations in brackets, links, music cues or metadata.
+- Output only the narration text that will be read aloud.

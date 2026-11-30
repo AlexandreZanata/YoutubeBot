@@ -27,6 +27,10 @@ class Channel:
 
 
 DOCUMENTARY_CHANNELS = ("sepia-atlas", "bathylora")
+# Long videos are scene-by-scene storyboards rendered by the channel's own kit
+# (scripts/nine_dollar_popcorn). The still-background batch never produces them and the
+# automatic distributions skip them; uploads, comments and explicit Shorts still work.
+STORYBOARD_CHANNELS = ("nine-dollar-popcorn",)
 
 CHANNELS = {
     "zaflas": Channel(
@@ -193,6 +197,24 @@ CHANNELS = {
             "minutes at a calm pace."
         ),
         slots=(8, 22),
+    ),
+    "nine-dollar-popcorn": Channel(
+        slug="nine-dollar-popcorn",
+        name="Nine Dollar Popcorn",
+        handle="@NineDollarPopcorn",
+        channel_id="UC66uwKFxDZX6iSTHucYW0QQ",
+        prompts="nine_dollar_popcorn",
+        background="black",
+        language="en",
+        min_article_chars=11000,
+        article_retry=(
+            "Target narration length: 1,900 to 2,900 English words, about 12 to 18 "
+            "minutes. Keep the same subject and structure, and use only figures that "
+            "appear in the fact ledger."
+        ),
+        max_article_chars=19000,
+        slots=(21,),
+        interval_days=2,
     ),
 }
 

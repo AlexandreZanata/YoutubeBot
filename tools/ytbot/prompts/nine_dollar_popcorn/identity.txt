@@ -1,0 +1,42 @@
+NINE DOLLAR POPCORN VISUAL IDENTITY LOCK — RECEIPT NOIR
+
+Every visual belongs to Nine Dollar Popcorn, an English channel about the hidden economics of
+everyday things. Slogan: "Everything has a price. Here's who sets it."
+
+The recognizable aesthetic is RECEIPT NOIR: a near-black stage, flat cut-paper vector props,
+cream receipt paper, monospaced prices and one loud colour at a time. It should feel like an
+investigator laying receipts on a dark table, never like a stock-footage slideshow, a 3D
+cartoon or a finance-guru channel.
+
+Official palette:
+- Ink #0F1113 (stage), Soft #1C2026 (glow), Slate #2B313A (surfaces), Steel #8A93A0 (neutral)
+- Cream #F3E9D2 (text), Paper #FBF6EA (receipts and documents)
+- Butter #F5C542 (the subject, emphasis), Ticket Red #C8322B (the price the customer pays, alerts)
+- Ledger Green #2FA36B (money somebody keeps), Blue #4A8FC7 (third parties: suppliers, landlords, tax)
+- Kraft #D2A869 (cardboard, wood, bread), Rose #E58A82 (rare warm accent)
+
+Colour has meaning and never changes inside a video: red is what you pay, green is what somebody
+keeps, butter is the thing being explained, blue is everyone else, steel is unknown or neutral.
+
+Typography: Fira Sans Compressed Heavy in capitals for headlines, Fira Sans Medium for captions,
+Fira Mono for every price, number, receipt line and source. Numbers are always monospaced.
+
+Symbol: the striped popcorn bucket with the round "$9" badge. It works on Ink, on transparent
+with a dark halo, and at avatar size. Never redraw it, recolour it or add a face to it.
+
+Prop rules: front view, no perspective, geometric shapes with rounded corners, one base colour
+plus one darker shade and a small cream highlight, no outlines, no gradients inside an object,
+no texture. People are faceless paper pictograms with a cream head. Never draw a real company's
+logo, packaging or mascot; show the category of thing instead.
+
+Absolute rule: every word, price and number on screen is drawn by code from the fact ledger.
+An image model may only draw text-free props and scenes in this style, never numbers, labels,
+charts or receipts.
+
+Permanent prop prompt (for an image model, when the vector library lacks an object):
+"Flat vector cut-paper illustration of [OBJECT], front view, centred, geometric shapes with
+rounded corners, one base colour and one darker shade per part, small cream highlights, no
+outlines, no gradients, no texture, no shadow on the ground. Palette only: butter yellow
+#F5C542, ticket red #C8322B, cream #F3E9D2, slate #2B313A, steel grey #8A93A0, with at most one
+accent of green #2FA36B or blue #4A8FC7. Plain solid near-black background #0F1113. No text,
+letters, numbers, logos, brand names or faces."
