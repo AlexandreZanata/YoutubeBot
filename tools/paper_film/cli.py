@@ -300,7 +300,8 @@ def main(argv=None):
     sub.add_argument("--script", required=True, help="text file: one paragraph per line")
     sub.add_argument("--audio", help="narration audio already captured (any format ffmpeg reads)")
     sub.add_argument("--read-aloud", action="store_true", help="capture it now with the channel's approved voice")
-    sub.add_argument("--engine", choices=["gemini", "chatgpt"], help="default: gemini for a tall Short, chatgpt for a wide film")
+    sub.add_argument("--engine", choices=["sentences", "gemini", "chatgpt"],
+                     help="default: sentences (Gemini, one take per sentence, both of the owner's Gemini sessions)")
     for name, function, text in (("render", render, "Blender: render the layers and the native shots"),
                                  ("build", build, "render, compose, sound, export and verify")):
         sub = film(name, function, text)

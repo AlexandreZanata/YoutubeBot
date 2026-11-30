@@ -353,6 +353,63 @@ class NarrationTest(unittest.TestCase):
     def test_paragraphs_ignore_blank_lines(self):
         self.assertEqual(narration.paragraphs_of("One.\n\n  Two.  \n\n"), ["One.", "Two."])
 
+    def test_sentences_keep_their_quotes_and_their_inner_pauses(self):
+        self.assertEqual(narration.sentences_of('He said, "Do not be afraid." And they went with haste.'),
+                         ['He said, "Do not be afraid."', "And they went with haste."])
+        self.assertEqual(narration.sentences_of("And suddenly... the sky was full of light. Glory to God!"),
+                         ["And suddenly... the sky was full of light.", "Glory to God!"])
+        script = narration.narration_script(["One. Two.", "Three."], sentence_gap=0.3, paragraph_gap=0.7)
+        self.assertEqual([(entry["id"], entry["pause_after"]) for entry in script["sentences"]],
+                         [("p000s00", 0.3), ("p000s01", 0.7), ("p001s00", 0.7)])
+
+    def recording_gemini(self, recorded, blocked=frozenset()):
+        """Stands in for the two Gemini sessions: half a second of tone per sentence it is asked for."""
+        from tools.ytbot import sentence_voice
+
+        def generate(sentences, folder, tabs, profiles, pause):
+            for sentence in ([] if blocked else sentences):
+                recorded.append(sentence["id"])
+                tone = np.sin(2 * np.pi * 140 * np.arange(sentence_voice.SR // 2) / sentence_voice.SR)
+                sentence_voice.write_wav(folder / f"{sentence['id']}.wav", sentence_voice.SR, (tone * 9000).astype("<i2"))
+                (folder / f"{sentence['id']}.txt").write_text(sentence["text"] + "\n", encoding="utf-8")
+            return [], set(blocked)
+        return generate
+
+    def test_the_voice_is_recorded_sentence_by_sentence_and_only_what_is_new(self):
+        from unittest.mock import patch
+
+        from tools.ytbot import sentence_voice
+
+        project = project_from({"slug": "voice-test", "title": "Voice", "format": "tall", "shots": []})
+        script = project.path.with_name("script.txt")
+        script.write_text("Peace. Be still.\nAnd the wind ceased.\n", encoding="utf-8")
+        recorded = []
+        with patch.object(sentence_voice, "generate", side_effect=self.recording_gemini(recorded)):
+            audio = narration.read_aloud(project, script, log=lambda *_: None)
+            self.assertEqual(recorded, ["p000s00", "p000s01", "p001s00"])
+            rate, samples = sentence_voice.read_wav(audio)
+            # 0.1 lead + three half-second takes + 0.32 + 0.6 + 0.6 of breath + 0.25 tail
+            self.assertAlmostEqual(len(samples) / rate, 3.37, places=2)
+            recorded.clear()
+            script.write_text("In the boat, they woke him.\nPeace. Be still.\nAnd the wind ceased.\n", encoding="utf-8")
+            narration.read_aloud(project, script, log=lambda *_: None)
+        self.assertEqual(recorded, ["p000s00"])            # the three earlier takes moved with their words
+        takes = sorted(path.stem for path in (project.work / "narration" / "voice").glob("*.wav"))
+        self.assertEqual(takes, ["p000s00", "p001s00", "p001s01", "p002s00"])
+
+    def test_a_robot_check_that_leaves_sentences_unrecorded_stops_before_timing(self):
+        from unittest.mock import patch
+
+        from tools.ytbot import sentence_voice
+
+        project = project_from({"slug": "voice-blocked", "title": "Voice", "format": "wide", "shots": []})
+        script = project.path.with_name("script.txt")
+        script.write_text("Peace. Be still.\n", encoding="utf-8")
+        with patch.object(sentence_voice, "generate", side_effect=self.recording_gemini([], blocked={"vocal"})):
+            with self.assertRaisesRegex(RuntimeError, "robot check stopped vocal"):
+                narration.read_aloud(project, script, log=lambda *_: None)
+        self.assertFalse((project.work / "narration" / "narration.wav").exists())
+
 
 class SoundTest(unittest.TestCase):
     def test_every_named_sound_is_finite_bounded_and_repeatable(self):

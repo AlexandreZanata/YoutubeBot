@@ -38,8 +38,8 @@ Every command takes the project file. Working files go to `.local/paper_film/<sl
 | # | Step | Command | You are done when |
 |---|------|---------|-------------------|
 | 1 | Write the narration | (text file, one paragraph per line) | the script reads well aloud and fits the length |
-| 2 | Capture the voice | see "The voice" below | you have one audio file of the whole script |
-| 3 | Time the voice | `voice FILM.py --script S.txt --audio A` | it reports 95% or more of the words heard |
+| 2 | Record the voice | `voice FILM.py --script S.txt --read-aloud` | every sentence reports `ok` and the takes are joined |
+| 3 | Time the voice | (same command, same run) | it reports 95% or more of the words heard |
 | 4 | Write the shot list | edit `FILM.py` | every paragraph has pictures |
 | 5 | Validate | `check FILM.py` | it prints "The project is valid." |
 | 6 | Look before rendering | `preview FILM.py` | you opened the contact sheet and every shot shows what it should |
@@ -68,19 +68,60 @@ reference in the description; do not invent miracles, words of Jesus or details 
 
 ### 2 and 3. The voice
 
-The voice is captured once and then never changed: no speed-up, no pitch change, no trimming of words. The tool
+The voice is recorded once and then never changed: no speed-up, no pitch change, no trimming of words. The tool
 only adds silence inside the narrator's own pauses (`"pauses"` in the project).
 
-- Shorts: the owner's approved Gemini read-aloud voice.
-  `python3 -m tools.paper_film voice FILM.py --script S.txt --read-aloud` captures and times it in one step
-  (it uses the signed-in Gemini profile of `tools/ytbot/gemini.py`; if the session is signed out, stop and
-  follow the [session contract](../SESSION-CONTRACT.md)).
-- Long videos: the channel's ChatGPT Read aloud voice, as for every long video.
-  `python3 -m tools.paper_film voice FILM.py --script S.txt --read-aloud` asks ChatGPT (legacy profile) to repeat
-  the script word for word, refuses to continue if the reply differs, captures Read aloud with the bot's
-  extension and times it. A capture that already exists is kept, never started twice. Run it from the main
-  checkout: the capture extension in the legacy browser is identified by that checkout's `dist/chrome` path, so
-  a git worktree cannot see the capture (capture there and pass the file with `--audio`).
+Shorts and long films use the same voice and the same method (owner decision, 2026-11-30): **Gemini reads the
+script one sentence at a time, in the owner's two Gemini sessions, and the takes are joined.**
+
+```bash
+python3 -m tools.paper_film voice FILM.py --script S.txt --read-aloud
+```
+
+What that one command does:
+
+1. Splits every paragraph of the script into sentences (a quotation keeps its closing quote; an ellipsis is a
+   pause inside the sentence, not its end).
+2. Sends each sentence as one message to Gemini and takes the audio of "Listen" from the page as a file. Nothing
+   is recorded from the sound card. The `vocal` bot profile and the Shorts engine's `google-flow` profile share
+   the sentences, two tabs each, ten seconds between sentences: about nine sentences a minute, so a Short takes
+   two or three minutes and a 200-sentence film about 25. Run it in the background and wait.
+3. Keeps a take only if Gemini's reply is exactly the sentence sent and the audio has a plausible pace.
+4. Joins the takes with the narrator's own short breaths (0.32 s after a sentence, 0.6 s after a paragraph) into
+   `narration/narration.wav`, with one static gain per take so every sentence sits at the same level.
+5. Times the voice word by word, as before.
+
+Working files are in `.local/paper_film/<slug>/narration/`: `sentences.json` (the script as it was sent),
+`voice/<id>.wav` (one take per sentence, `p003s01` is paragraph 3, sentence 1), `narration.wav` and
+`timeline.json`.
+
+Rules:
+
+- **Write the delivery into the script.** Gemini reads what is written: an ellipsis is a held pause, a comma is a
+  breath, a full stop ends the thought. Capitals are for names only. Do not add stage directions.
+- **Run it again after any edit.** A take follows its sentence by its words, so only new or changed sentences are
+  recorded; the rest are kept. A changed pause needs no recording at all.
+- **One sentence sounds wrong?** Change its punctuation (or delete `narration/voice/<id>.wav`) and run the same
+  command.
+- **Never raise the pace.** Six tabs with no pause tripped Google's robot check on 2026-11-30 after about 165
+  messages. If Google shows that check, a sign-in page or a first-use notice, the tool stops that profile, opens
+  one visible window on it for the owner, goes on with the other profile, and tells you if sentences are still
+  missing. Then stop and tell the owner; run the same command again after they close the window. Never click
+  through such a page and never retry in a loop.
+- **Both profiles must speak with the approved voice.** It was checked on 2026-11-30 and they are identical. Check
+  again only when a profile or its Google account changes:
+  `PYTHONPATH=. python3 scripts/nine_dollar_popcorn/narrate_gemini.py --check-voice`
+- **It works from a git worktree.** Unlike the ChatGPT capture, nothing here depends on the capture extension.
+
+The film file can tune the voice step with `"voice"`: `{"profiles": ["vocal", "google-flow"], "tabs": 2,
+"pause": 10, "sentence_gap": 0.32, "paragraph_gap": 0.6}`. Leave it out unless the owner asks.
+
+Two older ways remain for a film that must match an earlier one, chosen with `--engine`:
+
+- `--engine gemini`: the whole Short in one Gemini Read aloud (the Gemini app refuses long texts).
+- `--engine chatgpt`: the ChatGPT Read aloud voice of the first long film. Run it from the main checkout: the
+  capture extension in the legacy browser is identified by that checkout's `dist/chrome` path, so a git worktree
+  cannot see the capture (capture there and pass the file with `--audio`).
 - A narration you already have: `voice FILM.py --script S.txt --audio narration.aac`.
 
 `voice` prints how many script words it heard. Under 95% means the capture is cut short or is not this script:

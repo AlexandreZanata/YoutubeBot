@@ -181,6 +181,14 @@ Common tag families:
 8. Generate one Sacred Brown Engraving thumbnail; never attach a fixed face reference.
 9. Use the brown stippling background and keep the audio as the focus.
 
+## Paper Diorama films and Shorts
+
+The animated films of this channel (long 16:9 mini-films and vertical Shorts in lit cut paper) are made with
+`tools/paper_film`; follow [its guide](../paper-film/README.md). Since 2026-11-30 their narration, Shorts and
+long alike, is recorded sentence by sentence with Gemini in the owner's two Gemini sessions and joined
+(`python3 -m tools.paper_film voice FILM.py --script S.txt --read-aloud`), so every film has the same voice and
+a single sentence can be recorded again alone. The batch long videos above keep their ChatGPT Read aloud voice.
+
 ## Limits of this analysis
 
 Public transcripts were not available for offline reading. The content structure was inferred
