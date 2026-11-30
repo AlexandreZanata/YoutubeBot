@@ -116,7 +116,11 @@ never sign out. Generation stays in `legacy` (ChatGPT) and the Google Flow profi
 - 2026-11-30: bot profile, prompts, art library (72 props), sound library (32 effects, 4 music
   beds), storyboard renderer and sentence-by-sentence narration added. A 59-second style test
   with placeholder numbers was rendered for the owner; no episode has been produced or uploaded.
-- The first episode stays private for owner review and is never auto-published.
+- 2026-11-30: episode 1, "Why Movie Popcorn Costs Almost as Much as the Ticket" (9:16, 98 scenes,
+  40 sourced facts), uploaded and scheduled for 2026-11-30 21:00 at the owner's request, with
+  tags and end screen. Its custom thumbnail waits for the channel's one-time YouTube
+  verification by the owner.
+- An episode is uploaded only after the owner asks for it.
 
 ## Strict production path
 

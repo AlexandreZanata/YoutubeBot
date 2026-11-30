@@ -10,8 +10,8 @@ Hard rules, valid at every step:
 1. A number, date, price or company claim exists only if it is in `facts.json` with a source.
 2. Text and numbers on screen are drawn by code. Image models never draw them.
 3. The narration is never time-stretched, pitch-shifted, compressed or limited.
-4. **Never upload, schedule or publish without the owner's approval.** The first episode stays
-   private.
+4. **Never upload, schedule or publish without the owner's approval.** A finished episode waits
+   for the owner to ask for its upload.
 5. One episode at a time in the Gemini browser profile; never start the same step twice.
 6. If Google shows a robot check, a sign-in page or a first-use notice, stop. One visible window
    opens for the owner; never answer a check, accept a notice or retry past it.
@@ -240,6 +240,15 @@ uploaded once, then details, thumbnail, "not made for kids", checks, end screen 
 follow [upload recovery](../UPLOAD-RECOVERY.md). A run whose `upload.json` already has a video
 id is never uploaded again: the command only completes its schedule. Never retry an uncertain
 upload blindly; read `upload.json` and Studio first.
+
+If Studio refuses the custom thumbnail, the video is still scheduled and `upload.json` records
+`"customThumbnail": false`. A channel that has not done YouTube's one-time verification (a phone
+check only the owner can do) cannot take a custom thumbnail or clickable links. Tell the owner,
+and after they verify run:
+
+```bash
+PYTHONPATH=. python3 $KIT/upload_run.py $RUN --details    # thumbnail, tags, end screen; no upload
+```
 
 ## What episode 1 taught
 

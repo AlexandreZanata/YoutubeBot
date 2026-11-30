@@ -524,3 +524,22 @@ def star_shape(cx: float, cy: float, radius: float, fill: str) -> str:
         angle = -math.pi / 2 + index * math.pi / 5
         points.append((cx + r * math.cos(angle), cy + r * math.sin(angle)))
     return poly(points, fill)
+
+
+@prop("ink_bottle", "everyday", "Refill ink bottle. Tank printers, cheap refills, the opposite of cartridge pricing.")
+def ink_bottle() -> str:
+    return (rect(166, 168, 180, 290, BLUE_D, 28) + rect(166, 168, 180, 60, BLUE, 28)
+            + rect(206, 100, 100, 82, STEEL_L, 14) + rect(196, 84, 120, 34, INK, 12)
+            + rect(196, 290, 120, 90, CREAM, 10) + circ(256, 335, 22, BLUE_D)
+            + path("M346,168 V430 Q346,458 318,458 H300 V168 Z", INK, opacity=0.22))
+
+
+@prop("chip", "everyday", "Small circuit chip. Authentication chips, locked cartridges, firmware checks.")
+def chip() -> str:
+    pins = ""
+    for index in range(5):
+        offset = 150 + index * 52
+        pins += (rect(offset, 96, 24, 56, STEEL_L, 6) + rect(offset, 360, 24, 56, STEEL_L, 6)
+                 + rect(96, offset - 40, 56, 24, STEEL_L, 6) + rect(360, offset - 40, 56, 24, STEEL_L, 6))
+    return (pins + rect(140, 140, 232, 232, SLATE, 22) + rect(166, 166, 180, 180, INK, 14)
+            + circ(206, 206, 14, BUTTER) + rect(206, 246, 100, 14, GREEN, 6) + rect(206, 282, 70, 14, GREEN, 6))

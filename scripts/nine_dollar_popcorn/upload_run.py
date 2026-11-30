@@ -1,11 +1,16 @@
 """Upload one finished storyboard run to Nine Dollar Popcorn and schedule it.
 
     PYTHONPATH=. python3 scripts/nine_dollar_popcorn/upload_run.py RUN_DIR [--slot "2026-12-02 21:00"]
+    PYTHONPATH=. python3 scripts/nine_dollar_popcorn/upload_run.py RUN_DIR --details
 
 Owner-approved step only. It reuses the bot's own upload path (preflight, upload, details,
 thumbnail, checks, end screen, schedule) in the shared `infinite` profile after verifying the
 channel identity. A run that already has a video id is never uploaded again: only its schedule
 is completed. Without --slot the next free channel slot at least 60 minutes ahead is used.
+
+--details finishes an uploaded video whose details Studio refused: title, description, tags,
+custom thumbnail and end screen. A channel that has not done YouTube's one-time verification
+cannot take a custom thumbnail; run this again after the owner verifies it.
 """
 
 from __future__ import annotations
@@ -36,15 +41,44 @@ def occupied_slots(runs: Path) -> set:
     return taken
 
 
+def repair_details(context, run: Path, meta: dict, record: dict, video_details, youtube, upload_guard) -> dict:
+    """Details first without the thumbnail (so tags are saved), then the thumbnail, then the end screen."""
+    page = youtube.open_edit(context, record["videoId"])
+    try:
+        video_details.apply_details(page, run, meta, custom_thumbnail=False)
+        record["tagsApplied"] = True
+        try:
+            video_details.apply_details(page, run, meta, custom_thumbnail=True)
+            record["customThumbnail"] = True
+        except upload_guard.UploadBlocked as error:
+            record["customThumbnail"] = False
+            print(f"[upload] custom thumbnail refused ({error}); the channel may need YouTube's one-time "
+                  "verification by the owner", flush=True)
+        try:
+            youtube.wait_for_checks(page, timeout=600)
+            youtube.add_end_screen(page)
+            upload_guard.verify_end_screen(page)
+            record["endScreen"] = True
+        except Exception as error:
+            print(f"[upload] end screen warning: {error}", flush=True)
+    finally:
+        page.close()
+    record["detailsApplied"] = bool(record.get("tagsApplied") and record.get("customThumbnail"))
+    youtube.write_result(run, record)
+    return record
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("run", type=Path)
     parser.add_argument("--slot", help='"YYYY-MM-DD HH:MM" in America/Cuiaba')
+    parser.add_argument("--details", action="store_true",
+                        help="re-apply details, thumbnail and end screen to the uploaded video; no upload")
     options = parser.parse_args()
 
     from playwright.sync_api import sync_playwright
 
-    from tools.ytbot import account, channels, config, logic, runtime, upload_guard, youtube
+    from tools.ytbot import account, channels, config, logic, runtime, upload_guard, video_details, youtube
     from tools.ytbot.accounts_store import AccountStore
 
     run = options.run.resolve()
@@ -68,7 +102,11 @@ def main() -> None:
             account.ensure_channel(context)
             record = run / "upload.json"
             previous = json.loads(record.read_text(encoding="utf-8")) if record.is_file() else {}
-            if previous.get("videoId"):
+            if options.details:
+                if not previous.get("videoId"):
+                    raise SystemExit("this run has no uploaded video yet")
+                result = repair_details(context, run, meta, previous, video_details, youtube, upload_guard)
+            elif previous.get("videoId"):
                 print(f"[upload] {previous['videoId']} already uploaded; completing its schedule only", flush=True)
                 result = previous if previous.get("scheduled") else youtube.schedule_existing(
                     context, run, previous, slot)
