@@ -59,16 +59,24 @@ class GeminiGenerationError(RuntimeError):
 class GeminiAudioDriver:
     """Rate-limited multi-profile CDP driver targeting signed-in Gemini sessions."""
 
-    cdp_en: int = 9304
-    cdp_pt: int = 9345
+    cdp_en: list[int] | int = 9306
+    cdp_pt: list[int] | int = 9345
     min_pause_s: float = 10.5
     timeout_s: float = 180.0
     _last_request_at: dict[int, float] = field(default_factory=dict)
+    _rr_cursor: dict[str, int] = field(default_factory=dict)
+
+    def _ports_for(self, key: str, raw: list[int] | int) -> list[int]:
+        if isinstance(raw, int):
+            return [raw]
+        return list(raw) if raw else ([9345] if key == "pt" else [9306])
 
     def port_for(self, locale: str, mode: str) -> int:
-        if mode == "read_aloud" and locale.lower().startswith("pt"):
-            return self.cdp_pt
-        return self.cdp_en
+        key = "pt" if (mode == "read_aloud" and locale.lower().startswith("pt")) else "en"
+        ports = self._ports_for(key, self.cdp_pt if key == "pt" else self.cdp_en)
+        idx = self._rr_cursor.get(key, 0) % len(ports)
+        self._rr_cursor[key] = idx + 1
+        return ports[idx]
 
     def _pace(self, port: int) -> None:
         last = self._last_request_at.get(port)
@@ -106,7 +114,7 @@ class GeminiAudioDriver:
 
     def generate_music(self, prompt: str, destination: Path, *, port: int | None = None, playwright: Any = None) -> Path:
         """Use Gemini Create Music tool to synthesize ambient/SFX track and save MP3 cleanly."""
-        target_port = port or self.cdp_en
+        target_port = port or self.port_for("en-US", "music_gen")
         destination.parent.mkdir(parents=True, exist_ok=True)
         self._pace(target_port)
 
@@ -136,7 +144,8 @@ class GeminiAudioDriver:
             page.wait_for_timeout(600)
             page.keyboard.press("Enter")
 
-            deadline = time.monotonic() + self.timeout_s
+            start = time.monotonic()
+            deadline = start + self.timeout_s
             while time.monotonic() < deadline:
                 page.wait_for_timeout(3000)
                 self._check_not_blocked(page)
@@ -159,6 +168,16 @@ class GeminiAudioDriver:
                     dinfo.value.save_as(destination)
                     if destination.is_file() and destination.stat().st_size >= 4096:
                         return destination
+                # Fail fast if Gemini answered in long prose instead of invoking Create music.
+                if time.monotonic() - start >= 25.0:
+                    resp_loc = page.locator("model-response")
+                    if resp_loc.count():
+                        body_txt = resp_loc.last.inner_text().strip()
+                        has_play = resp_loc.last.locator("button[aria-label*='Play' i], button[aria-label*='Reproduzir' i]").count() > 0
+                        if len(body_txt) > 220 and not has_play:
+                            raise GeminiGenerationError(
+                                f"Gemini replied with text instead of audio on CDP {target_port}: {body_txt[:200]}"
+                            )
             raise GeminiGenerationError(f"Gemini music generation timed out for {destination.name}")
         finally:
             page.close()

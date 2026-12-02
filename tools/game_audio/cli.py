@@ -227,8 +227,8 @@ def main(argv: list[str] | None = None) -> int:
     gen.add_argument("--spec", type=Path, required=True)
     gen.add_argument("--out", type=Path, required=True)
     gen.add_argument("--cache-dir", type=Path, default=Path("/tmp/tbg-gemini-audio-cache"))
-    gen.add_argument("--cdp-en", type=int, default=9304)
-    gen.add_argument("--cdp-pt", type=int, default=9345)
+    gen.add_argument("--cdp-en", type=str, default="9306,9307,9308")
+    gen.add_argument("--cdp-pt", type=str, default="9345")
     gen.add_argument("--only", type=str, default="")
     gen.add_argument("--force", action="store_true")
 
@@ -240,7 +240,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "generate":
         bundle = load_spec(args.spec)
         only = {s.strip() for s in args.only.split(",") if s.strip()} if args.only else None
-        driver = GeminiAudioDriver(cdp_en=args.cdp_en, cdp_pt=args.cdp_pt)
+        en_ports = [int(p.strip()) for p in args.cdp_en.split(",") if p.strip()]
+        pt_ports = [int(p.strip()) for p in args.cdp_pt.split(",") if p.strip()]
+        driver = GeminiAudioDriver(cdp_en=en_ports, cdp_pt=pt_ports)
         manifest = generate_bundle(bundle, args.out, cache_dir=args.cache_dir, driver=driver, only_ids=only, force=args.force)
         print(f"Manifest written: {manifest}")
         return 0
