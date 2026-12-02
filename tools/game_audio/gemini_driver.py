@@ -101,7 +101,7 @@ class GeminiAudioDriver:
     cdp_en: list[int] | int = 9306
     cdp_pt: list[int] | int = 9345
     min_pause_s: float = 10.5
-    timeout_s: float = 180.0
+    timeout_s: float = 300.0
     _last_request_at: dict[int, float] = field(default_factory=dict)
     _rr_cursor: dict[str, int] = field(default_factory=dict)
 
@@ -209,16 +209,6 @@ class GeminiAudioDriver:
                     dinfo.value.save_as(destination)
                     if destination.is_file() and destination.stat().st_size >= 4096:
                         return destination
-                # Fail fast if Gemini answered in long prose instead of invoking Create music.
-                if time.monotonic() - start >= 25.0:
-                    resp_loc = page.locator("model-response")
-                    if resp_loc.count():
-                        body_txt = resp_loc.last.inner_text().strip()
-                        has_play = resp_loc.last.locator("button[aria-label*='Play' i], button[aria-label*='Reproduzir' i]").count() > 0
-                        if len(body_txt) > 220 and not has_play:
-                            raise GeminiGenerationError(
-                                f"Gemini replied with text instead of audio on CDP {target_port}: {body_txt[:200]}"
-                            )
             raise GeminiGenerationError(f"Gemini music generation timed out for {destination.name}")
         finally:
             page.close()
