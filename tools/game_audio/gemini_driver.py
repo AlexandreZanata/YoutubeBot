@@ -3,17 +3,33 @@
 from __future__ import annotations
 
 import base64
+import os
+import subprocess
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 GEMINI_URL = "https://gemini.google.com/app"
+CAPTURE_SINK = "tbg_game_audio_capture"
 
 _AUDIO_HOOK_JS = """() => {
   if (window.__gameAudioHookInstalled) return;
   window.__gameAudioHookInstalled = true;
   window.__gameAudioBlobs = [];
+  const pushBytes = (bytes, mime) => {
+    try {
+      const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+      let bin = "";
+      for (let i = 0; i < u8.length; i += 8192) {
+        bin += String.fromCharCode(...u8.subarray(i, i + 8192));
+      }
+      window.__gameAudioBlobs.push({
+        type: mime || "audio/mpeg",
+        dataUrl: "data:" + (mime || "audio/mpeg") + ";base64," + btoa(bin)
+      });
+    } catch (_) {}
+  };
   const origCreate = URL.createObjectURL.bind(URL);
   URL.createObjectURL = function(obj) {
     const url = origCreate(obj);
@@ -28,9 +44,32 @@ _AUDIO_HOOK_JS = """() => {
     } catch (_) {}
     return url;
   };
+  const origDecode = BaseAudioContext.prototype.decodeAudioData;
+  BaseAudioContext.prototype.decodeAudioData = function(buf, ...rest) {
+    try { if (buf && buf.byteLength > 512) pushBytes(buf.slice(0), "audio/mpeg"); } catch (_) {}
+    return origDecode.call(this, buf, ...rest);
+  };
+  const OrigAudio = window.Audio;
+  window.Audio = function(src) {
+    const el = new OrigAudio(src);
+    try {
+      el.muted = true;
+      if (typeof src === "string" && src.startsWith("data:audio/")) {
+        window.__gameAudioBlobs.push({ url: src.slice(0, 32), type: "audio/data", dataUrl: src });
+      }
+    } catch (_) {}
+    return el;
+  };
+  window.Audio.prototype = OrigAudio.prototype;
   const origPlay = HTMLMediaElement.prototype.play;
   HTMLMediaElement.prototype.play = function(...args) {
-    try { this.muted = true; } catch (_) {}
+    try {
+      this.muted = true;
+      const src = this.currentSrc || this.src || "";
+      if (src.startsWith("data:audio/")) {
+        window.__gameAudioBlobs.push({ url: src.slice(0, 32), type: "audio/data", dataUrl: src });
+      }
+    } catch (_) {}
     return origPlay.apply(this, args);
   };
 }"""
@@ -104,6 +143,8 @@ class GeminiAudioDriver:
         page.add_init_script(_AUDIO_HOOK_JS)
         page.goto(GEMINI_URL, wait_until="domcontentloaded", timeout=45000)
         page.wait_for_timeout(4500)
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(400)
         self._check_not_blocked(page)
         editor = page.locator("div.ql-editor[contenteditable=true]").first
         if not editor.count():
@@ -139,7 +180,7 @@ class GeminiAudioDriver:
             page.wait_for_timeout(1200)
 
             editor = page.locator("div.ql-editor[contenteditable=true]").first
-            editor.click()
+            editor.click(force=True)
             page.keyboard.insert_text(prompt)
             page.wait_for_timeout(600)
             page.keyboard.press("Enter")
@@ -219,27 +260,30 @@ class GeminiAudioDriver:
                     f"and without changes:\n\n{text}"
                 )
             editor = page.locator("div.ql-editor[contenteditable=true]").first
-            editor.click()
+            editor.click(force=True)
             page.keyboard.insert_text(prompt)
             page.wait_for_timeout(600)
             page.keyboard.press("Enter")
 
             self._wait_for_reply(page)
             self._click_first(page, [
-                page.get_by_label("Mostrar mais opções").last,
-                page.get_by_label("Show more options").last,
-                page.get_by_label("More options").last,
+                page.locator("model-response button[aria-label='Mostrar mais opções']").last,
+                page.locator("model-response button[aria-label='Show more options']").last,
+                page.locator("model-response button[aria-label='More options']").last,
+                page.locator("model-response button[aria-label*='opções' i]").last,
+                page.locator("model-response button[aria-label*='options' i]").last,
             ], "Read-Aloud options button")
             page.wait_for_timeout(900)
-            overlay = page.locator(".cdk-overlay-container")
             self._click_first(page, [
-                overlay.get_by_text("Ouvir", exact=True),
-                overlay.get_by_text("Listen", exact=True),
+                page.get_by_role("menuitem", name="Ouvir").last,
+                page.get_by_role("menuitem", name="Listen").last,
+                page.get_by_text("Ouvir", exact=True).last,
+                page.get_by_text("Listen", exact=True).last,
             ], "Listen / Ouvir button")
 
-            deadline = time.monotonic() + 45.0
-            while time.monotonic() < deadline:
-                page.wait_for_timeout(600)
+            # Wait briefly for digital blob hook; otherwise capture isolated PipeWire null sink.
+            for _ in range(5):
+                page.wait_for_timeout(400)
                 blobs = page.evaluate("() => window.__gameAudioBlobs || []")
                 if blobs:
                     data_url = blobs[-1].get("dataUrl", "")
@@ -249,7 +293,37 @@ class GeminiAudioDriver:
                         if len(raw) >= 1024:
                             destination.write_bytes(raw)
                             return destination
-            raise GeminiGenerationError(f"Gemini Read-Aloud did not emit audio blob for {destination.name}")
+
+            monitor = _ensure_capture_sink()
+            record_s = min(20, max(9, int(len(text.split()) / 1.4) + 6))
+            raw_wav = destination.with_suffix(".wav")
+            routed: list[tuple[str, str]] = []
+            recorder = subprocess.Popen(
+                [
+                    "ffmpeg", "-y", "-v", "error", "-f", "pulse", "-i", monitor,
+                    "-t", str(record_s), "-ac", "1", "-ar", "48000", str(raw_wav),
+                ],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            try:
+                routed = _route_cdp_audio(page, target_port)
+                if recorder.wait(timeout=record_s + 20) != 0:
+                    raise GeminiGenerationError("FFmpeg failed recording isolated Gemini Read-Aloud sink")
+            finally:
+                if recorder.poll() is None:
+                    recorder.kill()
+                    recorder.wait(timeout=5)
+                for stream_id, prior_sink in routed:
+                    subprocess.run(
+                        ["pactl", "move-sink-input", stream_id, prior_sink],
+                        capture_output=True,
+                        timeout=5,
+                    )
+            if raw_wav.is_file() and raw_wav.stat().st_size >= 4096:
+                raw_wav.replace(destination)
+                return destination
+            raise GeminiGenerationError(f"Gemini Read-Aloud captured empty audio for {destination.name}")
         finally:
             page.close()
             browser.close()
@@ -284,3 +358,84 @@ class GeminiAudioDriver:
             except Exception:
                 continue
         raise GeminiGenerationError(f"Could not find clickable {desc}")
+
+
+def _ensure_capture_sink() -> str:
+    sinks = subprocess.run(
+        ["pactl", "list", "short", "sinks"],
+        capture_output=True, text=True, timeout=10, check=True,
+    ).stdout
+    names = {line.split()[1] for line in sinks.splitlines() if len(line.split()) > 1}
+    if CAPTURE_SINK not in names:
+        subprocess.run(
+            [
+                "pactl", "load-module", "module-null-sink",
+                f"sink_name={CAPTURE_SINK}",
+                f"sink_properties=device.description={CAPTURE_SINK}",
+            ],
+            capture_output=True, text=True, timeout=15, check=True,
+        )
+    return f"{CAPTURE_SINK}.monitor"
+
+
+def _cdp_chrome_pids(port: int) -> set[str]:
+    result = subprocess.run(
+        ["ps", "-eo", "pid=,ppid=,comm=,args="],
+        capture_output=True, text=True, timeout=10, check=True,
+    )
+    descendants: dict[str, set[str]] = {}
+    roots: set[str] = set()
+    flag = f"--remote-debugging-port={port}"
+    for line in result.stdout.splitlines():
+        fields = line.split(maxsplit=3)
+        if len(fields) != 4:
+            continue
+        pid, parent, command, arguments = fields
+        descendants.setdefault(parent, set()).add(pid)
+        if ("chrome" in command or "chromium" in command) and flag in arguments.split():
+            roots.add(pid)
+    pids: set[str] = set()
+    while roots:
+        pid = roots.pop()
+        pids.add(pid)
+        roots.update(descendants.get(pid, set()) - pids)
+    return pids
+
+
+def _move_cdp_streams(port: int) -> list[tuple[str, str]]:
+    pids = _cdp_chrome_pids(port)
+    if not pids:
+        return []
+    listing = subprocess.run(
+        ["pactl", "list", "sink-inputs"],
+        capture_output=True, text=True, timeout=10, check=True,
+        env={**os.environ, "LC_ALL": "C"},
+    ).stdout
+    moved: list[tuple[str, str]] = []
+    current = prior = ""
+    for raw_line in listing.splitlines():
+        line = raw_line.strip()
+        if line.startswith("Sink Input #"):
+            current = line.split("#", 1)[1]
+            prior = ""
+        elif line.startswith("Sink: "):
+            prior = line.split(": ", 1)[1]
+        elif current and prior and line.startswith("application.process.id ="):
+            pid = line.split("=", 1)[1].strip().strip('"')
+            if pid in pids:
+                res = subprocess.run(
+                    ["pactl", "move-sink-input", current, CAPTURE_SINK],
+                    capture_output=True, timeout=10,
+                )
+                if res.returncode == 0:
+                    moved.append((current, prior))
+    return moved
+
+
+def _route_cdp_audio(page: Any, port: int) -> list[tuple[str, str]]:
+    for _ in range(14):
+        routed = _move_cdp_streams(port)
+        if routed:
+            return routed
+        page.wait_for_timeout(450)
+    raise GeminiGenerationError(f"No Gemini Read-Aloud stream detected for CDP port {port}")
