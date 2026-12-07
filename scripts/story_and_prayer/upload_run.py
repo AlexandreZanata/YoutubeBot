@@ -64,6 +64,27 @@ def prepare_short(run: Path) -> None:
         thumbnail.write_bytes(background.read_bytes())
 
 
+def finish_draft(context, run: Path, meta: dict, previous: dict, slot: datetime) -> dict:
+    """The video is already in Studio as a draft that was never scheduled (an earlier run stopped after the
+    upload): redo its details, end screen and schedule on that same draft. Never uploads the file again."""
+    from tools.ytbot import upload_guard, video_details, youtube
+
+    page = youtube.open_edit(context, previous["videoId"])
+    try:
+        video_details.apply_details(page, run, meta, custom_thumbnail=True)
+        youtube.wait_for_checks(page)
+        try:
+            youtube.add_end_screen(page)
+            upload_guard.verify_end_screen(page)
+        except Exception as error:     # noqa: BLE001  an end-screen warning never blocks the schedule; the final audit fixes it
+            print(f"[upload] end screen warning: {error}", flush=True)
+    finally:
+        page.close()
+    previous["endScreen"] = True
+    youtube.write_result(run, previous)
+    return youtube.schedule_existing(context, run, previous, slot)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("run", type=Path, help="the episode folder, or its short/ folder")
@@ -75,6 +96,8 @@ def main(argv: list[str] | None = None) -> int:
     if not meta_path.is_file():
         raise SystemExit(f"{meta_path} is missing: package the run first")
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    if isinstance(meta.get("tags"), list):      # the bot reads tags as one comma-separated string
+        meta["tags"] = ", ".join(meta["tags"])
     kind = kind_of(run, meta)
     slot = parse_slot(options.slot)
     if kind == "short":
@@ -122,7 +145,12 @@ def main(argv: list[str] | None = None) -> int:
             finally:
                 page.close()
             if previous.get("videoId"):
-                result = previous if previous.get("scheduled") else youtube.schedule_existing(context, run, previous, slot)
+                if previous.get("scheduled"):
+                    result = previous
+                elif kind == "long":
+                    result = finish_draft(context, run, meta, previous, slot)
+                else:
+                    result = youtube.schedule_existing(context, run, previous, slot)
             elif kind == "short":
                 result = youtube.upload_and_schedule_short(context, run, meta, slot)
             else:

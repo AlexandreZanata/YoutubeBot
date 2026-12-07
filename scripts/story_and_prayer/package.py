@@ -125,6 +125,7 @@ def quoted_refs(episode: dict, ledger: dict) -> list[str]:
 
 
 def tags(episode: dict) -> list[str]:
+    """The tag list; the metadata file stores it the way the bot reads it: one comma-separated string."""
     if episode.get("tags"):
         return list(episode["tags"])
     book = episode.get("book")
@@ -166,7 +167,7 @@ def package(run: Path) -> dict:
     title = episode["title"]
     if len(title) > 70:
         print(f"WARN: the title has {len(title)} characters (70 at most)")
-    metadata = {"title": title, "description": text, "tags": tags(episode), "language": "en",
+    metadata = {"title": title, "description": text, "tags": ", ".join(tags(episode)), "language": "en",
                 "made_for_kids": False, "link": link(episode, "description"),
                 "chapters": [{"time": c["time"], "title": c["title"]} for c in chapters(episode, timeline)],
                 "scripture": quoted_refs(episode, ledger)}
@@ -193,7 +194,7 @@ def package_short(run: Path) -> dict:
     refs = [entries.get(s["ref"], s["ref"]) for s in script["sentences"] if s.get("ref")]
     text = f"{body}\n\n{SHORT_HASHTAGS}\n"
     (folder / "description.txt").write_text(text, encoding="utf-8")
-    metadata = {"title": title, "description": text, "tags": tags(episode), "language": "en",
+    metadata = {"title": title, "description": text, "tags": ", ".join(tags(episode)), "language": "en",
                 "made_for_kids": False, "kind": "short", "scripture": refs, "related_video": None}
     write_json(folder / "metadata.json", metadata)
     return metadata
@@ -210,7 +211,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"packaged the Short {metadata['title']!r} into {run / 'short'}")
         return 0
     metadata = package(run)
-    print(f"packaged {len(metadata['chapters'])} chapters, {len(metadata['tags'])} tags into {run}")
+    print(f"packaged {len(metadata['chapters'])} chapters, {len(metadata['tags'].split(', '))} tags into {run}")
     return 0
 
 

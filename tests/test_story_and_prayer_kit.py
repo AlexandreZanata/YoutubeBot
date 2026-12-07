@@ -404,6 +404,7 @@ class ShortPackageTests(unittest.TestCase):
             self.assertTrue(meta["description"].rstrip().endswith("#shorts #biblestories #prayer #faith"))
             self.assertNotIn("http", meta["description"])
             self.assertTrue((run / "short" / "metadata.json").is_file())
+            self.assertEqual(meta["tags"], "Hannah")    # one comma-separated string, the way the upload path reads it
 
     def test_a_short_without_copy_or_with_its_own_link_is_refused(self):
         with tempfile.TemporaryDirectory() as temp, self.assertRaises(SystemExit):
