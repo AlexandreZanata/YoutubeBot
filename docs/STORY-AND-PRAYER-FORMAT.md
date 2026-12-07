@@ -42,8 +42,9 @@ variable in the [improvement loop](#11-the-improvement-loop).
 6. **English only**, American English, on both channels.
 7. **One variable per season.** Never change two things between a season and its control.
 8. **Never re-cut, re-narrate or re-upload a published video** to chase a metric or a duration.
-9. **Never upload, schedule or publish without the owner's approval** during the pilot. The first
-   episode of each channel stays private for review.
+9. **Never upload, schedule or publish without the owner's approval.** The owner approved the pilot
+   format on 2026-12-07 and asked for episode 1 and its Short to be scheduled; every later episode
+   is uploaded only when the owner asks for it.
 10. **ChatGPT web Read aloud is the default narrator** (owner decision 2026-12-07, Cove, the
     legacy profile): the whole text in one pass, `narrate_chatgpt.py`. Gemini, sentence by
     sentence at its default pace, is the alternative. A robot check, sign-in page or first-use
@@ -248,8 +249,8 @@ Read aloud voice (Cove, owner decision 2026-12-07; Gemini sentence by sentence s
 alternative), the product line and the description link.
 
 1. **Pilot go-ahead.** The owner asked for the pilot on 2026-12-07 (Hannah, day one of The
-   Waiting Season). No second episode is produced until the owner approves it, and nothing is
-   published without the owner's approval; the first episode stays private.
+   Waiting Season), approved the format and asked for the episode and its Short to be scheduled
+   the same day. Further episodes are produced and uploaded only on the owner's request.
 2. **Cadence.** One Story and Prayer episode per day in total across all channels.
 3. **Music under the prayer** stays off until it is tested as a variable.
 4. **The two older channels.** Moving the format to Whispers From Heaven or the word of

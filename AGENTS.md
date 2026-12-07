@@ -153,9 +153,9 @@ The channel created as Nine Dollar Popcorn is now **Story & Prayer** (owner deci
 It stays in `channels.STORYBOARD_CHANNELS`: `batch` and `run` refuse it and `distribute` and
 `distribute-shorts` skip it; never publish a still image with subtitles as its long video. Its
 long videos follow the [Story and Prayer format](docs/STORY-AND-PRAYER-FORMAT.md) and its
-[episode pipeline](docs/channels/story-and-prayer-pipeline.md). The owner asked for the pilot on
-2026-12-07; the format stays a proposal until they approve that pilot: produce no second episode
-before that, never upload without the owner's approval, and keep the first episode private. The
+[episode pipeline](docs/channels/story-and-prayer-pipeline.md). The owner approved the pilot format
+on 2026-12-07 and episode 1 (*Hannah*) and its Short are scheduled: produce further episodes and
+upload them only when the owner asks. The
 site and the PDFs of `storyandprayer.com` live in the sibling project `../storyandprayer`.
 
 `scripts/nine_dollar_popcorn/` remains as the storyboard kit, and its
