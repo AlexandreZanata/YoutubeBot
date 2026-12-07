@@ -71,3 +71,8 @@ Measured from the recent catalog, all 1280x720:
   tail, no music.
 - Narration is never sped up.
 - The upload profile is upload-only; generation stays in `legacy`.
+
+## Landing page
+
+Every description and a pinned comment carry the `storyandprayer.com` landing-page link since
+2026-12-07 (owner decision): see the [landing-page call to action](../SITE-CTA.md).

@@ -1,0 +1,139 @@
+import re
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from tools.ytbot import channels, site_cta
+
+HASHTAGGED = "Opening paragraph.\n\nMore text.\n\n#shorts #faith #bible\n\nTAGS: a, b"
+RELIGION = ("reflection", "whispers-from-heaven", "nine-dollar-popcorn")
+
+
+class SiteCtaScopeTests(unittest.TestCase):
+    def test_only_the_three_religion_channels_carry_the_call_to_action(self):
+        self.assertEqual(set(site_cta.SOURCES), set(RELIGION))
+        for slug in RELIGION:
+            self.assertIn(slug, channels.CHANNELS)
+            self.assertTrue(site_cta.enabled(slug))
+        for slug in set(channels.CHANNELS) - set(RELIGION):
+            self.assertFalse(site_cta.enabled(slug), slug)
+
+    def test_other_channels_keep_their_metadata_untouched(self):
+        meta = {"title": "Plantio", "description": "Texto em portugues."}
+        self.assertIs(site_cta.stamp_meta(meta, "zaflas"), meta)
+        self.assertIs(site_cta.stamp_meta(meta, "fallem-prince"), meta)
+
+    def test_converted_channel_keeps_its_private_pricing_video_out_of_reach(self):
+        self.assertIn("STP5N04RJI8", site_cta.EXCLUDED)
+
+
+class LinkTests(unittest.TestCase):
+    def test_every_source_fits_the_site_limit_with_the_button_place_in_front(self):
+        for slug in RELIGION:
+            for kind in ("long", "short"):
+                for where in ("", "pin"):
+                    url = site_cta.link(slug, kind, where)
+                    source = url.split("src=")[1]
+                    self.assertLessEqual(len(source), 29, url)
+                    # the checkout form sends "<place>.<source>" and keeps 40 characters
+                    self.assertLessEqual(len("start-monthly." + source), 40, url)
+                    self.assertRegex(source, r"^[a-z0-9-]+$")
+                    self.assertTrue(url.startswith("https://storyandprayer.com/start/?src=yt-"))
+
+    def test_an_overlong_source_is_refused(self):
+        with mock.patch.dict(site_cta.SOURCES, {"reflection": "yt-" + "x" * 30}):
+            with self.assertRaises(ValueError):
+                site_cta.link("reflection", "long")
+
+
+class DescriptionTests(unittest.TestCase):
+    def test_a_long_video_opens_with_the_block_and_keeps_its_body(self):
+        text = site_cta.stamp_description(HASHTAGGED, "whispers-from-heaven", "long")
+        self.assertTrue(text.startswith("Pray these stories at home."))
+        self.assertIn("?src=yt-whispers-long", text)
+        self.assertTrue(text.endswith(HASHTAGGED))
+
+    def test_a_short_gets_the_block_before_its_hashtags(self):
+        text = site_cta.stamp_description(HASHTAGGED, "reflection", "short")
+        self.assertTrue(text.startswith("Opening paragraph.\n\nMore text.\n\nFree 7-day journal"))
+        self.assertIn("?src=yt-reflection-short\n\n#shorts #faith #bible\n\nTAGS: a, b", text)
+
+    def test_a_short_without_hashtags_gets_the_block_last(self):
+        text = site_cta.stamp_description("Just a story.", "reflection", "short")
+        self.assertTrue(text.startswith("Just a story.\n\nFree 7-day journal"))
+
+    def test_stamping_twice_changes_nothing(self):
+        for kind in ("long", "short"):
+            once = site_cta.stamp_description(HASHTAGGED, "reflection", kind)
+            self.assertEqual(site_cta.stamp_description(once, "reflection", kind), once)
+            self.assertEqual(once.count("storyandprayer.com"), 1)
+
+    def test_an_empty_description_becomes_the_block(self):
+        self.assertEqual(site_cta.stamp_description("", "reflection", "long"),
+                         site_cta.description_block("reflection", "long"))
+
+    def test_the_text_is_plain_english_without_dashes_or_exclamations(self):
+        for slug in RELIGION:
+            for kind in ("long", "short"):
+                for text in (site_cta.description_block(slug, kind),
+                             site_cta.comment_text(slug, kind, "abc12345678")):
+                    self.assertNotRegex(text, "[—–!]")
+                    self.assertNotRegex(text, r"\w-\s|\s-\s")
+                    self.assertTrue(text.isascii(), text)
+
+    def test_stamp_meta_infers_a_short_from_the_title_or_the_folder(self):
+        meta = {"title": "A Lamp for the Darkest Room #Shorts", "description": "Story."}
+        self.assertIn("src=yt-whispers-short", site_cta.stamp_meta(meta, "whispers-from-heaven")["description"])
+        meta = {"title": "A Lamp", "description": "Story."}
+        run = Path("/x/channels/reflection/shorts/a-lamp")
+        self.assertIn("src=yt-reflection-short", site_cta.stamp_meta(meta, "reflection", run)["description"])
+        long_run = Path("/x/channels/reflection/runs/a-lamp")
+        self.assertIn("src=yt-reflection-long", site_cta.stamp_meta(meta, "reflection", long_run)["description"])
+        self.assertIn("src=yt-sap-short", site_cta.stamp_meta(meta, "nine-dollar-popcorn", kind="short")["description"])
+
+    def test_stamp_meta_does_not_mutate_its_input(self):
+        meta = {"title": "T", "description": "Story."}
+        stamped = site_cta.stamp_meta(meta, "reflection")
+        self.assertEqual(meta["description"], "Story.")
+        self.assertNotEqual(stamped["description"], meta["description"])
+
+
+class CommentTests(unittest.TestCase):
+    def test_a_comment_carries_its_own_pin_link_and_fits_the_limit(self):
+        for slug in RELIGION:
+            for kind in ("long", "short"):
+                text = site_cta.comment_text(slug, kind, "l2-ZZR9buwA")
+                self.assertIn(site_cta.link(slug, kind, "pin"), text)
+                self.assertLess(len(text), 500)
+
+    def test_a_short_comment_says_links_are_not_clickable_in_shorts(self):
+        self.assertRegex(site_cta.comment_text("reflection", "short", "x"), r"(?i)shorts")
+        self.assertNotRegex(site_cta.comment_text("reflection", "long", "x"), r"(?i)shorts")
+
+    def test_the_wording_is_stable_per_video_and_varies_across_videos(self):
+        self.assertEqual(site_cta.comment_text("reflection", "long", "abc"),
+                         site_cta.comment_text("reflection", "long", "abc"))
+        texts = {re.sub(r"https?://\S+", "", site_cta.comment_text("reflection", "long", f"id{n}"))
+                 for n in range(40)}
+        self.assertGreater(len(texts), 1)
+
+    def test_no_comment_claims_that_anyone_reads_or_prays_over_comments(self):
+        for text in site_cta.LONG_COMMENTS + site_cta.SHORT_COMMENTS:
+            self.assertNotRegex(text, r"(?i)we (read|pray)|pray(ing)? for you|reply to every")
+
+
+class OwnershipTests(unittest.TestCase):
+    handle = "@thewordofreflection"
+
+    def thread(self, author, text):
+        return {"index": 0, "author": author, "text": text, "pinned": False}
+
+    def test_only_a_comment_by_the_channel_with_the_link_counts_as_ours(self):
+        link = "https://storyandprayer.com/start/?src=yt-reflection-long-pin"
+        self.assertTrue(site_cta._is_ours(self.thread("@thewordofreflection", f"x {link}"), self.handle))
+        self.assertFalse(site_cta._is_ours(self.thread("@someone", f"x {link}"), self.handle))
+        self.assertFalse(site_cta._is_ours(self.thread("@thewordofreflection", "no link"), self.handle))
+
+
+if __name__ == "__main__":
+    unittest.main()

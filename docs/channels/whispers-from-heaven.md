@@ -145,7 +145,9 @@ The posts use:
   struggle.
 - **Hashtags:** 5 to 8, lowercase.
 - **Tags:** 15 to 25 English terms, comma-separated, after a `TAGS:` line.
-- **No call to action** in the description.
+- **No call to action** in the generated description. The owner overrode this on 2026-12-07 for
+  the landing page of `storyandprayer.com`: code adds a link block to every description and pins a
+  comment, see the [landing-page call to action](../SITE-CTA.md). The prompt stays unchanged.
 - **No em dashes or en dashes.**
 
 Common tag families:

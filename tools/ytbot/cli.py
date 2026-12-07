@@ -71,6 +71,12 @@ def command_comments(args) -> None:
         raise SystemExit("no channel comments were checked")
 
 
+def command_site_cta(args) -> None:
+    from . import site_cta
+    actions = ("descriptions", "pins") if args.action == "all" else (args.action,)
+    site_cta.run_channel(args.channel, actions, args.limit or None, args.dry_run)
+
+
 def command_distribute_shorts(args) -> None:
     from .shorts_distribute import run_distribution
     failures = run_distribution(
@@ -469,6 +475,15 @@ def build_parser() -> argparse.ArgumentParser:
     comments_parser.add_argument("--limit", type=int, default=25)
     comments_parser.add_argument("--dry-run", action="store_true")
     comments_parser.set_defaults(func=command_comments)
+    cta_parser = sub.add_parser(
+        "site-cta", help="storyandprayer.com link in the descriptions and a pinned comment of a "
+                         "religion channel (docs/SITE-CTA.md)")
+    cta_parser.add_argument("--channel", required=True,
+                            choices=["reflection", "whispers-from-heaven", "nine-dollar-popcorn"])
+    cta_parser.add_argument("action", choices=["descriptions", "pins", "all"])
+    cta_parser.add_argument("--limit", type=int, default=0, help="videos to handle per action; 0 is all")
+    cta_parser.add_argument("--dry-run", action="store_true")
+    cta_parser.set_defaults(func=command_site_cta)
     distribute = sub.add_parser("distribute",
                                 help="spread new videos over the channels with fewer scheduled")
     distribute.add_argument("--count", type=int, default=20)

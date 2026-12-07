@@ -755,6 +755,12 @@ def _open_studio(cdp_port):
         context = browser.contexts[0]
         with runtime.defer_login_requests():
             account.ensure_channel(context)
+            try:
+                from . import site_cta  # religion channels: pin the landing-page comment on new public videos
+                if site_cta.enabled(config.CHANNEL.slug if config.CHANNEL else ""):
+                    site_cta.pin_published(context, limit=3)
+            except Exception as error:
+                log(f"call-to-action pin warning: {error}")
             return playwright, browser, context, published_longs(context)
     except Exception:
         playwright.stop()

@@ -133,6 +133,8 @@ def _record_upload_attempt(run_dir: Path, title: str) -> None:
 
 def open_upload(context, run_dir: Path, meta: dict, require_id: bool = True):
     _check_new_upload(run_dir)
+    from . import site_cta
+    meta = site_cta.stamp_meta(meta, run_dir=run_dir)  # religion channels: landing-page link
     page = context.new_page()
     try:
         page.goto(config.STUDIO_UPLOAD, timeout=90000)

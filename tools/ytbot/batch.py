@@ -167,6 +167,12 @@ def run_batch(count: int, parallel: int = 0, upload_cdp: int | None = None,
                 comments.answer(upload_context)
             except Exception as error:
                 log(f"comments check warning: {error}")
+        try:
+            from . import site_cta
+            if site_cta.enabled(config.CHANNEL.slug if config.CHANNEL else ""):
+                site_cta.pin_published(upload_context, limit=3)
+        except Exception as error:
+            log(f"call-to-action pin warning: {error}")
         _refresh_catalog(upload_context)
         studio_payload = catalog.fetch_creator_videos(upload_context)
         local_occupied, local_titles = _local_state()

@@ -17,6 +17,8 @@ algorithms are preserved; new account/adapter modules compose them.
 - `tools/ytbot/youtube.py`, `upload_dialog.py`: unchanged upload, end-screen and scheduling.
 - `tools/ytbot/community.py`: Community tab check and first image/question post; see
   [community](COMMUNITY.md).
+- `tools/ytbot/site_cta.py`: storyandprayer.com link in the descriptions and a pinned comment of
+  the three religion channels, resumable and paced; see [landing-page call to action](SITE-CTA.md).
 - `tools/ytbot/shorts.py`: vertical Shorts pipeline for Zaflas with short scripts, portrait
   render, upload-only account and 09:00/18:00 scheduling. See [Shorts](SHORTS.md).
 - `tools/ytbot/shorts_video/`: Shorts-only AI video storyboard planner, Google Flow isolated
