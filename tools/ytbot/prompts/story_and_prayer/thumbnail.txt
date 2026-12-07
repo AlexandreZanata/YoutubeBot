@@ -1,0 +1,16 @@
+Create ONE finished 16:9 YouTube thumbnail image for Story & Prayer, a channel that tells one
+Bible story and prays one prayer.
+
+SUBJECT: the person of this story at its emotional peak, not the miracle. One figure, or two at
+most, large enough to read at 320 pixels wide. Hands and posture carry the feeling.
+
+STYLE AND PALETTE: flat gouache and cut-paper illustration with soft paper grain. A night-blue
+world (#101E3C, deep shadow #0A1326) with exactly one lamp-gold light source (#E2AE4A, core
+#F6DFA4) such as a clay oil lamp, a window, a candle, a small fire or the first line of dawn. Pale
+vellum (#F4ECDA) only for small highlights. No other hue. Biblical-era setting and clothing.
+
+COMPOSITION: the figure and the light sit in the right two thirds. The left third stays calm and
+dark, because a short title is drawn there later by code. The bottom-right corner stays simple.
+
+FORBIDDEN: any text, letters, numbers, logos, watermarks or borders; halos and rays of glory;
+photorealism; 3D; brown engraving; golden-hour photography; graphic violence; modern objects.

@@ -1,5 +1,9 @@
 # Nine Dollar Popcorn — creative playbook
 
+> **Retired on 2026-12-07.** The owner converted this channel into
+> [Story & Prayer](story-and-prayer.md). No pricing video is produced or uploaded any more;
+> this page stays as the reference for the storyboard kit.
+
 How a Nine Dollar Popcorn video is written, cut, scored and checked. These are house rules for
 agents: apply them as written and report when one cannot be met. The numbers here are the
 channel's own targets, chosen to start with and to be revised from its own analytics; none is a

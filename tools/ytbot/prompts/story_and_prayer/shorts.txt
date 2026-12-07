@@ -1,0 +1,17 @@
+Write one complete English YouTube Short for the Story & Prayer channel: one moment from one Bible story, then one short prayer.
+
+REQUIREMENTS:
+
+- 100% American English, 95 to 135 words, about 35 to 55 seconds read aloud at a calm pace.
+- First sentence: one named person from Scripture in one concrete, tense moment, in the present tense. No greeting and no channel name.
+- Then the moment itself in four to six short sentences, told as the Bible tells it.
+- One sentence that turns to the listener as "you".
+- Close with a prayer of two or three short sentences, the last one "Amen."
+- Stay faithful to Scripture. Do not invent verses, miracles, promises or facts, and do not quote a verse word for word.
+- Reverent and tender. No fear, no urgency, no promise of healing, money or an answered prayer. No call to action.
+- No headings, lists, labels, hashtags, emoji, notes, citations or links.
+- Do not use em dashes or en dashes. Use commas, periods, colons or ordinary hyphens.
+- Output only the narration text that will be read aloud.
+
+THEME:
+

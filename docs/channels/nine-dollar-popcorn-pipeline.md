@@ -1,5 +1,9 @@
 # Nine Dollar Popcorn — exact production pipeline
 
+> **Retired on 2026-12-07.** The owner converted this channel into
+> [Story & Prayer](story-and-prayer.md). No pricing video is produced or uploaded any more;
+> this page stays as the reference for the storyboard kit.
+
 For any agent producing an episode. Follow the steps in order; each one has a gate. The channel
 rules are in [the profile](nine-dollar-popcorn.md), the creative rules in
 [the playbook](nine-dollar-popcorn-playbook.md) and every file format in
@@ -118,6 +122,14 @@ It records one fixed line in each profile and compares it with the approved refe
 `.local/ytbot/gemini-voice.json` (length, pitch and spectrum; the same voice reproduces the line
 exactly). If a profile differs, do not narrate with it: pass `--profiles` with the matching one
 only and tell the owner.
+
+Gemini has changed how "Listen" delivers its audio: one audio blob until 2026-12-01, an MP3 stream
+fed to a MediaSource since 2026-12-07. The page hook keeps both, so a take is still a clean file.
+The new delivery also reads differently: on 2026-12-07 the fixed line came back with the same
+spectrum (0.998) and pitch (x0.99) but 10% longer, which the check reports as DIFFERENT. When no
+profile matches, narrate nothing: only the owner can approve a new read as the reference, after
+hearing both takes (`.local/ytbot/gemini-voice-check/`). Never edit `gemini-voice.json` to make a
+check pass.
 
 Every take is checked before it is kept: Gemini's reply must be exactly the sentence that was
 sent, and the audio must have a plausible pace. Existing takes are kept across runs, and when the
@@ -306,6 +318,8 @@ Episode 2 ("Why Printer Ink Costs So Much More Than the Printer", 106 scenes, 15
 | `these profiles do not speak with the approved voice` | Narrate with the matching profile only (`--profiles`) and tell the owner. |
 | `Gemini composer not found` | A sign-in page or a first-use notice is in the way. Open the visible window for the owner and stop. |
 | `Gemini answered something else` | Gemini returned an error or an edited sentence. The run already retried once; rerun later for the gaps. |
+| `no audio came back` on every sentence | The reply was right but "Listen" did not reach the page hook: Gemini changed its audio delivery. Stop the run, send one sentence with the browser's network view open, and extend the hook; never fall back to recording the sound card. |
+| A "Keep in mind" or other first-use card on the Gemini page | The session contract applies: do not click it. Tell the owner, and narrate with the other profile meanwhile. |
 | `this account is busy` | A batch is using that upload profile. Wait for it; never run two jobs in one profile. |
 | A sentence sounds wrong or adds words | Edit its `say` text and rerun with `--only <id>`. |
 | `scene X: shows numbers but cites no fact id` | Add `"facts": ["f03"]` to the scene, or remove the number. |

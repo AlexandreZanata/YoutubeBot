@@ -27,9 +27,11 @@ class Channel:
 
 
 DOCUMENTARY_CHANNELS = ("sepia-atlas", "bathylora")
-# Long videos are scene-by-scene storyboards rendered by the channel's own kit
-# (scripts/nine_dollar_popcorn). The still-background batch never produces them and the
-# automatic distributions skip them; uploads, comments and explicit Shorts still work.
+# Long videos are scene-by-scene storyboards rendered by a kit of their own, never by the
+# still-background batch, and the automatic distributions skip them. The only entry is the
+# channel UC66uwKFxDZX6iSTHucYW0QQ: created as Nine Dollar Popcorn and converted by the owner on
+# 2026-12-07 into Story & Prayer (docs/channels/story-and-prayer.md). It keeps the historical
+# slug until its own kit exists; the Nine Dollar Popcorn kit no longer uploads to it.
 STORYBOARD_CHANNELS = ("nine-dollar-popcorn",)
 
 CHANNELS = {
@@ -200,17 +202,17 @@ CHANNELS = {
     ),
     "nine-dollar-popcorn": Channel(
         slug="nine-dollar-popcorn",
-        name="Nine Dollar Popcorn",
-        handle="@NineDollarPopcorn",
+        name="Story & Prayer",
+        handle="@StoryAndPrayerDaily",
         channel_id="UC66uwKFxDZX6iSTHucYW0QQ",
-        prompts="nine_dollar_popcorn",
+        prompts="story_and_prayer",
         background="black",
         language="en",
         min_article_chars=11000,
         article_retry=(
-            "Target narration length: 1,900 to 2,900 English words, about 12 to 18 "
-            "minutes. Keep the same subject and structure, and use only figures that "
-            "appear in the fact ledger."
+            "Target narration length: 2,350 to 2,850 English words, about 14 to 17 "
+            "minutes. Keep the same person and passage, and quote Scripture only as "
+            "the ledger records it."
         ),
         max_article_chars=19000,
         slots=(21,),

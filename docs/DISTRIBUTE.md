@@ -38,7 +38,7 @@ browser opens.
 
 Channels with their own long-form pipeline never enter the audit: the documentary channels
 (`channels.DOCUMENTARY_CHANNELS`) and the storyboard channels (`channels.STORYBOARD_CHANNELS`,
-Nine Dollar Popcorn). `batch` refuses them and `distribute-shorts` also skips the storyboard
+Story & Prayer, registry slug `nine-dollar-popcorn`). `batch` refuses them and `distribute-shorts` also skips the storyboard
 channels, whose Shorts are cut from each long video.
 
 The plan is printed before the first batch:

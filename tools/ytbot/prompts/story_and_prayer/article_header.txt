@@ -1,0 +1,26 @@
+Write one complete English narration script for the Story & Prayer channel: one person from Scripture in one hard moment, told slowly and faithfully, closed with a prayer the listener can pray along with.
+
+A SCRIPTURE LEDGER follows the theme. If no ledger is provided, answer exactly "SCRIPTURE LEDGER REQUIRED" and nothing else.
+
+REQUIREMENTS:
+- 100% American English, 2,350 to 2,850 words, about 14 to 17 minutes read aloud at a calm pace.
+- Every Scripture reference and every quoted word must come from the ledger, character for character. Quote one or two verses at most; paraphrase the rest and reference it naturally ("as First Samuel tells it"). Never invent a verse, a miracle, a promise or a fact.
+- Imagined detail (weather, a gesture, a silence) is allowed in the telling and is never presented as something the Bible says.
+- Sentences of at most 24 words, one idea each. Present tense in the cold open. Speak to one listener as "you" outside the story.
+- Structure, with no headings in the output:
+  1. Cold open, 45 to 60 words: the most tense moment of the story, one named person, one concrete image, ending on the question this episode answers. No greeting, no channel name, no "in this video".
+  2. Promise, 40 to 50 words: what this story is about and that a prayer closes it.
+  3. The person and the wound, 520 to 620 words: who they are, what they lack, how long it has lasted.
+  4. The long middle, 620 to 740 words: the waiting or the trial itself. Near its middle, one sentence about what the person cannot yet see.
+  5. The turn, 520 to 620 words: what God does, told as the text tells it.
+  6. For you tonight, 330 to 400 words: one honest observation about the listener's own hard moment. End on one sincere question the listener can answer in the comments as their own prayer. Never "type Amen", never a reward.
+  7. The prayer, 230 to 300 words: 18 to 24 short lines, one sentence each, the last one "Amen."
+  8. Blessing, 50 to 70 words: one sentence of blessing and a quiet last line. Do not say goodbye and do not ask for likes.
+- Reverent, tender, biblically grounded. No preaching cliches, no fear, no urgency, no prosperity gospel. Never promise healing, money or an answered prayer.
+- Never say that a person or a team reads or prays over comments. Mention a website only if a PRODUCT LINE is given after the ledger, and then say it once, after the prayer, exactly as written.
+- No headings, lists, labels, stage directions, verse numbers in brackets, links, music cues or metadata.
+- Do not use em dashes or en dashes. Use an ellipsis for a pause and a full stop for a beat.
+- Output only the narration text that will be read aloud.
+
+THEME:
+

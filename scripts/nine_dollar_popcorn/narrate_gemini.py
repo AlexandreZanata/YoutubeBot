@@ -6,7 +6,9 @@
 Each sentence is sent to Gemini on its own, with its delivery written into the text
 (punctuation, pauses, emphasis), and the audio Gemini produces for "Ouvir" is taken straight
 from the page as a file: nothing is recorded from the sound card, so several tabs can work at
-once and every sentence is a clean take that can be regenerated alone. The takes are then
+once and every sentence is a clean take that can be regenerated alone. Gemini has delivered that
+audio in two ways (one audio blob until 2026-12-01, an MP3 stream fed to a MediaSource since
+2026-12-07); the page hook keeps both and the take uses whichever arrives. The takes are then
 laid on one track with the pause each sentence asks for, and `timeline.json` records the exact
 start and end of every sentence so the storyboard can be timed to the voice.
 
@@ -47,11 +49,48 @@ GEMINI_URL = "https://gemini.google.com/app"
 FLOW = "google-flow"                      # the Gemini Shorts engine's own profile
 DEFAULT_PROFILES = "vocal,google-flow"    # the owner's two Gemini sessions, sharing every episode
 RATE_LOG = ROOT / ".local" / "ytbot" / "gemini-narration-rate.jsonl"
-TROUBLE = ("something went wrong", "hard time fulfilling", "try again later")
+TROUBLE = ("something went wrong", "hard time fulfilling", "try again later", "encountering an error",
+           "encountered an error")
 HOOK = """
 (() => {
   if (window.__takes) return;
   window.__takes = [];
+  window.__streams = [];
+  if (window.MediaSource) {            // read-aloud as a stream: keep every chunk the page appends
+    const streamOf = new WeakMap();
+    const add = MediaSource.prototype.addSourceBuffer;
+    MediaSource.prototype.addSourceBuffer = function (mime) {
+      const buffer = add.apply(this, arguments);
+      try {
+        if (String(mime).startsWith('audio')) {
+          const stream = { mime: String(mime), chunks: [], bytes: 0, ended: false, last: performance.now() };
+          window.__streams.push(stream);
+          streamOf.set(buffer, stream);
+          streamOf.set(this, stream);
+        }
+      } catch (error) {}
+      return buffer;
+    };
+    const append = SourceBuffer.prototype.appendBuffer;
+    SourceBuffer.prototype.appendBuffer = function (data) {
+      try {
+        const stream = streamOf.get(this);
+        if (stream) {
+          const view = data instanceof ArrayBuffer ? new Uint8Array(data)
+            : new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+          stream.chunks.push(view.slice());
+          stream.bytes += view.byteLength;
+          stream.last = performance.now();
+        }
+      } catch (error) {}
+      return append.apply(this, arguments);
+    };
+    const end = MediaSource.prototype.endOfStream;
+    MediaSource.prototype.endOfStream = function () {
+      try { const stream = streamOf.get(this); if (stream) stream.ended = true; } catch (error) {}
+      return end.apply(this, arguments);
+    };
+  }
   const create = URL.createObjectURL;
   URL.createObjectURL = function (thing) {
     const url = create.call(URL, thing);
@@ -79,6 +118,25 @@ async (index) => {
   return btoa(text);
 }
 """
+STREAM_STATE = """
+() => window.__streams.map(s => ({ mime: s.mime, bytes: s.bytes, ended: s.ended,
+                                   idle: performance.now() - s.last }))
+"""
+READ_STREAM = """
+(index) => {
+  const stream = window.__streams[index];
+  const bytes = new Uint8Array(stream.bytes);
+  let offset = 0;
+  for (const chunk of stream.chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  let text = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    text += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(text);
+}
+"""
+FIRST_AUDIO_WAIT = 4.0     # seconds to wait for the first audio of a read-aloud (long group texts need more)
+STREAM_IDLE_MS = 4000.0   # a stream that never says it ended is taken once it has been quiet this long
 
 
 class NarrationError(RuntimeError):
@@ -158,6 +216,17 @@ async def click_listen(page) -> None:
     raise NarrationError("the Listen item was not found in the reply's menu")
 
 
+def finished_stream(states: list[dict], already: int) -> int | None:
+    """The index of the read-aloud stream that started after `already` and is complete, if any.
+
+    Complete means the page closed it, or it holds audio and nothing has arrived for a while."""
+    for index in range(len(states) - 1, already - 1, -1):
+        state = states[index]
+        if state["bytes"] and (state["ended"] or state["idle"] >= STREAM_IDLE_MS):
+            return index
+    return None
+
+
 async def take(page, sentence: dict, folder: Path) -> Path:
     """One sentence in, one audio file out."""
     spoken = spoken_text(sentence)
@@ -166,6 +235,9 @@ async def take(page, sentence: dict, folder: Path) -> Path:
         raise NarrationError("Gemini composer not found; check the signed-in session")
     replies = await page.locator("model-response").count()
     await editor.click()
+    if (await editor.inner_text()).strip():   # a run that was stopped mid-sentence leaves its draft behind
+        await page.keyboard.press("Control+a")
+        await page.keyboard.press("Delete")
     await page.keyboard.insert_text("Repeat exactly this text, with no comments and no quotation marks:\n\n" + spoken)
     await page.wait_for_timeout(500)
     await page.keyboard.press("Enter")
@@ -182,11 +254,16 @@ async def take(page, sentence: dict, folder: Path) -> Path:
             await page.wait_for_timeout(45000)     # Gemini is pushing back: cool down before the retry
         raise NarrationError(f"Gemini answered something else: {clean(reply)[:60]!r}")
     before = await page.evaluate("() => window.__takes.length")
+    streams = await page.evaluate("() => window.__streams.length")
     await page.wait_for_timeout(1200)
     await click_listen(page)
-    chunks, quiet = [], 0.0
-    while quiet < 4.0 and (chunks or quiet < 30.0):
+    chunks, quiet, suffix = [], 0.0, "ogg"
+    while quiet < (4.0 if chunks else FIRST_AUDIO_WAIT):
         await page.wait_for_timeout(500)
+        ready = finished_stream(await page.evaluate(STREAM_STATE), streams)
+        if ready is not None and not chunks:
+            chunks, suffix = [base64.b64decode(await page.evaluate(READ_STREAM, ready))], "mp3"
+            break
         count = await page.evaluate("() => window.__takes.length")
         if count > before + len(chunks):
             for index in range(before + len(chunks), count):
@@ -200,7 +277,7 @@ async def take(page, sentence: dict, folder: Path) -> Path:
         raise NarrationError(f"no audio came back for {sentence['id']}")
     parts = []
     for number, data in enumerate(chunks):
-        raw = folder / f"{sentence['id']}.{number}.ogg"
+        raw = folder / f"{sentence['id']}.{number}.{suffix}"
         raw.write_bytes(data)
         parts.append(raw)
     target = folder / f"{sentence['id']}.wav"

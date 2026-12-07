@@ -277,8 +277,9 @@ ART_STYLES = {
     "vocal-pages": "dark navy and warm gold, contemplative cinematic still life",
     "zanata": "cinematic black and amber, restrained and bookish",
     "reflection": "full-bleed cinematic biblical scene with warm golden light",
-    "nine-dollar-popcorn": ("flat vector illustration on a near-black stage, butter yellow, "
-                            "ticket red and cream, one everyday object as the subject"),
+    # Story & Prayer since 2026-12-07 (the slug is historical).
+    "nine-dollar-popcorn": ("flat gouache and cut-paper night scene in deep night blue with one "
+                            "lamp-gold light source, biblical-era setting, quiet and reverent"),
 }
 
 

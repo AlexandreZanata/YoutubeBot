@@ -198,6 +198,19 @@ class NarrationTakeTests(unittest.TestCase):
             self.assertTrue(narrate_gemini.same_voice(approved, narrate_gemini.fingerprint(folder / "again.wav"))[0])
             self.assertFalse(narrate_gemini.same_voice(approved, narrate_gemini.fingerprint(folder / "other.wav"))[0])
 
+    def test_a_streamed_take_is_used_only_when_it_is_new_and_complete(self):
+        earlier = {"mime": "audio/mpeg", "bytes": 30000, "ended": True, "idle": 90000.0}
+        arriving = {"mime": "audio/mpeg", "bytes": 12000, "ended": False, "idle": 300.0}
+        closed = {"mime": "audio/mpeg", "bytes": 30336, "ended": True, "idle": 200.0}
+        stalled = {"mime": "audio/mpeg", "bytes": 30336, "ended": False,
+                   "idle": narrate_gemini.STREAM_IDLE_MS + 1}
+        empty = {"mime": "audio/mpeg", "bytes": 0, "ended": True, "idle": 9000.0}
+        self.assertIsNone(narrate_gemini.finished_stream([earlier], 1))            # the previous sentence's audio
+        self.assertIsNone(narrate_gemini.finished_stream([earlier, arriving], 1))  # still being delivered
+        self.assertIsNone(narrate_gemini.finished_stream([earlier, empty], 1))     # closed with nothing in it
+        self.assertEqual(narrate_gemini.finished_stream([earlier, closed], 1), 1)
+        self.assertEqual(narrate_gemini.finished_stream([earlier, stalled], 1), 1)
+
 
 @unittest.skipUnless(HAS_DEPS and shutil.which("ffmpeg"), "ffmpeg and the kit's libraries are required")
 class MixTests(unittest.TestCase):
