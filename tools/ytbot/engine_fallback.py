@@ -8,6 +8,8 @@ for the script, the background and the narration. Gemini is tried again after th
 stage resets the count. A single Short that fails still falls back on its own, as before.
 
 The state is the private file `.local/ytbot/gemini-fallback.json`: no account data, only counters and a time.
+If that file cannot be read or written, the counters live in memory for the rest of the process: the policy
+never stops a Short.
 """
 
 from __future__ import annotations
@@ -24,12 +26,24 @@ COOLDOWN_SECONDS = 3600        # how long Gemini stays paused once it trips
 STATE = config.DATA / "gemini-fallback.json"
 
 
+_memory: dict = {}     # used only when the private file cannot be read or written (no explicit path)
+
+
 def _state(path: Path | None = None) -> dict:
-    return read_private(path or STATE, {}) or {}
+    """The saved counters. The policy is best effort: a state file that cannot be read never fails a Short."""
+    try:
+        return read_private(path or STATE, {}) or {}
+    except (OSError, ValueError):
+        return dict(_memory) if path is None else {}
 
 
 def _save(state: dict, path: Path | None = None) -> None:
-    write_private(path or STATE, state)
+    try:
+        write_private(path or STATE, state)
+    except (OSError, ValueError):
+        if path is None:
+            _memory.clear()
+            _memory.update(state)
 
 
 def paused_until(now: float | None = None, path: Path | None = None) -> float:

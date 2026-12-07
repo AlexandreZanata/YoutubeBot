@@ -48,6 +48,20 @@ class EngineFallbackTests(unittest.TestCase):
         self.assertEqual(oct(self.path.stat().st_mode & 0o777), "0o600")
 
 
+class BestEffortTests(unittest.TestCase):
+    """A state file that cannot be written never fails a Short; the counters stay in memory."""
+
+    def test_an_unwritable_state_file_keeps_the_policy_working_in_memory(self):
+        fallback._memory.clear()
+        self.addCleanup(fallback._memory.clear)
+        with patch.object(fallback, "write_private", side_effect=ValueError("a private real directory is required")), \
+                patch.object(fallback, "read_private", side_effect=ValueError("not private")):
+            self.assertTrue(fallback.usable())
+            self.assertFalse(fallback.failed("first"))
+            self.assertTrue(fallback.failed("second"))        # no exception, and the pause still takes effect
+            self.assertFalse(fallback.usable())
+
+
 class NarrationRoutingTests(unittest.TestCase):
     """`faith_shorts._generate_narration` follows the policy: ChatGPT web takes over, no Gemini call is made."""
 

@@ -10,7 +10,7 @@ from unittest.mock import Mock, patch
 
 from PIL import Image
 
-from tools.ytbot import faith_shorts, gemini
+from tools.ytbot import engine_fallback, faith_shorts, gemini
 
 
 ENGLISH_SCRIPT = (
@@ -24,6 +24,14 @@ PORTUGUESE_SCRIPT = (
 
 
 class GeminiShortsTests(unittest.TestCase):
+    def setUp(self):
+        # the fallback policy counts Gemini failures: never in the real private state file
+        self._state_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self._state_dir.cleanup)
+        state = patch.object(engine_fallback, "STATE", Path(self._state_dir.name) / "gemini-fallback.json")
+        state.start()
+        self.addCleanup(state.stop)
+
     def test_zaflas_english_script_falls_back_before_narration(self):
         page = Mock()
         context = Mock()
