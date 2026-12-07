@@ -191,5 +191,11 @@ It reuses the bot's own upload path in the shared `infinite` profile after readi
 end screen, and the Short is uploaded and scheduled in one dialog. The landing-page link is stamped by
 `site_cta.stamp_meta`. A run that already has a `videoId` in `upload.json` is never uploaded again: only
 its schedule is completed. It never publishes immediately. Two follow-ups need the long video to be
-public: the Short's Related video (`faith_shorts.link_related_video`) and the pinned comments
-(`python3 -m tools.ytbot site-cta --channel nine-dollar-popcorn pins`).
+public: the Short's Related video and the pinned comments. `follow_up.py` does both and is idempotent:
+
+```bash
+PYTHONPATH=. python3 $SP/follow_up.py $RUN   # run after the episode is public, and again after the Short is
+```
+
+It changes nothing and exits with 3 while the episode is not public, links the Related video once, and
+pins each public video once through the bot's `site-cta` pin path.
