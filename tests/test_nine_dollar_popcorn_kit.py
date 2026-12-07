@@ -222,6 +222,36 @@ class NarrationTakeTests(unittest.TestCase):
         self.assertEqual(narrate_gemini.finished_stream([earlier, stalled], 1), 1)
 
 
+@unittest.skipUnless(HAS_DEPS, "skia-python, scipy, numpy and fonttools are required")
+class GeminiBudgetTests(unittest.TestCase):
+    """Gemini narration hands over to ChatGPT web after too many failures or too much time."""
+
+    def test_too_many_failed_sentences_stop_gemini(self):
+        budget = narrate_gemini.Budget(max_failed=3, minutes=30)
+        self.assertFalse(budget.check(failed=2, waiting=100))
+        self.assertTrue(budget.check(failed=3, waiting=100))
+        self.assertIn("3 sentences failed", budget.reason)
+
+    def test_too_much_time_with_sentences_waiting_stops_gemini(self):
+        now = [1000.0]
+        budget = narrate_gemini.Budget(max_failed=6, minutes=30, clock=lambda: now[0])
+        now[0] += 29 * 60
+        self.assertFalse(budget.check(failed=0, waiting=50))
+        now[0] += 2 * 60
+        self.assertFalse(budget.check(failed=0, waiting=0))      # nothing waiting: it simply finished
+        self.assertTrue(budget.check(failed=0, waiting=50))
+        self.assertIn("after 30 minutes", budget.reason)
+
+    def test_the_first_reason_is_kept_and_zero_turns_the_rule_off(self):
+        budget = narrate_gemini.Budget(max_failed=1, minutes=30)
+        budget.check(failed=1, waiting=5)
+        reason = budget.reason
+        budget.check(failed=9, waiting=5)
+        self.assertEqual(budget.reason, reason)
+        off = narrate_gemini.Budget(max_failed=0, minutes=0, clock=lambda: 10**9)
+        self.assertFalse(off.check(failed=99, waiting=99))
+
+
 @unittest.skipUnless(HAS_DEPS and shutil.which("ffmpeg"), "ffmpeg and the kit's libraries are required")
 class MixTests(unittest.TestCase):
     def test_music_keeps_playing_after_the_voice_ends(self):

@@ -13,7 +13,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-from . import account, assets, catalog, channels, chat, config, gemini, logic, render, runtime, youtube
+from . import account, assets, catalog, channels, chat, config, engine_fallback, gemini, logic, render, runtime, youtube
 from .accounts_store import AccountStore
 from .service_jobs import channel_lock
 
@@ -546,19 +546,26 @@ def _gemini_fallback(stages: set[str], stage: str, error: Exception) -> None:
     elif isinstance(error, gemini.GeminiCaptureUnavailableError):
         stages.discard("narration")
         log("Gemini audio capture unavailable; using ChatGPT web narration for this channel batch")
+    if engine_fallback.failed(f"{stage}: {str(error)[:120]}"):
+        log(f"Gemini failed repeatedly; {engine_fallback.describe()}")
     log(f"Gemini {stage} failed ({error}); using ChatGPT web")
 
 
 def _generate_narration(gen, playwright, topic: str, run_dir: Path, stages: set[str],
                         *, saved_text: str = "") -> str:
-    if "narration" in stages:
+    if "narration" in stages and not engine_fallback.usable():
+        log(f"{engine_fallback.describe()}; using ChatGPT web for the narration")
+    elif "narration" in stages:
         language = config.CHANNEL.language if config.CHANNEL else "en"
+        started = time.time()
         try:
             text = saved_text or _validate_script(chat.clean_article(
                 gemini.generate_script(topic, language, playwright=playwright)), language)
             (run_dir / "short.txt").write_text(text, encoding="utf-8")
             gemini.read_aloud(text, run_dir / "narration.aac", playwright=playwright)
             log(f"Gemini short saved: {len(text.split())} words")
+            if engine_fallback.succeeded(time.time() - started):
+                log(f"Gemini was too slow for this Short; {engine_fallback.describe()}")
             return text
         except Exception as error:
             _gemini_fallback(stages, "narration", error)
@@ -604,11 +611,14 @@ def _generate_background(gen, playwright, topic: str, text: str, run_dir: Path,
 
     def generate(variation=""):
         nonlocal use_gemini
-        if use_gemini:
+        if use_gemini and engine_fallback.usable():
+            started = time.time()
             brief = (f"{topic}\n\n{config.prompt('shorts_background.txt')}\n\n"
                      f"Story context: {text[:400]}\n\nGenerate the final image now.")
             try:
                 _gemini_background(playwright, brief, variation, run_dir)
+                if engine_fallback.succeeded(time.time() - started):
+                    log(f"Gemini was too slow for this image; {engine_fallback.describe()}")
                 return
             except Exception as error:
                 _gemini_fallback(stages, "background", error)

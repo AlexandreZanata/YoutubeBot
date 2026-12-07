@@ -163,6 +163,15 @@ browser or composer bypasses Gemini for the rest of that channel batch, and an u
 audio stream or silent capture bypasses Gemini narration while leaving its image stage
 available. The next channel batch checks Gemini again.
 
+ChatGPT web is the standing default when Gemini misbehaves (owner decision 2026-12-07). A Gemini
+stage (script plus read-aloud, or the background image) counts as failed when it raises. Two failed
+stages in a row, or a single stage slower than 420 seconds, pause Gemini for 3,600 seconds: every
+Short in every process then goes straight to ChatGPT web for the script, the background and the
+narration, and the log says `Gemini paused for N more minute(s)`. One good stage clears the failure
+count, and Gemini is tried again after the pause. The counters live in the private
+`.local/ytbot/gemini-fallback.json`; delete the file to resume Gemini early. The policy is in
+`tools/ytbot/engine_fallback.py` and covered by `tests/test_engine_fallback.py`.
+
 The first Gemini operation can start hidden Chrome for an existing dedicated Flow
 profile. A matching browser is reused in either mode, and a profile already open
 without its debug port stays open. If a profile is missing, busy, or unavailable,
