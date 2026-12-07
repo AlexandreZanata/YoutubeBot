@@ -75,6 +75,10 @@ def main() -> None:
     parser.add_argument("--details", action="store_true",
                         help="re-apply details, thumbnail and end screen to the uploaded video; no upload")
     options = parser.parse_args()
+    # The channel this kit uploaded to was converted into Story & Prayer on 2026-12-07
+    # (docs/channels/story-and-prayer.md). A pricing video must never reach it.
+    raise SystemExit("Nine Dollar Popcorn was converted into Story & Prayer on 2026-12-07; "
+                     "this kit no longer uploads. See docs/channels/story-and-prayer.md.")
 
     from playwright.sync_api import sync_playwright
 

@@ -1,5 +1,9 @@
 # Nine Dollar Popcorn
 
+> **Retired on 2026-12-07.** The owner converted this channel into
+> [Story & Prayer](story-and-prayer.md). No pricing video is produced or uploaded any more;
+> this page stays as the reference for the storyboard kit.
+
 `@NineDollarPopcorn` · `UC66uwKFxDZX6iSTHucYW0QQ` · slug `nine-dollar-popcorn` · English only
 (American English). Slogan: **"Everything has a price. Here's who sets it."**
 

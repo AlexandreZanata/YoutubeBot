@@ -1,5 +1,9 @@
 # Nine Dollar Popcorn — storyboard and library contract
 
+> **Retired on 2026-12-07.** The owner converted this channel into
+> [Story & Prayer](story-and-prayer.md). No pricing video is produced or uploaded any more;
+> this page stays as the reference for the storyboard kit.
+
 The file formats an agent writes for an episode, the scene types the renderer understands and
 the catalogue of the art and sound library. The kit is `scripts/nine_dollar_popcorn/`; the built
 library is private, reproducible state under `.local/ytbot/library/nine-dollar-popcorn/`.

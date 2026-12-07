@@ -21,7 +21,8 @@ English in code, comments, documentation and commits; user-facing UI may use Por
 - `tools/ytbot` keeps channel prompts, deduplication, resumable stage records and sequential
   upload/scheduling. Existing profiles are `fallem-prince`, `whispers-from-heaven`, `zaflas`,
   `infinite-random-worlds`, `vocal-pages`, `zanata`, `reflection`, `midnight-tales`,
-  `sepia-atlas`, `bathylora` and `nine-dollar-popcorn`.
+  `sepia-atlas`, `bathylora` and `nine-dollar-popcorn` (Story & Prayer since 2026-12-07; the slug
+  is historical).
   Whispers uses 2,400 to 2,800 words (15 to 17 minutes), Sacred Brown Engraving thumbnails,
   brown stippling background and the metadata/tag patterns in
   [its channel profile](docs/channels/whispers-from-heaven.md). Zaflas uses Brazilian
@@ -72,14 +73,16 @@ English in code, comments, documentation and commits; user-facing UI may use Por
   quick finish and a free per-episode thumbnail style. Stories target 4,500 to 6,000 words
   (32 to 43 minutes) with a unique world each. See
   [its channel profile](docs/channels/infinite-random-worlds.md).
-- Nine Dollar Popcorn (`@NineDollarPopcorn`, `UC66uwKFxDZX6iSTHucYW0QQ`) is English-only,
-  American English: the hidden economics of one everyday thing per video, 12 to 18 minutes
-  (1,900 to 2,900 words), one long video every two days at 21:00, **Receipt Noir** identity (Ink
-  `#0F1113`, Butter `#F5C542`, Ticket Red `#C8322B`, Cream `#F3E9D2`, Ledger Green `#2FA36B`) and
-  the striped `$9` bucket. Every figure comes from the episode's fact ledger, every word and
-  number on screen is drawn by code, and it never gives financial advice. It shares the Google
-  account and the `infinite` upload profile with Infinite Random Worlds: switch the brand
-  channel, never sign out. See [its channel profile](docs/channels/nine-dollar-popcorn.md).
+- Story & Prayer (`@StoryAndPrayerDaily`, `UC66uwKFxDZX6iSTHucYW0QQ`, registry slug
+  `nine-dollar-popcorn` for historical reasons) is English-only, American English: one Bible story
+  and one prayer per video, the channel of the `storyandprayer.com` product. The owner converted
+  it from Nine Dollar Popcorn on 2026-12-07; never upload a pricing video to it. **Lamplight**
+  identity (Night Blue `#101E3C`, Indigo Ink `#0A1326`, Lamp Gold `#E2AE4A`, Candle Glow `#F6DFA4`,
+  Vellum `#F4ECDA`) and **The Lamp and the Page** emblem. Never reuse the Whispers engraving or the
+  word of reflection photography on it, never invent Scripture, and draw every word on screen by
+  code. It shares the Google account and the `infinite` upload profile with Infinite Random
+  Worlds: switch the brand channel, never sign out. See
+  [its channel profile](docs/channels/story-and-prayer.md).
 - Require an explicit channel. Verify its YouTube channel ID before mutating Studio.
   When the owner names a channel by theme ("fundo do mar", "canal de documentário"), resolve it
   through [channel nicknames](docs/CHANNEL-ALIAS.md) and never guess between two channels.
@@ -132,21 +135,38 @@ arguments or account secrets to ZaturoBot. Real generation/upload/Google consent
 are opt-in; CI uses fixtures. Read [accounts](docs/ACCOUNTS.md), [service](docs/SERVICE.md)
 and [migration](docs/MIGRATION.md) for those operations.
 
-## Storyboard channels (owner request 2026-11-30)
+## Religion channels landing page (owner decision 2026-12-07)
 
-Nine Dollar Popcorn is only produced scene by scene with `scripts/nine_dollar_popcorn/`
-(`build_art.py`, `build_audio.py`, `build_episode.py`, `narrate_gemini.py`, `render_storyboard.py`,
-`upload_run.py`): a fact ledger, a sentence-by-sentence narration, a storyboard timed by those
-sentences, and the channel's own art and sound library. Narration shares its sentences between
-the owner's two Gemini sessions (the `vocal` profile and the Shorts engine's `google-flow`
-profile) at a gentle pace; a Google robot check, sign-in page or first-use notice opens one
-visible window for the owner and stops that profile. `batch` and `run` refuse the channel and
-`distribute` and `distribute-shorts` skip it (`channels.STORYBOARD_CHANNELS`); never publish a
-still image with subtitles as its long video. Never show or say a figure that is not in
-`facts.json`, never let an image model draw text or numbers, and never upload without the
-owner's approval. Start at [its exact pipeline](docs/channels/nine-dollar-popcorn-pipeline.md),
-then the [creative playbook](docs/channels/nine-dollar-popcorn-playbook.md) and the
-[storyboard and library contract](docs/channels/nine-dollar-popcorn-storyboard.md).
+Whispers From Heaven, the word of reflection and Story & Prayer send viewers to
+`https://storyandprayer.com/start/?src=<code>`. Every description, long video and Short, past and
+future, carries a link block, and every public video carries one pinned comment with the link
+(`python3 -m tools.ytbot site-cta --channel <slug> descriptions|pins|all`; new uploads are stamped
+by `site_cta.stamp_meta` and `batch`/`faith-shorts` pin on new public videos). It overrides the
+older "no call to action" line of Whispers. Links are not clickable in Shorts descriptions or
+comments (YouTube policy); the related long video is the clickable path. Posts are paced, journaled
+and never repeated. See [the rule](docs/SITE-CTA.md). The product lives in the private repository
+`AlexandreZanata/storyandprayer`.
+
+## Storyboard channels (owner requests 2026-11-30 and 2026-12-07)
+
+The channel created as Nine Dollar Popcorn is now **Story & Prayer** (owner decision 2026-12-07).
+It stays in `channels.STORYBOARD_CHANNELS`: `batch` and `run` refuse it and `distribute` and
+`distribute-shorts` skip it; never publish a still image with subtitles as its long video. Its
+long videos follow the [Story and Prayer format](docs/STORY-AND-PRAYER-FORMAT.md) and its
+[episode pipeline](docs/channels/story-and-prayer-pipeline.md). The owner asked for the pilot on
+2026-12-07; the format stays a proposal until they approve that pilot: produce no second episode
+before that, never upload without the owner's approval, and keep the first episode private. The
+site and the PDFs of `storyandprayer.com` live in the sibling project `../storyandprayer`.
+
+`scripts/nine_dollar_popcorn/` remains as the storyboard kit, and its
+[pipeline](docs/channels/nine-dollar-popcorn-pipeline.md),
+[playbook](docs/channels/nine-dollar-popcorn-playbook.md) and
+[storyboard contract](docs/channels/nine-dollar-popcorn-storyboard.md) remain the reference for
+sentence-by-sentence narration and storyboard timing. Its `upload_run.py` refuses to run: a
+pricing video must never reach the converted channel. Narration shares its sentences between the
+owner's two Gemini sessions (the `vocal` profile and the Shorts engine's `google-flow` profile)
+at a gentle pace; a Google robot check, sign-in page or first-use notice opens one visible window
+for the owner and stops that profile. Never let an image model draw text or numbers.
 
 ## Documentary channels (strict, owner decision 2026-11-20)
 
@@ -230,9 +250,10 @@ minute episode. The approved Gemini read-aloud voice is fixed: never re-measure 
 same voice until the owner asks. If Gemini errors or times out, that Short falls back to ChatGPT
 web automatically (script, background and narration), so the batch never stops. The engine is
 selected with `faith-shorts --engine gemini` and `distribute-shorts` passes it automatically.
-One long-form exception was approved by the owner on 2026-11-30: Nine Dollar Popcorn narrates
-sentence by sentence (`scripts/nine_dollar_popcorn/narrate_gemini.py`), one short message per
-sentence, which the long-text refusal does not affect.
+One long-form exception was approved by the owner on 2026-11-30 and asked for again for Story &
+Prayer on 2026-12-07: the storyboard kit narrates sentence by sentence
+(`scripts/nine_dollar_popcorn/narrate_gemini.py`), one short message per sentence in parallel
+tabs, which the long-text refusal does not affect.
 
 ## Shorts
 
@@ -249,7 +270,7 @@ different, already-published long video of the same channel in Studio's Related 
 style, topic queue and slot hours: Zaflas
 09:00/18:00, reflection 08:00/20:00, Whispers 09:00/21:00, zanata 09:00, Fallem Prince 21:00,
 Infinite Random Worlds 09:00, Vocal Pages 21:00, Midnight Tales one every two days at 09:00,
-Sepia Atlas 21:00, Bathylora 21:00 and Nine Dollar Popcorn 12:00 (cut from its long videos,
+Sepia Atlas 21:00, Bathylora 21:00 and Story & Prayer 12:00 (cut from its long videos,
 never auto-distributed).
 The Zaflas `shorts` command remains for legacy batches; new Shorts go through `faith-shorts`.
 Generation uses the legacy ChatGPT profile and only the upload touches the channel profile. Do

@@ -44,6 +44,7 @@ YouTube production keeps its existing command and channel-specific behavior:
 python3 -m tools.ytbot run --channel fallem-prince --count 1
 python3 -m tools.ytbot community --channel fallem-prince
 python3 -m tools.ytbot comments
+python3 -m tools.ytbot site-cta --channel reflection all --dry-run   # storyandprayer.com link, docs/SITE-CTA.md
 python3 -m tools.ytbot commercial open --network mercadolivre
 python3 -m tools.ytbot commercial status --network mercadolivre
 python3 -m tools.ytbot commercial maps login
@@ -76,7 +77,8 @@ A channel is always explicit. Uploads remain scheduled, never immediately public
 the existing 00:00/12:00 slots, audience policy, thumbnail and end-screen elements.
 Read [the full pipeline](tools/ytbot/README.md) before running real production.
 
-Nine Dollar Popcorn is produced scene by scene with its own kit instead of the batch:
+The storyboard kit produces a video scene by scene instead of through the batch. Its first
+channel, Nine Dollar Popcorn, became Story & Prayer on 2026-12-07, so the kit no longer uploads:
 
 ```bash
 python3 scripts/nine_dollar_popcorn/build_art.py
@@ -85,10 +87,10 @@ python3 scripts/nine_dollar_popcorn/build_episode.py RUN/episode.json
 PYTHONPATH=. python3 scripts/nine_dollar_popcorn/narrate_gemini.py RUN/narration.json
 python3 scripts/nine_dollar_popcorn/render_storyboard.py validate RUN/storyboard.json --facts RUN/facts.json
 python3 scripts/nine_dollar_popcorn/render_storyboard.py render RUN/storyboard.json --out RUN/video.mp4
-PYTHONPATH=. python3 scripts/nine_dollar_popcorn/upload_run.py RUN
 ```
 
-See [its exact pipeline](docs/channels/nine-dollar-popcorn-pipeline.md).
+See [its exact pipeline](docs/channels/nine-dollar-popcorn-pipeline.md) and the
+[Story & Prayer channel profile](docs/channels/story-and-prayer.md).
 
 ### Paper Diorama films (cut-paper Bible mini-films and Shorts)
 

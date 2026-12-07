@@ -126,6 +126,8 @@ def _apply_synthetic_disclosure(page, meta: dict) -> None:
 
 
 def apply_details(page, run_dir: Path, meta: dict, *, custom_thumbnail: bool = True) -> None:
+    from . import site_cta
+    meta = site_cta.stamp_meta(meta, run_dir=run_dir)  # religion channels: landing-page link
     expected = _requested_tags(meta)
     if not _fill_field(page, "title-textarea", meta["title"]):
         upload_dialog.fill_editable(page, 0, meta["title"])
