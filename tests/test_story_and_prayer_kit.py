@@ -10,6 +10,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from datetime import datetime
 from itertools import pairwise
 from pathlib import Path
 from typing import ClassVar
@@ -22,6 +23,7 @@ import narrate_chatgpt
 import package
 import scripture
 import shots
+import upload_run
 import validate_episode
 
 HAS_DEPS = all(importlib.util.find_spec(name) for name in ("numpy", "PIL"))
@@ -448,6 +450,33 @@ class OnePassNarrationTests(unittest.TestCase):
         script = {"pause": 0.5, "sentences": [{"id": "a", "text": "One."}, {"id": "b", "text": "Two.", "pause_after": 1.2},
                                               {"id": "c", "text": "Three.", "say": "Three!"}]}
         self.assertEqual(narrate_chatgpt.script_text(script), "One. Two.\n\nThree!")
+
+
+class UploadRunTests(unittest.TestCase):
+    NOW = datetime(2026, 12, 7, 12, 0)  # noqa: DTZ001  (slots are naive Cuiaba wall time)
+
+    def test_the_slot_is_explicit_and_at_least_an_hour_ahead(self):
+        self.assertEqual(upload_run.parse_slot("2026-12-09 21:00", self.NOW), datetime(2026, 12, 9, 21, 0))  # noqa: DTZ001
+        with self.assertRaises(SystemExit):
+            upload_run.parse_slot("2026-12-07 12:30", self.NOW)
+        with self.assertRaises(SystemExit):
+            upload_run.parse_slot("tomorrow evening", self.NOW)
+
+    def test_a_short_is_told_apart_and_gets_the_files_the_upload_path_reads(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp) / "short"
+            run.mkdir()
+            (run / "short.mp4").write_bytes(b"video")
+            (run / "background.png").write_bytes(b"picture")
+            self.assertEqual(upload_run.kind_of(run, {"kind": "short"}), "short")
+            self.assertEqual(upload_run.kind_of(Path(tmp) / "01-hannah", {}), "long")
+            upload_run.prepare_short(run)
+            self.assertEqual((run / "video.mp4").read_bytes(), b"video")
+            self.assertEqual((run / "thumbnail.png").read_bytes(), b"picture")
+
+    def test_a_short_that_was_not_rendered_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp, self.assertRaises(SystemExit):
+            upload_run.prepare_short(Path(tmp))
 
 
 if __name__ == "__main__":

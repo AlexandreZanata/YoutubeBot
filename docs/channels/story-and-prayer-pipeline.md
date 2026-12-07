@@ -174,3 +174,22 @@ With the Gemini alternative, a sentence that is a quotation reaches Gemini with 
 and comes back without them; `narrate_gemini.py` compares the two without quotation marks, so a
 Scripture line is not retried forever. Both narrators must give one voice per video: a Short cut from
 an episode uses the episode's narrator.
+
+## 12. Upload and schedule
+
+Only after the owner approves the episode (the pilot format was approved on 2026-12-07). The slot is
+always explicit, in America/Cuiaba, at least 60 minutes ahead (see the channel profile's schedule):
+
+```bash
+python3 $SP/upload_run.py $RUN --slot "2026-12-09 21:00" --dry-run   # checks everything, touches no browser
+PYTHONPATH=. python3 $SP/upload_run.py $RUN --slot "2026-12-09 21:00"
+PYTHONPATH=. python3 $SP/upload_run.py $RUN/short --slot "2026-12-10 12:00"
+```
+
+It reuses the bot's own upload path in the shared `infinite` profile after reading the channel ID
+`UC66uwKFxDZX6iSTHucYW0QQ` from Studio, so the episode gets its custom thumbnail, description, tags and
+end screen, and the Short is uploaded and scheduled in one dialog. The landing-page link is stamped by
+`site_cta.stamp_meta`. A run that already has a `videoId` in `upload.json` is never uploaded again: only
+its schedule is completed. It never publishes immediately. Two follow-ups need the long video to be
+public: the Short's Related video (`faith_shorts.link_related_video`) and the pinned comments
+(`python3 -m tools.ytbot site-cta --channel nine-dollar-popcorn pins`).
