@@ -159,6 +159,24 @@ CHANNELS = {
             "What the Hands Remember",
         ),
     },
+    "nine-dollar-popcorn": {
+        "upload": "infinite",
+        "hours": (12,),
+        "hashtags": "#shorts #money #business #economics #pricing",
+        "tags": "pricing, business explained, economics, money, everyday economics, short",
+        "topics": (
+            "Why the Popcorn Costs More Than the Movie",
+            "The Real Reason Printer Ink Is So Expensive",
+            "Why Airlines Want You to Carry Their Credit Card",
+            "Why Mattress Stores Are Always Having a Sale",
+            "How a Free App Makes Money From You",
+            "Why Anything With the Word Wedding Costs More",
+            "Why a Bottle of Water Costs More at the Airport",
+            "Why Some Prices Never Change for Decades",
+            "Why Concert Ticket Fees Keep Growing",
+            "How Small Packages Make Dollar Stores Money",
+        ),
+    },
     "midnight-tales": {
         "upload": "midnight",
         "hours": (9,),
@@ -737,6 +755,12 @@ def _open_studio(cdp_port):
         context = browser.contexts[0]
         with runtime.defer_login_requests():
             account.ensure_channel(context)
+            try:
+                from . import site_cta  # religion channels: pin the landing-page comment on new public videos
+                if site_cta.enabled(config.CHANNEL.slug if config.CHANNEL else ""):
+                    site_cta.pin_published(context, limit=3)
+            except Exception as error:
+                log(f"call-to-action pin warning: {error}")
             return playwright, browser, context, published_longs(context)
     except Exception:
         playwright.stop()

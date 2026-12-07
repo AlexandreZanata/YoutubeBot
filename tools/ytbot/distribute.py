@@ -25,7 +25,11 @@ UPLOAD_ACCOUNTS = {
     "midnight-tales": "midnight",
     "sepia-atlas": "sepia",
     "bathylora": "bathylora",
+    "nine-dollar-popcorn": "infinite",
 }
+
+# Channels whose long videos never come from the still-background batch.
+_OWN_PIPELINE = channels.DOCUMENTARY_CHANNELS + channels.STORYBOARD_CHANNELS
 
 
 def log(message: str) -> None:
@@ -86,7 +90,7 @@ def last_scheduled(slug: str, now: datetime | None = None) -> datetime | None:
 def audit_dates() -> dict[str, datetime | None]:
     """Latest scheduled slot per long-form channel; the queue end drives distribution."""
     return {slug: last_scheduled(slug) for slug in channels.CHANNELS
-            if slug not in channels.DOCUMENTARY_CHANNELS}
+            if slug not in _OWN_PIPELINE}
 
 
 def _next_slot(slug: str, last: datetime | None, now: datetime | None = None) -> datetime:
@@ -126,7 +130,7 @@ def allocate_by_date(count: int, last_dates: dict[str, datetime | None]) -> dict
 
 def audit() -> dict[str, int]:
     return {slug: future_scheduled(slug) for slug in channels.CHANNELS
-            if slug not in channels.DOCUMENTARY_CHANNELS}
+            if slug not in _OWN_PIPELINE}
 
 
 def command_for(slug: str, count: int, *, skip_comment_replies: bool = False,

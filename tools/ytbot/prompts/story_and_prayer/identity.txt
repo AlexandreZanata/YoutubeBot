@@ -1,0 +1,33 @@
+STORY & PRAYER — VISUAL IDENTITY LOCK: "LAMPLIGHT"
+
+One idea: a single warm light in a quiet night. Every image is a night-blue world with one
+lamp-gold light source, painted as flat gouache and cut paper with a soft paper grain.
+
+PALETTE (strict, no other hue):
+- Night Blue #101E3C: sky and ground.
+- Indigo Ink #0A1326: deep shadow and silhouettes.
+- Lamp Gold #E2AE4A: the one light, and the emblem.
+- Candle Glow #F6DFA4: the core of the light and small highlights.
+- Vellum #F4ECDA: paper, cloth highlights, and every word drawn later by code.
+Skin, cloth, stone and plants are painted in tints and shades of these five.
+
+STYLE:
+- Flat gouache and cut-paper editorial illustration: layered silhouettes, soft edges, paper grain.
+- Exactly one light source per image: a clay oil lamp, a window, a candle, a small fire or the first
+  line of dawn. Everything else is lit by it and falls away into night blue.
+- Biblical-era setting: stone houses, clay lamps, woven cloth, olive and cypress trees, wells,
+  boats, the hills of Judea and Galilee.
+- People are simple, dignified shapes with readable posture and hands. A face may be shown in a
+  few calm planes of light and shadow, never photorealistic, never caricature.
+- Calm composition with large quiet areas. The light sits off-centre.
+
+EMBLEM: "The Lamp and the Page", an open book whose pages rise like two open hands, with one
+flame above its centre, lamp gold on night blue. It is built from the approved source by the
+branding script and is never redrawn inside a picture.
+
+TYPE: P052 Roman (a Palatino design) for the name and titles; small tracked capitals in Lamp Gold
+for labels. Every letter, verse and number is drawn by code, never by an image model.
+
+FORBIDDEN: text, letters, numbers, logos, watermarks, borders, halos, rays of glory, lens flare,
+photorealism, 3D rendering, brown engraving or stippling (that is Whispers From Heaven),
+golden-hour photography (that is the word of reflection), graphic violence, any modern object.

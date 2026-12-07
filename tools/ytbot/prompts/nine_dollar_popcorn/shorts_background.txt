@@ -1,0 +1,7 @@
+Create ONE vertical 9:16 background illustration for a Nine Dollar Popcorn Short in the channel's Receipt Noir style.
+
+- Subject: the single everyday object of this Short, centred in the upper two thirds, front view.
+- Style: flat vector cut-paper illustration, geometric shapes with rounded corners, two tones per object and small cream highlights. No outlines, no gradients inside objects, no texture, no photorealism, no 3D render.
+- Palette only: near-black background #0F1113 with a soft dark-grey glow, butter yellow #F5C542, ticket red #C8322B, cream #F3E9D2, with small accents of green #2FA36B or blue #4A8FC7.
+- Keep the lower third dark and empty for the burned-in subtitles.
+- No text, letters, numbers, prices, currency symbols, logos, brand names, watermarks, borders or people's faces.

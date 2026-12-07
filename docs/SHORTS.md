@@ -63,6 +63,7 @@ and slot hours, and no Short receives a custom thumbnail:
 | Midnight Tales | `faith-shorts` | 1 every 2 days at 09:00 |
 | Sepia Atlas | `faith-shorts` | 1 every 2 days at 09:00 |
 | Bathylora | `faith-shorts` | 1 every 2 days at 21:00 |
+| Story & Prayer (slug `nine-dollar-popcorn`) | cut from the long video once its format is in production; `faith-shorts` only when called explicitly | 1 per day at 12:00, skipped by `distribute-shorts` |
 
 ## Intelligent Shorts distribution
 

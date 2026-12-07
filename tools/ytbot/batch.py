@@ -147,6 +147,12 @@ def run_batch(count: int, parallel: int = 0, upload_cdp: int | None = None,
             "python3 -m tools.ytbot documentary init|collect|audit|narrate|render|qc. "
             "The batch path would generate an AI thumbnail and use it as the background, "
             "which this channel forbids.")
+    if config.CHANNEL and config.CHANNEL.slug in channels.STORYBOARD_CHANNELS:
+        raise RuntimeError(
+            f"{config.CHANNEL.slug} is a storyboard channel: its long videos are built "
+            "scene by scene with scripts/nine_dollar_popcorn/render_storyboard.py "
+            "(see docs/channels/nine-dollar-popcorn-pipeline.md). The batch path would "
+            "publish a still image with subtitles, which this channel forbids.")
     if not (config.PROFILE / "Default" / "Cookies").is_file():
         runtime.setup_profile()
     runtime.start_hidden_chrome()
@@ -161,6 +167,12 @@ def run_batch(count: int, parallel: int = 0, upload_cdp: int | None = None,
                 comments.answer(upload_context)
             except Exception as error:
                 log(f"comments check warning: {error}")
+        try:
+            from . import site_cta
+            if site_cta.enabled(config.CHANNEL.slug if config.CHANNEL else ""):
+                site_cta.pin_published(upload_context, limit=3)
+        except Exception as error:
+            log(f"call-to-action pin warning: {error}")
         _refresh_catalog(upload_context)
         studio_payload = catalog.fetch_creator_videos(upload_context)
         local_occupied, local_titles = _local_state()
