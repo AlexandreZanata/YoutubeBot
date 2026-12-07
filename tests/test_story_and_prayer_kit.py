@@ -19,6 +19,7 @@ from unittest.mock import patch
 KIT = Path(__file__).resolve().parents[1] / "scripts" / "story_and_prayer"
 sys.path.insert(0, str(KIT))
 
+import follow_up
 import narrate_chatgpt
 import package
 import scripture
@@ -475,9 +476,42 @@ class UploadRunTests(unittest.TestCase):
             self.assertEqual((run / "video.mp4").read_bytes(), b"video")
             self.assertEqual((run / "thumbnail.png").read_bytes(), b"picture")
 
+    def test_a_scheduled_video_moves_only_when_the_slot_differs(self):
+        scheduled = {"videoId": "ID", "slot": "2026-12-09 21:00", "scheduled": True}
+        self.assertFalse(upload_run.needs_move(scheduled, datetime(2026, 12, 9, 21, 0)))  # noqa: DTZ001
+        self.assertTrue(upload_run.needs_move(scheduled, datetime(2026, 12, 7, 21, 0)))  # noqa: DTZ001
+
     def test_a_short_that_was_not_rendered_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp, self.assertRaises(SystemExit):
             upload_run.prepare_short(Path(tmp))
+
+
+class FollowUpTests(unittest.TestCase):
+    PUBLIC, PRIVATE = "VIDEO_PRIVACY_PUBLIC", "VIDEO_PRIVACY_PRIVATE"
+
+    def videos(self, long_privacy, short_privacy) -> list[dict]:
+        return [{"id": "LONG", "privacy": long_privacy, "title": "Hannah"},
+                {"id": "SHORT", "privacy": short_privacy, "title": "Hannah #Shorts"}]
+
+    def test_nothing_is_due_while_the_episode_is_not_public(self):
+        due = follow_up.plan("LONG", "SHORT", self.videos(self.PRIVATE, self.PRIVATE), linked=False)
+        self.assertEqual(due, {"long_public": False, "link_related": False, "pin": []})
+
+    def test_the_episode_going_public_links_the_short_and_pins_only_public_videos(self):
+        due = follow_up.plan("LONG", "SHORT", self.videos(self.PUBLIC, self.PRIVATE), linked=False)
+        self.assertEqual(due, {"long_public": True, "link_related": True, "pin": ["LONG"]})
+        later = follow_up.plan("LONG", "SHORT", self.videos(self.PUBLIC, self.PUBLIC), linked=True)
+        self.assertEqual(later, {"long_public": True, "link_related": False, "pin": ["LONG", "SHORT"]})
+
+    def test_a_missing_upload_record_is_refused_and_the_ids_are_read(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            (run / "short").mkdir()
+            with self.assertRaises(SystemExit):
+                follow_up.video_ids(run)
+            (run / "upload.json").write_text(json.dumps({"videoId": "LONG"}), encoding="utf-8")
+            (run / "short" / "upload.json").write_text(json.dumps({"videoId": "SHORT"}), encoding="utf-8")
+            self.assertEqual(follow_up.video_ids(run), ("LONG", "SHORT"))
 
 
 if __name__ == "__main__":

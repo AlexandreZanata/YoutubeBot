@@ -73,7 +73,10 @@ PYTHONPATH=. python3 $KIT/narrate_gemini.py $RUN/narration.json > $RUN/narrate.l
 
 Run it once in the background and rerun the same command only to fill gaps
 ([Nine Dollar Popcorn pipeline](nine-dollar-popcorn-pipeline.md), Step 4). Never mix the two voices
-inside one video.
+inside one video. The Gemini narrator gives up on its own: after six failed sentences
+(`--max-failed`), 30 minutes with sentences still waiting (`--budget-minutes`) or a robot check on
+every profile, it runs `narrate_chatgpt.py` on the whole script and the Gemini takes stay unused in
+`voice/`. `--no-fallback` keeps the old behaviour of staying on Gemini.
 
 ## 5. Art, while the narration runs
 
@@ -181,15 +184,22 @@ Only after the owner approves the episode (the pilot format was approved on 2026
 always explicit, in America/Cuiaba, at least 60 minutes ahead (see the channel profile's schedule):
 
 ```bash
-python3 $SP/upload_run.py $RUN --slot "2026-12-09 21:00" --dry-run   # checks everything, touches no browser
-PYTHONPATH=. python3 $SP/upload_run.py $RUN --slot "2026-12-09 21:00"
-PYTHONPATH=. python3 $SP/upload_run.py $RUN/short --slot "2026-12-10 12:00"
+python3 $SP/upload_run.py $RUN --slot "2026-12-07 21:00" --dry-run   # checks everything, touches no browser
+PYTHONPATH=. python3 $SP/upload_run.py $RUN --slot "2026-12-07 21:00"
+PYTHONPATH=. python3 $SP/upload_run.py $RUN/short --slot "2026-12-08 12:00"
 ```
 
 It reuses the bot's own upload path in the shared `infinite` profile after reading the channel ID
 `UC66uwKFxDZX6iSTHucYW0QQ` from Studio, so the episode gets its custom thumbnail, description, tags and
 end screen, and the Short is uploaded and scheduled in one dialog. The landing-page link is stamped by
 `site_cta.stamp_meta`. A run that already has a `videoId` in `upload.json` is never uploaded again: only
-its schedule is completed. It never publishes immediately. Two follow-ups need the long video to be
-public: the Short's Related video (`faith_shorts.link_related_video`) and the pinned comments
-(`python3 -m tools.ytbot site-cta --channel nine-dollar-popcorn pins`).
+its schedule is completed, or moved when the requested slot differs from the scheduled one (verified in
+Studio). It never publishes immediately. Two follow-ups need the long video to be
+public: the Short's Related video and the pinned comments. `follow_up.py` does both and is idempotent:
+
+```bash
+PYTHONPATH=. python3 $SP/follow_up.py $RUN   # run after the episode is public, and again after the Short is
+```
+
+It changes nothing and exits with 3 while the episode is not public, links the Related video once, and
+pins each public video once through the bot's `site-cta` pin path.

@@ -29,6 +29,7 @@ import argparse
 import asyncio
 import base64
 import json
+import os
 import subprocess
 import sys
 import time
@@ -311,8 +312,37 @@ async def open_chat(page) -> None:
     await page.keyboard.press("Escape")
 
 
+class Budget:
+    """When Gemini has had its chance (owner decision 2026-12-07): too many sentences failed on it, or it is
+    still working after too many minutes with sentences waiting. The run then hands the whole script to
+    ChatGPT web Read aloud, the default narrator. A limit of 0 turns that rule off."""
+
+    def __init__(self, max_failed: int = 6, minutes: float = 30.0, clock=time.time):
+        self.max_failed, self.seconds, self.clock = max_failed, minutes * 60, clock
+        self.started, self.reason = clock(), ""
+
+    def check(self, failed: int, waiting: int) -> bool:
+        """True once the run should stop asking Gemini; the first reason found is kept."""
+        if not self.reason:
+            if self.max_failed and failed >= self.max_failed:
+                self.reason = f"{failed} sentences failed on Gemini"
+            elif self.seconds and waiting and self.clock() - self.started > self.seconds:
+                self.reason = (f"Gemini was still working after {self.seconds / 60:.0f} minutes "
+                               f"with {waiting} sentence(s) waiting")
+        return bool(self.reason)
+
+
+def fall_back_to_chatgpt(script_path: Path, reason: str) -> None:
+    """Narrate the whole script in one ChatGPT web pass. The Gemini takes already recorded are never mixed
+    in (one voice per video): they stay in voice/ unused, and narration.wav and timeline.json are rewritten."""
+    log(f"{reason}; switching to ChatGPT web Read aloud (the default narrator), the whole script in one pass")
+    command = [sys.executable, str(ROOT / "scripts" / "story_and_prayer" / "narrate_chatgpt.py"), str(script_path)]
+    raise SystemExit(subprocess.run(command, cwd=ROOT, check=False,
+                                    env={**os.environ, "PYTHONPATH": str(ROOT)}).returncode)
+
+
 async def worker(profile: str, context, queue: asyncio.Queue, folder: Path, failures: list, blocked: set,
-                 pause: float) -> None:
+                 pause: float, budget: Budget | None = None) -> None:
     """One tab of one profile. A robot check stops that profile only; its sentence goes back
     to the queue so the other profile can record it."""
     page = await context.new_page()
@@ -320,7 +350,7 @@ async def worker(profile: str, context, queue: asyncio.Queue, folder: Path, fail
     sentence = None
     try:
         await open_chat(page)
-        while profile not in blocked:
+        while profile not in blocked and not (budget and budget.reason):
             try:
                 sentence = queue.get_nowait()
             except asyncio.QueueEmpty:
@@ -330,6 +360,8 @@ async def worker(profile: str, context, queue: asyncio.Queue, folder: Path, fail
                     path = await take(page, sentence, folder)
                     log(f"{sentence['id']} ok via {profile} ({path.stat().st_size // 1024} KiB)")
                     sentence = None
+                    if budget:
+                        budget.check(len(set(failures)), queue.qsize())
                     await page.wait_for_timeout(pause * 1000)
                     break
                 except TrafficCheck:
@@ -339,6 +371,8 @@ async def worker(profile: str, context, queue: asyncio.Queue, folder: Path, fail
                     if attempt == 2:
                         failures.append(sentence["id"])
                         sentence = None
+                        if budget:
+                            budget.check(len(set(failures)), queue.qsize())
                     else:
                         await open_chat(page)
     except TrafficCheck as error:
@@ -351,7 +385,7 @@ async def worker(profile: str, context, queue: asyncio.Queue, folder: Path, fail
 
 
 async def run_profiles(ports: dict[str, int], sentences: list[dict], folder: Path, tabs: int,
-                       pause: float) -> tuple[list[str], set[str]]:
+                       pause: float, budget: Budget | None = None) -> tuple[list[str], set[str]]:
     from playwright.async_api import async_playwright
 
     queue: asyncio.Queue = asyncio.Queue()
@@ -364,8 +398,8 @@ async def run_profiles(ports: dict[str, int], sentences: list[dict], folder: Pat
         for profile, port in ports.items():
             browser = await playwright.chromium.connect_over_cdp(f"http://127.0.0.1:{port}", timeout=60000)
             contexts[profile] = browser.contexts[0]
-        while not queue.empty() and len(blocked) < len(contexts):
-            await asyncio.gather(*(worker(profile, context, queue, folder, failures, blocked, pause)
+        while not queue.empty() and len(blocked) < len(contexts) and not (budget and budget.reason):
+            await asyncio.gather(*(worker(profile, context, queue, folder, failures, blocked, pause, budget)
                                    for profile, context in contexts.items() if profile not in blocked
                                    for _ in range(tabs)))
     return sorted(set(failures)), blocked
@@ -414,7 +448,8 @@ def hand_to_owner(profile: str) -> None:
     log(f"a visible window is open on '{profile}' for the owner")
 
 
-def generate(sentences: list[dict], folder: Path, tabs: int, profiles: list[str], pause: float) -> tuple[list[str], set[str]]:
+def generate(sentences: list[dict], folder: Path, tabs: int, profiles: list[str], pause: float,
+             budget: Budget | None = None) -> tuple[list[str], set[str]]:
     """Share the sentences between the profiles; hand any robot check to the owner."""
     import contextlib
 
@@ -427,7 +462,7 @@ def generate(sentences: list[dict], folder: Path, tabs: int, profiles: list[str]
                 locks.enter_context(store.profile_lock(profile))
         ports = {profile: start_profile(profile) for profile in profiles}
         started = time.time()
-        failures, blocked = asyncio.run(run_profiles(ports, sentences, folder, tabs, pause))
+        failures, blocked = asyncio.run(run_profiles(ports, sentences, folder, tabs, pause, budget))
         done = sum(1 for sentence in sentences if (folder / f"{sentence['id']}.wav").is_file())
         minutes = max(0.01, (time.time() - started) / 60)
         RATE_LOG.parent.mkdir(parents=True, exist_ok=True)
@@ -540,6 +575,12 @@ def main() -> None:
                              "google-flow); both of the owner's by default")
     parser.add_argument("--only", default="", help="comma-separated sentence ids to regenerate")
     parser.add_argument("--assemble-only", action="store_true", help="rebuild narration.wav from existing takes")
+    parser.add_argument("--budget-minutes", type=float, default=30.0,
+                        help="after this long with sentences still waiting, switch to ChatGPT web (0 = never)")
+    parser.add_argument("--max-failed", type=int, default=6,
+                        help="after this many sentences failed on Gemini, switch to ChatGPT web (0 = never)")
+    parser.add_argument("--no-fallback", action="store_true",
+                        help="stay on Gemini whatever happens (the old behaviour): never switch to ChatGPT web")
     parser.add_argument("--check-voice", action="store_true",
                         help="record one fixed line per profile and compare it with the approved voice, then exit")
     options = parser.parse_args()
@@ -559,8 +600,14 @@ def main() -> None:
     if todo and not options.assemble_only:
         log(f"{len(todo)} sentence(s) in {min(options.tabs, len(todo))} tab(s)")
         profiles = [name.strip() for name in options.profiles.split(",") if name.strip()]
-        failures, blocked = generate(todo, folder, max(1, min(3, options.tabs)), profiles, max(0.0, options.pause))
+        budget = Budget(0 if options.no_fallback else options.max_failed,
+                        0.0 if options.no_fallback else options.budget_minutes)
+        failures, blocked = generate(todo, folder, max(1, min(3, options.tabs)), profiles, max(0.0, options.pause), budget)
         left = [s["id"] for s in todo if not (folder / f"{s['id']}.wav").is_file()]
+        if left and not options.no_fallback and not budget.reason and blocked >= set(profiles):
+            budget.reason = "every Gemini profile is stopped by Google's robot check"
+        if left and budget.reason and not options.no_fallback:
+            fall_back_to_chatgpt(options.script, f"{budget.reason}, {len(left)} sentence(s) have no Gemini audio")
         if blocked:
             note = (f"Google's robot check stopped: {', '.join(sorted(blocked))}. A visible window is open on each "
                     "for the owner to clear by hand. ")

@@ -153,9 +153,9 @@ The channel created as Nine Dollar Popcorn is now **Story & Prayer** (owner deci
 It stays in `channels.STORYBOARD_CHANNELS`: `batch` and `run` refuse it and `distribute` and
 `distribute-shorts` skip it; never publish a still image with subtitles as its long video. Its
 long videos follow the [Story and Prayer format](docs/STORY-AND-PRAYER-FORMAT.md) and its
-[episode pipeline](docs/channels/story-and-prayer-pipeline.md). The owner asked for the pilot on
-2026-12-07; the format stays a proposal until they approve that pilot: produce no second episode
-before that, never upload without the owner's approval, and keep the first episode private. The
+[episode pipeline](docs/channels/story-and-prayer-pipeline.md). The owner approved the pilot format
+on 2026-12-07 and episode 1 (*Hannah*) and its Short are scheduled: produce further episodes and
+upload them only when the owner asks. The
 site and the PDFs of `storyandprayer.com` live in the sibling project `../storyandprayer`.
 
 `scripts/nine_dollar_popcorn/` remains as the storyboard kit, and its
@@ -251,7 +251,13 @@ Gemini is used **only for Shorts**. Long videos keep ChatGPT: the Gemini web app
 read-aloud texts (tested 2026-11-26 with 576 and 2,000 words), so it cannot narrate a 60+
 minute episode. The approved Gemini read-aloud voice is fixed: never re-measure or change it per run; keep the
 same voice until the owner asks. If Gemini errors or times out, that Short falls back to ChatGPT
-web automatically (script, background and narration), so the batch never stops. The engine is
+web automatically (script, background and narration), so the batch never stops. ChatGPT web is
+the standing default when Gemini misbehaves (owner decision 2026-12-07): after two failed Gemini
+stages in a row, or one stage slower than seven minutes, every Short of every channel uses ChatGPT
+web for the next hour, then Gemini is tried again (`tools/ytbot/engine_fallback.py`, state in
+`.local/ytbot/gemini-fallback.json`). The sentence-by-sentence storyboard narrator hands the whole
+script to `narrate_chatgpt.py` after six failed sentences or 30 minutes with sentences still waiting
+(`--no-fallback` keeps it on Gemini). The engine is
 selected with `faith-shorts --engine gemini` and `distribute-shorts` passes it automatically.
 One long-form exception was approved by the owner on 2026-11-30 and asked for again for Story &
 Prayer on 2026-12-07: the storyboard kit narrates sentence by sentence

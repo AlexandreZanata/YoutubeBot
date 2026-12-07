@@ -12,10 +12,12 @@ picture, banner and watermark were replaced that day.
 - **No public video.** Its one earlier upload, the pricing video `STP5N04RJI8`, is private and
   stays private. Never upload a pricing video here; `scripts/nine_dollar_popcorn/upload_run.py`
   refuses to run.
-- **The pilot is in production.** The owner asked for episode 1 on 2026-12-07: *Hannah*, day one
-  of The Waiting Season. It follows the [Story and Prayer format](../STORY-AND-PRAYER-FORMAT.md)
-  and the [episode pipeline](story-and-prayer-pipeline.md), is never uploaded without the owner's
-  approval and stays private. Produce no second episode before the owner approves the pilot.
+- **The pilot format is approved and episode 1 is scheduled.** The owner approved the format on
+  2026-12-07 and asked for *Hannah*, day one of The Waiting Season, to be scheduled with its Short:
+  the episode is `DQIXNkrC_qE` (2026-12-07 21:00 Cuiaba, moved up from 12-09 at the owner's request)
+  and the Short `IvFkkgcpEzI` (2026-12-08 12:00 Cuiaba). Both follow the [Story and Prayer format](../STORY-AND-PRAYER-FORMAT.md) and the
+  [episode pipeline](story-and-prayer-pipeline.md). Produce further episodes only when the owner
+  asks for them, and upload each one only when they ask to schedule it.
   `batch` and `run` refuse the channel and `distribute` and `distribute-shorts` skip it.
 - **Upload profile:** `infinite`, shared with Infinite Random Worlds. Switch the brand channel,
   never sign out.
@@ -61,11 +63,22 @@ Cuiaba is one hour ahead of US Eastern time in December.
 - The registry keeps `slots=(21,)` and `interval_days=2`; Shorts are cut from the long videos and
   are never auto-distributed (see [Shorts](../SHORTS.md)).
 - A Short goes public only after the long video it links is public, because Studio's Related video
-  field accepts a published long video only. Proposed first dates for the pilot, **not scheduled**
-  until the owner approves the episode: the long video on 2026-12-09 at 21:00 Cuiaba (20:00 ET)
-  and the Short on 2026-12-10 at 12:00 Cuiaba (11:00 ET).
+  field accepts a published long video only. Once the long video is public, link the Short's
+  Related video and pin the comments (see the [pipeline](story-and-prayer-pipeline.md), step 12).
 - Tuning the hour never changes the frequency. `python3 -m tools.ytbot reschedule --channel
-  nine-dollar-popcorn` moves already-scheduled future videos to the current slots.
+  nine-dollar-popcorn` moves already-scheduled future videos to the current slots, and a Short does
+  not sit on a channel slot: while a Short is scheduled at 12:00, move videos with
+  `upload_run.py RUN --slot ...` instead, which moves one video and verifies it in Studio.
+
+### Pilot calendar (America/Cuiaba, owner decision 2026-12-07)
+
+| When | What |
+| --- | --- |
+| 2026-12-07 21:00 (20:00 ET) | Episode 1, *Hannah*, goes public (`DQIXNkrC_qE`) |
+| 2026-12-07 21:20 | `follow_up.py`: Short's Related video linked, episode comment pinned |
+| 2026-12-08 12:00 (11:00 ET) | Hannah Short goes public (`IvFkkgcpEzI`) |
+| 2026-12-08 12:20 | `follow_up.py`: Short comment pinned |
+| From 2026-12-09, every two days at 21:00 | Later episodes, each with its Short the next day at 12:00, only when the owner asks for them |
 
 ## Visual identity: Lamplight
 
