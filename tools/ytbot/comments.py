@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.parse import quote
 
@@ -60,6 +60,10 @@ VOICE = {
         "en": "Vocal Pages is made for quiet listening and long stories 📖🎧",
         "pt-BR": "Vocal Pages é feito para ouvir com calma e acompanhar longas histórias 📖🎧",
     },
+    "nine-dollar-popcorn": {
+        "en": "Story & Prayer brings one Bible story and one prayer to your evening 🕯️🙏",
+        "pt-BR": "O Story & Prayer traz uma história da Bíblia e uma oração para a sua noite 🕯️🙏",
+    },
     "zanata": {
         "en": "zanata turns big books into clear, useful ideas 📚✨",
         "pt-BR": "O zanata transforma grandes livros em ideias claras e úteis 📚✨",
@@ -96,6 +100,21 @@ TEXT = {
         ),
     },
 }
+
+# Religion channels (owner request 2026-12-07): thank every commenter and, politely and plainly, say there is a
+# free journal on the site. English only (the site is English), never on criticism, and limited so it never reads
+# as spam. Never a claim that a person or a team reads or prays over comments.
+RELIGION_TEXT = {
+    "praise": "Thank you so much, {author}. 🙏 Your kind words mean a lot. {voice}",
+    "question": "Thank you for asking, {author}. 🙏 I will keep your question in mind for the next videos. {voice}",
+}
+# The link comes last, with nothing after it: a full stop right behind a URL can end up inside the link.
+RELIGION_INVITATION = (
+    "If it would help, there is a free 7-day journal of Bible stories and prayers on our website, "
+    "no pressure at all: {link}"
+)
+LINK_REPEAT_DAYS = 30      # one reply with the link per commenter per month
+LINKED_PER_DAY = 12        # replies with the link per channel in any 24 hours
 
 CRITICISM = (
     "hate", "worst", "bad", "boring", "fake", "scam", "lie", "clickbait", "stupid",
@@ -151,14 +170,47 @@ def author_name(href: str) -> str:
     return handle if handle.startswith("@") else ""
 
 
+def _religion(channel_slug: str) -> bool:
+    from . import site_cta    # imported late: site_cta imports this module
+
+    return site_cta.enabled(channel_slug)
+
+
+def invitation_link(channel_slug: str, language: str, comment: str, author: str, entries: dict,
+                    now: datetime | None = None) -> str:
+    """The site link this reply should carry, or "" when it should only say thank you.
+
+    Only religion channels, only in English, never on criticism, never twice to the same commenter within
+    `LINK_REPEAT_DAYS` and never more than `LINKED_PER_DAY` times in 24 hours."""
+    if language != "en" or not _religion(channel_slug) or tone(comment) == "criticism":
+        return ""
+    now = now or datetime.now()
+    linked = []
+    for entry in entries.values():
+        if entry.get("linked") and entry.get("at"):
+            linked.append((datetime.fromisoformat(entry["at"]), entry.get("author", "")))
+    if sum(1 for at, _ in linked if now - at < timedelta(hours=24)) >= LINKED_PER_DAY:
+        return ""
+    if author and any(who == author and now - at < timedelta(days=LINK_REPEAT_DAYS) for at, who in linked):
+        return ""
+    from . import site_cta
+
+    return site_cta.link(channel_slug, "reply")
+
+
 def reply_text(comment: str, author: str, channel_slug: str, language: str,
-               default_language: str = "en") -> str:
+               default_language: str = "en", link: str = "") -> str:
     language = language if language in TEXT else default_language
     language = language if language in TEXT else "en"
     voice = VOICE.get(channel_slug, {}).get(language, "")
-    template = TEXT[language][tone(comment)]
+    kind = tone(comment)
     name = author or ("amigo" if language == "pt-BR" else "friend")
-    return template.format(author=name, voice=voice).strip()
+    if language == "en" and kind != "criticism" and _religion(channel_slug):
+        text = RELIGION_TEXT[kind].format(author=name, voice="" if link else voice)
+        if link:
+            text += " " + RELIGION_INVITATION.format(link=link)
+        return " ".join(text.split())
+    return TEXT[language][kind].format(author=name, voice=voice).strip()
 
 
 def _journal_path() -> Path:
@@ -271,7 +323,8 @@ def answer_page(page, channel, limit: int = DEFAULT_LIMIT, dry_run: bool = False
             continue
         author = author_name(item["href"])
         language = detect_language(item["text"], channel.language)
-        text = reply_text(item["text"], author, channel.slug, language, channel.language)
+        link = invitation_link(channel.slug, language, item["text"], author, journal())
+        text = reply_text(item["text"], author, channel.slug, language, channel.language, link)
         if dry_run:
             log(f"would answer {item['id']} in {language}: {text}")
             result["replied"] += 1
@@ -296,17 +349,14 @@ def answer_page(page, channel, limit: int = DEFAULT_LIMIT, dry_run: bool = False
             _record(item["id"], {"state": "engaged", "comment": item["text"][:500],
                                  "language": language,
                                  "at": datetime.now().isoformat(timespec="seconds")})
-        _record(item["id"], {"state": "started", "reply": text, "language": language,
-                             "at": datetime.now().isoformat(timespec="seconds")})
+        sent = {"reply": text, "language": language, "author": author, "linked": bool(link)}
+        _record(item["id"], {"state": "started", **sent, "at": datetime.now().isoformat(timespec="seconds")})
         if not _submit_reply(page):
-            _record(item["id"], {"state": "unconfirmed", "reply": text,
-                                 "language": language,
-                                 "at": datetime.now().isoformat(timespec="seconds")})
+            _record(item["id"], {"state": "unconfirmed", **sent, "at": datetime.now().isoformat(timespec="seconds")})
             result["failed"] += 1
             log(f"reply was not confirmed for {item['id']}; inspect before retrying")
             continue
-        _record(item["id"], {"state": "replied", "reply": text, "language": language,
-                             "at": datetime.now().isoformat(timespec="seconds")})
+        _record(item["id"], {"state": "replied", **sent, "at": datetime.now().isoformat(timespec="seconds")})
         result["replied"] += 1
         log(f"answered {author} in {language}")
     remaining = len(items) - result["replied"] - result["skipped"] - result["failed"]

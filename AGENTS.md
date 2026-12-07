@@ -144,7 +144,8 @@ future, carries a link block, and every public video carries one pinned comment 
 by `site_cta.stamp_meta` and `batch`/`faith-shorts` pin on new public videos). It overrides the
 older "no call to action" line of Whispers. Links are not clickable in Shorts descriptions or
 comments (YouTube policy); the related long video is the clickable path. Posts are paced, journaled
-and never repeated. See [the rule](docs/SITE-CTA.md). The product lives in the private repository
+and never repeated. The comment-answer bot thanks commenters on these channels and, politely, adds the
+link in English replies only, never on criticism, once per commenter per 30 days and at most 12 a day. See [the rule](docs/SITE-CTA.md). The product lives in the private repository
 `AlexandreZanata/storyandprayer`.
 
 ## Storyboard channels (owner requests 2026-11-30 and 2026-12-07)
