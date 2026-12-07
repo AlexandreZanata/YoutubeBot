@@ -7,7 +7,8 @@
 
 1920x1080, 30 fps, H.264 yuv420p CRF 18, AAC 192 kb/s 48 kHz. Frames are streamed to ffmpeg (several
 time chunks in parallel, concatenated without re-encoding). The narration gets one static gain toward
--16 LUFS with the true peak kept under -1.5 dBTP: no compressor, limiter, tempo or pitch change.
+-16 LUFS with the true peak kept under -1.5 dBTP; only a capture too quiet for that (ChatGPT Read aloud)
+also gets a transparent peak limiter. No compressor, tempo or pitch change, ever.
 """
 
 from __future__ import annotations
@@ -39,6 +40,8 @@ from overlays import H, W
 FPS = 30
 MAX_SHOT_SECONDS = 25
 LUFS_TARGET, PEAK_CEILING = -16.0, -1.5
+LUFS_FLOOR, LIMITED_TARGET = -19.0, -17.5
+LIMITER = "alimiter=limit=0.8:attack=5:release=80:level=disabled"
 SAMPLING = skia.SamplingOptions(skia.CubicResampler.Mitchell())
 
 
@@ -210,6 +213,18 @@ def narration_gain(path: Path) -> tuple[float, dict]:
     return round(max(-24.0, min(24.0, gain)), 2), levels
 
 
+def narration_filter(path: Path) -> tuple[str, float, dict, bool]:
+    """(ffmpeg chain, gain in dB, measured levels, limited): the static gain alone when it reaches -19 LUFS,
+    otherwise a gain toward -17.5 LUFS and a transparent peak limiter below -1.9 dBFS. That is the quiet,
+    peaky capture of ChatGPT Read aloud: a gain that keeps its loudest word under the ceiling stops near
+    -26 LUFS. The limiter only shaves brief peaks; tempo and pitch are never touched."""
+    gain, levels = narration_gain(path)
+    if levels["lufs"] is None or levels["lufs"] + gain >= LUFS_FLOOR:
+        return f"volume={gain}dB", gain, levels, False
+    boosted = round(min(24.0, LIMITED_TARGET - levels["lufs"]), 2)
+    return f"volume={boosted}dB,{LIMITER}", boosted, levels, True
+
+
 def _chunk(job: tuple) -> str:
     run, first, last, out = job
     stage = Stage(Path(run))
@@ -236,7 +251,7 @@ def render(run: Path, out: Path, workers: int) -> None:
     planned = shots.plan(episode, load_json(run / "timeline.json"))
     total = planned["duration"]
     frames = round(total * FPS)
-    gain, levels = narration_gain(run / "narration.wav")
+    chain, gain, levels, limited = narration_filter(run / "narration.wav")
     size = round(min(60, max(10, total / (workers * 2))) * FPS)
     bounds = [(first, min(first + size, frames)) for first in range(0, frames, size)]
     with tempfile.TemporaryDirectory(dir=out.parent) as temporary:
@@ -249,7 +264,7 @@ def render(run: Path, out: Path, workers: int) -> None:
                 print(f"chunk {done}/{len(jobs)} ({time.time() - started:.0f} s)", flush=True)
         listing = folder / "parts.txt"
         listing.write_text("".join(f"file '{job[3]}'\n" for job in jobs), encoding="utf-8")
-        graph = f"[1:a]volume={gain}dB,apad=whole_dur={total:.3f}[a]"
+        graph = f"[1:a]{chain},apad=whole_dur={total:.3f}[a]"
         result = subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0",
                                  "-i", str(listing), "-i", str(run / "narration.wav"), "-filter_complex", graph,
                                  "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
@@ -258,7 +273,7 @@ def render(run: Path, out: Path, workers: int) -> None:
             raise SystemExit("ffmpeg could not join the parts and the narration")
     final = measure(out)
     write_json(run / "render_manifest.json", {
-        "duration": round(total, 3), "fps": FPS, "size": [W, H], "video": out.name, "gain_db": gain,
+        "duration": round(total, 3), "fps": FPS, "size": [W, H], "video": out.name, "gain_db": gain, "limited": limited,
         "narration_loudness": levels, "output_loudness": final, "render_seconds": round(time.time() - started, 1),
         "shots": [{"scene": s["id"], "type": s["type"], "frame": shot["frame"], "move": shot["move"],
                    "start": round(shot["start"], 3), "end": round(shot["end"], 3)}

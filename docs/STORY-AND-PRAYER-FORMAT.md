@@ -34,17 +34,21 @@ variable in the [improvement loop](#11-the-improvement-loop).
 2. **No promise, no fear, no urgency.** Never promise healing, money or an answered prayer.
    Never say that a person or a team will read or pray over a comment.
 3. **Text on screen is drawn by code.** Image models never draw letters, verses or numbers.
-4. **The narration is never time-stretched, pitch-shifted, compressed or limited.** Calm comes
-   from short sentences and chosen pauses.
+4. **The narration is never time-stretched, pitch-shifted or compressed.** Calm comes from short
+   sentences and chosen pauses. Loudness is one static gain toward -16 LUFS; the quiet, peaky
+   ChatGPT Read aloud capture also gets a transparent peak limiter below -1.9 dBFS, only when the
+   gain alone cannot reach -19 LUFS (`render_stills.narration_filter`).
 5. **Never cut a sentence to work around a tool failure.** Get the missing take or image.
 6. **English only**, American English, on both channels.
 7. **One variable per season.** Never change two things between a season and its control.
 8. **Never re-cut, re-narrate or re-upload a published video** to chase a metric or a duration.
 9. **Never upload, schedule or publish without the owner's approval** during the pilot. The first
    episode of each channel stays private for review.
-10. **Gemini at the default pace only.** A robot check, sign-in page or first-use notice stops
-    that profile and opens one visible window for the owner
-    ([session contract](SESSION-CONTRACT.md)).
+10. **ChatGPT web Read aloud is the default narrator** (owner decision 2026-12-07, Cove, the
+    legacy profile): the whole text in one pass, `narrate_chatgpt.py`. Gemini, sentence by
+    sentence at its default pace, is the alternative. A robot check, sign-in page or first-use
+    notice stops that profile and opens one visible window for the owner
+    ([session contract](SESSION-CONTRACT.md)). Never mix the two voices inside one video.
 
 ## 3. The season
 
@@ -136,7 +140,8 @@ One folder per episode:
 | `scripture.json` | verifier | Ledger: reference, translation, exact text, `quoted` or `paraphrased` |
 | `episode.json` | writer | Single source: scenes in order, each with its sentences, shots and image prompt |
 | `narration.json`, `storyboard.json`, `article.txt` | `build_episode.py` | Derived; never edited by hand |
-| `voice/<id>.wav`, `narration.wav`, `timeline.json` | `narrate_gemini.py` | One take per sentence and exact times |
+| `narration.aac`, `narration.wav`, `timeline.json`, `narrate-chatgpt.json` | `narrate_chatgpt.py` (default) | One ChatGPT Read aloud recording, each sentence's time from the spoken words, the seconds each phase took |
+| `voice/<id>.wav`, `narration.wav`, `timeline.json` | `narrate_gemini.py` (alternative) | One take per sentence and exact times |
 | `art/<scene>.png`, `art/manifest.json` | producer | Images with their prompts and dates |
 | `video.mp4`, `thumbnail.png` | renderer | Deliverables |
 | `metadata.json`, `pinned-comment.txt` | packager | Title, description with chapters, tags |
@@ -171,7 +176,7 @@ tools that exist today.
 | 2 | Scripture ledger | Every entry matches the local public-domain text exactly | **to build**: checker and text file |
 | 3 | Script as `episode.json` | Word and sentence budgets of section 4; hook rules; 18 to 24 prayer lines; every citation in the ledger; nothing from Hard rule 2 | **to build**: validator |
 | 4 | Build | `python3 $KIT/build_episode.py $RUN/episode.json` prints the counts | exists |
-| 5 | Narration | `PYTHONPATH=. python3 $KIT/narrate_gemini.py $RUN/narration.json`; every sentence reports `ok`; rerun the same command for gaps | exists |
+| 5 | Narration | `PYTHONPATH=. python3 scripts/story_and_prayer/narrate_chatgpt.py $RUN/narration.json`; coverage 100%, no weak sentence; the Gemini script is the alternative | exists |
 | 6 | Images | One per scene, no letters in any image, the same person in every scene; look at the contact sheet | Codex image tool, ChatGPT web fallback |
 | 7 | Render | No shot over 25 s; duration equals the timeline; -19 to -15 LUFS, peak below -1 dBFS | **to build**: stills renderer |
 | 8 | Package | Section 6; the thumbnail reads at 320 pixels | channel prompts; chapters **to build** |
@@ -180,13 +185,14 @@ tools that exist today.
 | 11 | Upload, after approval | Channel ID verified first; `upload.json` written; [upload recovery](UPLOAD-RECOVERY.md) | existing upload path |
 | 12 | Measure | `scorecard.json` at 48 hours, 7 days and 28 days | Read-only Studio |
 
-Narration follows the
-[Nine Dollar Popcorn pipeline](channels/nine-dollar-popcorn-pipeline.md), Step 4, including its
-voice check and robot-check handling. At the default pace an episode of 180 sentences needs
-about 20 minutes at best and usually a second pass; plan one to one and a half hours. The two
-Gemini sessions also narrate Nine Dollar Popcorn and every Gemini Short, so produce **at most one
-Story and Prayer episode per day in total** until `.local/ytbot/gemini-narration-rate.jsonl`
-shows room.
+Narration is the ChatGPT web Read aloud pass of the [episode pipeline](channels/story-and-prayer-pipeline.md),
+Step 4. Measured on 2026-12-07 with episode 1: the whole 2,439-word text took 114 seconds (reply 42 s,
+Read aloud capture 40 s, word alignment 21 s) and gave 12.6 minutes of audio, so Cove reads about 3.2
+words per second including pauses; the Gemini sentence-by-sentence path had recorded 22 of 188
+sentences in 90 minutes. For a 14 to 17 minute episode the text needs about 2,700 to 3,300 words:
+correct the word budget of future scripts, never the audio. Gemini's two sessions also narrate Nine
+Dollar Popcorn and every Gemini Short, so the cadence limit of one Gemini-narrated episode per day
+applies only when this channel uses the alternative path.
 
 ## 9. Roles
 
@@ -237,8 +243,9 @@ and e-mail sign-ups. From production: minutes of narration, image and render tim
 ## 12. Owner decisions before the pilot
 
 The pilot runs on **Story & Prayer**, the channel the owner converted for this product on
-2026-12-07. It has no earlier voice, description or cadence rule, so it starts with the Gemini
-sentence-by-sentence voice, the product line and the description link (once the site exists).
+2026-12-07. It has no earlier voice, description or cadence rule, so it starts with the ChatGPT web
+Read aloud voice (Cove, owner decision 2026-12-07; Gemini sentence by sentence stays the
+alternative), the product line and the description link.
 
 1. **Pilot go-ahead.** The owner asked for the pilot on 2026-12-07 (Hannah, day one of The
    Waiting Season). No second episode is produced until the owner approves it, and nothing is

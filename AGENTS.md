@@ -163,10 +163,13 @@ site and the PDFs of `storyandprayer.com` live in the sibling project `../storya
 [playbook](docs/channels/nine-dollar-popcorn-playbook.md) and
 [storyboard contract](docs/channels/nine-dollar-popcorn-storyboard.md) remain the reference for
 sentence-by-sentence narration and storyboard timing. Its `upload_run.py` refuses to run: a
-pricing video must never reach the converted channel. Narration shares its sentences between the
-owner's two Gemini sessions (the `vocal` profile and the Shorts engine's `google-flow` profile)
-at a gentle pace; a Google robot check, sign-in page or first-use notice opens one visible window
-for the owner and stops that profile. Never let an image model draw text or numbers.
+pricing video must never reach the converted channel. Story & Prayer episodes and Shorts are narrated
+by ChatGPT web Read aloud (Cove, legacy profile) in one pass with `scripts/story_and_prayer/narrate_chatgpt.py`
+(owner decision 2026-12-07; the whole episode took about 2 minutes against hours for Gemini). The
+storyboard kit's alternative shares sentences between the owner's two Gemini sessions (the `vocal`
+profile and the Shorts engine's `google-flow` profile) at a gentle pace; a Google robot check, sign-in
+page or first-use notice opens one visible window for the owner and stops that profile. Never mix two
+narrators in one video. Never let an image model draw text or numbers.
 
 ## Documentary channels (strict, owner decision 2026-11-20)
 

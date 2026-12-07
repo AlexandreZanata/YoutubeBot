@@ -166,7 +166,7 @@ def adopt_existing(script: dict, folder: Path) -> None:
     staging = folder / "adopted"
     staging.mkdir(exist_ok=True)
     for sentence in script["sentences"]:
-        matches = kept.get(" ".join(spoken_text(sentence).split()), [])
+        matches = kept.get(clean(spoken_text(sentence)), [])
         if matches:
             note = matches.pop(0)
             note.rename(staging / f"{sentence['id']}.txt")
@@ -243,7 +243,7 @@ async def take(page, sentence: dict, folder: Path) -> Path:
     await page.keyboard.press("Enter")
     reply = await last_reply(page, replies)
     for _ in range(12):                       # a slow answer can look finished halfway through
-        if clean(reply) == " ".join(spoken.split()):
+        if clean(reply) == clean(spoken):     # clean() drops the quotation marks Gemini leaves out of a quoted line
             break
         await page.wait_for_timeout(1500)
         reply = (await page.locator("model-response").last.inner_text()).strip()

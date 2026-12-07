@@ -188,6 +188,16 @@ class NarrationTakeTests(unittest.TestCase):
             self.assertEqual(narrate_gemini.clean((folder / "s002.txt").read_text()), "First line.")
             self.assertFalse((folder / "s001.wav").exists())      # the error take is gone, not reused
 
+    def test_a_quoted_sentence_matches_the_reply_that_leaves_its_quotation_marks_out(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            (folder / "s009.txt").write_text("Gemini said\n\nSo the woman went her way, and did eat.\n")
+            self.tone(folder / "s009.wav", 150)
+            script = {"sentences": [{"id": "s100", "text": "\"So the woman went her way, and did eat.\""}]}
+            narrate_gemini.adopt_existing(script, folder)
+            self.assertEqual([p.name for p in folder.glob("*.wav")], ["s100.wav"])
+            self.assertEqual(narrate_gemini.clean("Gemini said \"A line.\""), narrate_gemini.clean("\"A line.\""))
+
     def test_a_different_voice_is_told_apart_from_the_approved_one(self):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp)

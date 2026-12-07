@@ -1,10 +1,13 @@
 """Package a finished episode: subtitles.srt, metadata.json, description.txt and pinned-comment.txt.
 
     python3 scripts/story_and_prayer/package.py RUN
+    python3 scripts/story_and_prayer/package.py RUN --short
 
 Needs episode.json, scripture.json and timeline.json. The description body comes from
 episode["description"] (100 to 180 words); nothing here writes copy of its own except the first
-line, the chapter list and the scripture line.
+line, the chapter list and the scripture line. `--short` writes `RUN/short/metadata.json` for the
+episode's Short from `short_title` and `short_description` of episode.json (no link: links are not
+clickable in Shorts, and the upload path adds the call to action and the Related video).
 """
 
 from __future__ import annotations
@@ -27,6 +30,7 @@ from common import (
 
 MIN_CHAPTER = 10
 HASHTAGS = "#bible #prayer #faith #christian #biblestory"
+SHORT_HASHTAGS = "#shorts #biblestories #prayer #faith"
 SITE = "https://storyandprayer.com"
 DEFAULT_TITLES = {"cold_open": "The question", "promise": "The Waiting Season", "story_1": "Who {person} is",
                   "story_2": "The long wait", "story_3": "The turn", "for_you": "For you tonight",
@@ -147,7 +151,9 @@ def pinned_comment(episode: dict) -> str:
     last = [s for s in flatten(episode) if s["segment"] == "for_you"]
     if not last:
         raise SystemExit("the episode has no for_you segment to take the pinned comment from")
-    return f"{last[-1]['text']}\n\n{link(episode, 'comment')}\n"
+    texts = [s["text"] for s in last]
+    asked = texts[-2:] if len(texts) > 1 and texts[-2].rstrip().endswith("?") else texts[-1:]   # question + invitation
+    return f"{' '.join(asked)}\n\n{link(episode, 'comment')}\n"
 
 
 def package(run: Path) -> dict:
@@ -168,10 +174,41 @@ def package(run: Path) -> dict:
     return metadata
 
 
+def package_short(run: Path) -> dict:
+    """Title, description and tags of the episode's Short, beside its video in `RUN/short/`."""
+    episode = load_json(run / "episode.json")
+    folder = run / "short"
+    title, body = (episode.get("short_title") or "").strip(), (episode.get("short_description") or "").strip()
+    if not title or not body:
+        raise SystemExit('episode.json needs "short_title" and "short_description" for the Short')
+    if not title.lower().endswith("#shorts"):
+        title = f"{title} #Shorts"
+    if len(title) > 100:
+        raise SystemExit(f"the Short title has {len(title)} characters (100 at most)")
+    if "storyandprayer.com" in body:
+        raise SystemExit("a Short description carries no link of its own: the upload path adds the call to action")
+    ledger = load_json(run / "scripture.json")
+    script = load_json(folder / "narration.json")
+    entries = {e["id"]: e["ref"] for e in ledger.get("entries", [])}
+    refs = [entries.get(s["ref"], s["ref"]) for s in script["sentences"] if s.get("ref")]
+    text = f"{body}\n\n{SHORT_HASHTAGS}\n"
+    (folder / "description.txt").write_text(text, encoding="utf-8")
+    metadata = {"title": title, "description": text, "tags": tags(episode), "language": "en",
+                "made_for_kids": False, "kind": "short", "scripture": refs, "related_video": None}
+    write_json(folder / "metadata.json", metadata)
+    return metadata
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("run", type=Path)
-    run = run_folder(parser.parse_args(argv).run)
+    parser.add_argument("--short", action="store_true", help="package the episode's Short instead")
+    options = parser.parse_args(argv)
+    run = run_folder(options.run)
+    if options.short:
+        metadata = package_short(run)
+        print(f"packaged the Short {metadata['title']!r} into {run / 'short'}")
+        return 0
     metadata = package(run)
     print(f"packaged {len(metadata['chapters'])} chapters, {len(metadata['tags'])} tags into {run}")
     return 0

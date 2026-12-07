@@ -50,14 +50,30 @@ and `article.txt`. Never edit those by hand.
 
 ## 4. Narration
 
+ChatGPT web Read aloud is the default narrator (owner decision 2026-12-07): the whole text goes in one
+message through the legacy profile (ChatGPT login and the capture extension), Read aloud plays it in
+the voice the owner selected (Cove), the extension records it and faster-whisper times every sentence.
+
+```bash
+PYTHONPATH=. python3 $SP/narrate_chatgpt.py $RUN/narration.json > $RUN/narrate-chatgpt.log 2>&1   # about 2 minutes
+```
+
+Gate: `narration.wav`, `timeline.json` and `narrate-chatgpt.json` exist, coverage is 100% and no
+sentence is weak (exit code 0). Exit code 2 prints the weak sentences: read `narration-words.json`
+beside them, and record again with `--redo` if ChatGPT dropped or changed words; `--align-only`
+repeats the alignment of an existing recording. The paragraph breaks of the message come from the
+sentences that ask for a long pause. A robot check or sign-in page stops the run: stop and report.
+
+The alternative, when ChatGPT is unavailable, is Gemini sentence by sentence through two sessions,
+which at its measured pace (22 of 188 takes in 90 minutes, most answers an error) needs hours:
+
 ```bash
 PYTHONPATH=. python3 $KIT/narrate_gemini.py $RUN/narration.json > $RUN/narrate.log 2>&1
 ```
 
-Run it once in the background; rerun the same command only to fill gaps
-([Nine Dollar Popcorn pipeline](nine-dollar-popcorn-pipeline.md), Step 4). Gate: every sentence
-reports `ok`, and `narration.wav` and `timeline.json` exist. A robot check stops the profile: stop and
-report.
+Run it once in the background and rerun the same command only to fill gaps
+([Nine Dollar Popcorn pipeline](nine-dollar-popcorn-pipeline.md), Step 4). Never mix the two voices
+inside one video.
 
 ## 5. Art, while the narration runs
 
@@ -103,7 +119,7 @@ python3 $SP/render_stills.py render $RUN [--workers 6]      # video.mp4 + render
 Gate: `validate` is clean. `render` makes 1920x1080, 30 fps H.264 CRF 18 and AAC 192 kb/s 48 kHz,
 with one static narration gain toward -16 LUFS and a true peak under -1.5 dBTP. Check
 `render_manifest.json` (duration, `gain_db`, `output_loudness`) and that the duration equals the
-timeline plus the hold. Narration is never sped up, compressed or limited.
+timeline plus the hold. Narration is never sped up, pitch-shifted or compressed; the ChatGPT capture, too quiet for a static gain, also gets a transparent peak limiter (`limited` in `render_manifest.json`).
 
 ## 9. Package
 
@@ -128,3 +144,33 @@ owner's approval, and the first episode stays private.
 
 A stale timeline (`sentences are not in the timeline`) means the narration is older than
 `episode.json`: narrate again. Never edit the ledger to fit the script; copy the entry again.
+
+## 11. The Short
+
+The Short is the episode's cold open plus its turn, cut from the episode's own sentences
+([format](../STORY-AND-PRAYER-FORMAT.md), section 6), with its own 9:16 picture. It is built
+beside the episode in `$RUN/short/` and never uploads or schedules anything.
+
+```bash
+# 1. short/narration.json: the chosen sentences of narration.json (a `ref` key on a Scripture quote),
+#    narrated in one ChatGPT pass (about 40 seconds)
+PYTHONPATH=. python3 $SP/narrate_chatgpt.py $RUN/short/narration.json
+# 2. its own picture: episode.json "short_art" inside tools/ytbot/prompts/story_and_prayer/shorts_background.txt
+PYTHONPATH=. python3 $SP/make_art.py short-image $RUN
+# 3. render 1080x1920, then the metadata
+python3 $SP/render_short.py validate $RUN && python3 $SP/render_short.py render $RUN
+python3 $SP/package.py $RUN --short
+```
+
+Pick sentences that stand alone and add up to 95 to 140 words (about 35 to 55 seconds with the
+pauses). The renderer burns each sentence in as a subtitle (a quoted verse in Candle Glow with its
+reference above it), pushes slowly in on the picture and puts the emblem on top; the narration gets
+the same gain and limiter rule as the episode. Gate: `render_manifest.json` in `short/`, -19 to -15 LUFS,
+peak below -1 dBFS, a frame every 5 seconds with no letter drawn by the image model and the
+captions inside the quiet lower third. A Short goes public only after its episode does, because its
+Related video is that episode.
+
+With the Gemini alternative, a sentence that is a quotation reaches Gemini with its quotation marks
+and comes back without them; `narrate_gemini.py` compares the two without quotation marks, so a
+Scripture line is not retried forever. Both narrators must give one voice per video: a Short cut from
+an episode uses the episode's narrator.

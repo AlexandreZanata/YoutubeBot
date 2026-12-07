@@ -6,16 +6,19 @@ import copy
 import importlib.util
 import json
 import re
+import shutil
 import sys
 import tempfile
 import unittest
 from itertools import pairwise
 from pathlib import Path
+from typing import ClassVar
 from unittest.mock import patch
 
 KIT = Path(__file__).resolve().parents[1] / "scripts" / "story_and_prayer"
 sys.path.insert(0, str(KIT))
 
+import narrate_chatgpt
 import package
 import scripture
 import shots
@@ -204,6 +207,15 @@ class PackageTests(unittest.TestCase):
             last = start
             self.assertTrue(lines[2:])
 
+    def test_the_pinned_comment_keeps_the_question_with_its_invitation(self):
+        asked = [{"segment": "for_you", "text": "First."}, {"segment": "for_you", "text": "What are you waiting on?"},
+                 {"segment": "for_you", "text": "Write it below."}]
+        with patch.object(package, "flatten", return_value=asked):
+            self.assertTrue(package.pinned_comment(demo.EPISODE).startswith(
+                "What are you waiting on? Write it below.\n\nhttps://storyandprayer.com/"))
+        with patch.object(package, "flatten", return_value=[asked[0], asked[2]]):
+            self.assertTrue(package.pinned_comment(demo.EPISODE).startswith("Write it below.\n\n"))
+
     def test_description_needs_the_body_and_carries_link_chapters_and_scripture(self):
         with self.assertRaises(SystemExit):
             package.description(demo.EPISODE, demo.LEDGER, self.timeline)
@@ -258,9 +270,184 @@ class RenderTests(unittest.TestCase):
             focus.write_text(saved)
         self.assertTrue(any("no focus box" in p for p in problems), problems)
 
+    def test_a_quiet_peaky_capture_gets_a_limiter_and_a_normal_one_only_a_static_gain(self):
+        def chain_for(lufs, peak):
+            with patch.object(self.render_stills, "measure", return_value={"lufs": lufs, "true_peak": peak}):
+                return self.render_stills.narration_filter(Path("narration.wav"))
+
+        chain, gain, _, limited = chain_for(-29.0, -4.8)          # ChatGPT Read aloud: static gain stops at -25.6
+        self.assertTrue(limited)
+        self.assertIn("alimiter", chain)
+        self.assertAlmostEqual(gain, 11.5)
+        chain, gain, _, limited = chain_for(-20.0, -10.0)         # reaches -16 on gain alone
+        self.assertFalse(limited)
+        self.assertEqual(chain, "volume=4.0dB")
+        self.assertNotIn("atempo", chain_for(-29.0, -4.8)[0])      # tempo and pitch are never touched
+
     def test_narration_gain_is_one_static_value_that_keeps_the_peak_headroom(self):
         gain, levels = self.render_stills.narration_gain(self.run_dir / "narration.wav")
         self.assertLessEqual(levels["true_peak"] + gain, -1.5 + 0.05)
+
+
+def short_run(root: Path, sentences: list[dict], seconds_each: float = 1.0) -> Path:
+    """A tiny Short folder: narration.json, takes, an assembled narration.wav, timeline.json and a picture."""
+    import wave
+
+    from PIL import Image
+
+    folder = root / "short"
+    (folder / "voice").mkdir(parents=True)
+    rate, cursor, timeline = 48000, 0.3, []
+    for sentence in sentences:
+        timeline.append({"id": sentence["id"], "start": cursor, "end": cursor + seconds_each, "text": sentence["text"]})
+        (folder / "voice" / f"{sentence['id']}.wav").write_bytes(b"RIFF")
+        cursor += seconds_each + 0.4
+    total = cursor + 0.3
+    with wave.open(str(folder / "narration.wav"), "wb") as out:
+        out.setnchannels(1)
+        out.setsampwidth(2)
+        out.setframerate(rate)
+        out.writeframes(b"\x00\x10" * int(total * rate))
+    (folder / "narration.json").write_text(json.dumps({"sentences": sentences}), encoding="utf-8")
+    (folder / "timeline.json").write_text(json.dumps({"duration": total, "sentences": timeline}), encoding="utf-8")
+    Image.new("RGB", (941, 1672), (16, 30, 60)).save(folder / "background.png")
+    return root
+
+
+SHORT_SENTENCES = [{"id": "s001", "text": "Hannah has walked the road to Shiloh every year."},
+                   {"id": "s002", "text": "\"So the woman went her way, and did eat.\"", "ref": "1sa-1-18"}]
+
+
+@unittest.skipUnless(HAS_SKIA, "skia-python, numpy and Pillow are required")
+class ShortRenderTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import render_short
+        cls.render_short = render_short
+        cls.temp = tempfile.TemporaryDirectory()
+        cls.run_dir = short_run(Path(cls.temp.name), SHORT_SENTENCES)
+        cls.stage = render_short.Stage(cls.run_dir)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.temp.cleanup()
+
+    def test_a_complete_short_validates_and_a_missing_take_is_reported(self):
+        self.assertEqual(self.render_short.problems(self.run_dir), [])
+        take = self.run_dir / "short" / "voice" / "s002.wav"
+        saved = take.read_bytes()
+        take.unlink()
+        try:
+            self.assertEqual(self.render_short.problems(self.run_dir), ["no take for s002"])
+        finally:
+            take.write_bytes(saved)
+
+    def test_captions_follow_the_voice_and_vanish_between_sentences(self):
+        first = self.stage.bgra(1.0)                 # inside the first sentence
+        gap = self.stage.bgra(self.stage.cues[0]["end"] + 0.3)
+        self.assertNotEqual(first, gap)
+        self.assertNotEqual(self.stage.bgra(1.0), self.stage.bgra(2.6))
+
+    def test_a_quoted_verse_carries_its_reference(self):
+        self.assertEqual(self.stage.refs, {"s002": "1sa-1-18"})
+
+    def test_the_frame_is_vertical_and_starts_from_the_ink_fade(self):
+        data = self.stage.draw(0.0).toarray()
+        self.assertEqual(data.shape[:2], (1920, 1080))
+        self.assertLess(int(data[..., :3].max()), 60)
+
+    def test_captions_are_wrapped_evenly_without_a_lonely_last_word(self):
+        _, lines = self.render_short.balanced(
+            "So she gets up and walks, alone, to the house of the Lord.", 68, 900, 4)
+        self.assertGreater(len(lines), 1)
+        self.assertTrue(all(len(line.split()) >= 2 for line in lines), lines)
+
+    def test_the_camera_stays_inside_the_picture_and_keeps_its_shape(self):
+        for t in (0.0, self.stage.total / 2, self.stage.total):
+            x0, y0, x1, y1 = self.stage.crop(t)
+            self.assertGreaterEqual(x0, 0)
+            self.assertGreaterEqual(y0, 0)
+            self.assertLessEqual(x1, 941.0001)
+            self.assertLessEqual(y1, 1672.0001)
+            self.assertAlmostEqual((x1 - x0) / (y1 - y0), 1080 / 1920, places=3)
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg is required")
+    def test_render_writes_a_vertical_video_and_never_marks_it_uploaded(self):
+        out = Path(self.temp.name) / "short.mp4"
+        manifest = self.render_short.render(self.run_dir, out)
+        self.assertTrue(out.is_file())
+        self.assertEqual(manifest["size"], [1080, 1920])
+        self.assertFalse(manifest["uploaded"])
+        self.assertTrue((self.run_dir / "short" / "render_manifest.json").is_file())
+
+
+class ShortPackageTests(unittest.TestCase):
+    def episode(self, **extra) -> dict:
+        return {"short_title": "Hannah Prayed for Years", "short_description": "A quiet verse about waiting.",
+                "tags": ["Hannah"], **extra}
+
+    def folder(self, root: Path, episode: dict) -> Path:
+        (root / "short").mkdir()
+        (root / "episode.json").write_text(json.dumps(episode), encoding="utf-8")
+        (root / "scripture.json").write_text(json.dumps({"entries": [{"id": "1sa-1-18", "ref": "1 Samuel 1:18"}]}))
+        (root / "short" / "narration.json").write_text(json.dumps({"sentences": SHORT_SENTENCES}), encoding="utf-8")
+        return root
+
+    def test_the_short_metadata_has_its_hashtag_scripture_and_no_link(self):
+        with tempfile.TemporaryDirectory() as temp:
+            run = self.folder(Path(temp), self.episode())
+            meta = package.package_short(run)
+            self.assertEqual(meta["title"], "Hannah Prayed for Years #Shorts")
+            self.assertEqual(meta["scripture"], ["1 Samuel 1:18"])
+            self.assertTrue(meta["description"].rstrip().endswith("#shorts #biblestories #prayer #faith"))
+            self.assertNotIn("http", meta["description"])
+            self.assertTrue((run / "short" / "metadata.json").is_file())
+
+    def test_a_short_without_copy_or_with_its_own_link_is_refused(self):
+        with tempfile.TemporaryDirectory() as temp, self.assertRaises(SystemExit):
+            package.package_short(self.folder(Path(temp), {"tags": []}))
+        with tempfile.TemporaryDirectory() as temp, self.assertRaises(SystemExit):
+            linked = self.episode(short_description="Read it at https://storyandprayer.com/start/")
+            package.package_short(self.folder(Path(temp), linked))
+
+
+class OnePassNarrationTests(unittest.TestCase):
+    SENTENCES: ClassVar[list[dict]] = [
+        {"id": "s1", "text": "Hannah has walked the road to Shiloh."},
+        {"id": "s2", "text": "\"So the woman went her way.\"", "say": "So the woman went her way."},
+        {"id": "s3", "text": "Amen."}]
+
+    def words(self, text: str, step: float = 0.5, skip: tuple = ()) -> list[dict]:
+        heard = [w for w in text.split() if w not in skip]
+        return [{"word": f" {w}", "start": i * step, "end": i * step + 0.4} for i, w in enumerate(heard)]
+
+    def test_each_sentence_is_laid_over_the_words_that_were_spoken(self):
+        spoken = "Hannah has walked the road to Shiloh. So the woman went her way. Amen."
+        rows, report = narrate_chatgpt.align(self.SENTENCES, self.words(spoken))
+        self.assertEqual([r["id"] for r in rows], ["s1", "s2", "s3"])
+        self.assertEqual((rows[0]["start"], rows[0]["end"]), (0.0, 3.4))
+        self.assertEqual(rows[1]["start"], 3.5)
+        self.assertGreater(rows[2]["start"], rows[1]["end"])
+        self.assertEqual(report["coverage"], 1.0)
+        self.assertEqual(rows[1]["text"], self.SENTENCES[1]["text"])     # the caption keeps the quotation marks
+
+    def test_one_misheard_word_does_not_move_a_sentence(self):
+        spoken = "Hannah has walked the road to Shiloh. So the woman went her way. Amen."
+        rows, report = narrate_chatgpt.align(self.SENTENCES, self.words(spoken, skip=("woman",)))
+        self.assertAlmostEqual(rows[1]["start"], 3.5)
+        self.assertEqual(report["weak_sentences"], [])
+        self.assertLess(report["coverage"], 1.0)
+
+    def test_sentences_never_overlap_and_a_recording_of_another_text_is_refused(self):
+        rows, _ = narrate_chatgpt.align(self.SENTENCES, self.words("Hannah has walked the road to Shiloh So woman went Amen"))
+        self.assertTrue(all(a["end"] <= b["start"] + 1e-9 for a, b in pairwise(rows)))
+        with self.assertRaises(SystemExit):
+            narrate_chatgpt.align(self.SENTENCES, self.words("completely different words here"))
+
+    def test_the_message_breaks_paragraphs_where_a_sentence_asks_for_a_long_pause(self):
+        script = {"pause": 0.5, "sentences": [{"id": "a", "text": "One."}, {"id": "b", "text": "Two.", "pause_after": 1.2},
+                                              {"id": "c", "text": "Three.", "say": "Three!"}]}
+        self.assertEqual(narrate_chatgpt.script_text(script), "One. Two.\n\nThree!")
 
 
 if __name__ == "__main__":

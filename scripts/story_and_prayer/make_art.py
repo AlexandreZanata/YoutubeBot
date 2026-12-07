@@ -3,6 +3,7 @@
     python3 scripts/story_and_prayer/make_art.py make RUN [--redo ID ...] [--only ID ...]
     python3 scripts/story_and_prayer/make_art.py thumbnail RUN [--redo]
     python3 scripts/story_and_prayer/make_art.py sheet RUN
+    python3 scripts/story_and_prayer/make_art.py short-image RUN [--redo]
 
 `make` draws one image per scene that has `art`, sequentially and resumably (an existing image is
 kept). `sheet` writes contact sheets with a labelled 10x10 grid for placing the shot boxes of
@@ -34,7 +35,8 @@ RULES = (
 )
 SCHEMA = {"type": "object", "properties": {"image_path": {"type": "string", "maxLength": 4096}},
           "required": ["image_path"], "additionalProperties": False}
-NO_TEXT = ("Landscape 16:9. No text, letters, numbers, symbols, logos, watermarks, borders, halos or rays.")
+NO_TEXT_BODY = "No text, letters, numbers, symbols, logos, watermarks, borders, halos or rays."
+NO_TEXT = "Landscape 16:9. " + NO_TEXT_BODY
 
 
 def cast_block(episode: dict, cast: list[str]) -> str:
@@ -61,6 +63,16 @@ def thumbnail_prompt(episode: dict) -> str:
         name = episode.get("person", "the person")
         subject = f"{name} at the emotional peak of this story: {episode.get('title', '')}".strip()
     return f"{base}\n\n{cast_block(episode, cast)}SUBJECT: {subject.strip()}\n\n{NO_TEXT}"
+
+
+def short_prompt(episode: dict) -> str:
+    """The Short's own vertical background: `short_art` of episode.json inside the Shorts background prompt."""
+    base = (PROMPTS / "shorts_background.txt").read_text(encoding="utf-8").strip()
+    subject = episode.get("short_art")
+    if not subject:
+        raise SystemExit("episode.json has no `short_art`: describe the Short's own image first.")
+    cast = [name for name in episode.get("characters", {}) if name in subject.lower()][:2]
+    return f"{base}\n\n{cast_block(episode, cast)}SCENE: {subject.strip()}\n\nVertical 9:16 portrait. {NO_TEXT_BODY}"
 
 
 def _manifest(art: Path) -> dict:
@@ -158,6 +170,28 @@ def thumbnail(run: Path, redo: bool) -> int:
     return 0
 
 
+def short_image(run: Path, redo: bool) -> int:
+    """One 9:16 image for the episode's Short, in `RUN/short/background.png`, resumable like the scene art."""
+    episode = load_json(run / "episode.json")
+    folder = run / "short"
+    folder.mkdir(exist_ok=True)
+    target = folder / "background.png"
+    number = 0
+    if target.is_file():
+        if not redo:
+            print("short image: kept")
+            return 0
+        rejected = folder / "rejected"
+        rejected.mkdir(exist_ok=True)
+        number = len(list(rejected.glob("background-*.png"))) + 1
+        shutil.move(target, rejected / f"background-{number}.png")
+    prompt = short_prompt(episode)
+    seconds = generate(run, target, prompt, _task("short", prompt, number))
+    _record(folder, "short", prompt, target, seconds)
+    print(f"short image: {target} ({seconds:.0f} s)")
+    return 0
+
+
 def contact_sheets(run: Path) -> list[Path]:
     from PIL import Image, ImageDraw, ImageFont
     episode = load_json(run / "episode.json")
@@ -214,12 +248,17 @@ def main(argv: list[str] | None = None) -> int:
     thumb.add_argument("run", type=Path)
     thumb.add_argument("--redo", action="store_true")
     sub.add_parser("sheet").add_argument("run", type=Path)
+    shortcut = sub.add_parser("short-image")
+    shortcut.add_argument("run", type=Path)
+    shortcut.add_argument("--redo", action="store_true")
     options = parser.parse_args(argv)
     run = run_folder(options.run)
     if options.command == "make":
         return make(run, options.redo, options.only)
     if options.command == "thumbnail":
         return thumbnail(run, options.redo)
+    if options.command == "short-image":
+        return short_image(run, options.redo)
     for path in contact_sheets(run):
         print("sheet:", path)
     missing = missing_boxes(run)

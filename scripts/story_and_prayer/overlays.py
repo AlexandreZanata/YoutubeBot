@@ -16,6 +16,7 @@ FONTS = Path("/usr/share/fonts/opentype/urw-base35")
 STACK_ALPHA = [1.0, 0.55, 0.36, 0.24, 0.14, 0.0]
 LINE_GAP = 36
 LINE_HEIGHT = 80
+LABEL_CLEAR = 100          # prayer lines above this y are gone: the "A PRAYER" label sits at y 52 to 98
 
 
 def colour(rgb, alpha=1.0):
@@ -207,8 +208,10 @@ def draw_prayer(canvas, lines: list[str], starts: list[float], t: float):
         size, rows = blocks[j]
         top = centre - heights[j] / 2
         for row, text in enumerate(rows):
-            draw_text(canvas, text, W / 2, top + row * LINE_HEIGHT + size * 0.8 + 6, font(size), VELLUM,
-                      alpha, align="center", shadow=0.6)
+            row_top = top + row * LINE_HEIGHT
+            clear = smoothstep((row_top - LABEL_CLEAR) / 50)     # an old line fades out before it reaches the label
+            draw_text(canvas, text, W / 2, row_top + size * 0.8 + 6, font(size), VELLUM,
+                      alpha * clear, align="center", shadow=0.6)
 
 
 def draw_end_card(canvas, episode: dict):
