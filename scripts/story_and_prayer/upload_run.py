@@ -10,7 +10,8 @@ episode gets its custom thumbnail, description, tags and the Subscribe + Best fo
 Short is uploaded and scheduled in one dialog. The landing-page call to action is stamped by
 `site_cta.stamp_meta` inside that path (a description that already names the site is left alone).
 
-A run that already has a `videoId` in `upload.json` is never uploaded again: only its schedule is completed.
+A run that already has a `videoId` in `upload.json` is never uploaded again: only its schedule is completed,
+or moved when the requested slot differs from the scheduled one (`reschedule.move_video`, verified in Studio).
 An expired session follows the session contract (needs-login marker, one visible window, stop).
 Nothing here publishes immediately, links a Related video or pins a comment: a Short's Related video needs
 a published long video, and `site-cta pins` posts the pinned comment once a video is public.
@@ -85,6 +86,21 @@ def finish_draft(context, run: Path, meta: dict, previous: dict, slot: datetime)
     return youtube.schedule_existing(context, run, previous, slot)
 
 
+def needs_move(previous: dict, slot: datetime) -> bool:
+    """A scheduled video is moved only when its recorded slot differs from the requested one."""
+    return previous.get("slot") != slot.strftime("%Y-%m-%d %H:%M")
+
+
+def move_scheduled(context, run: Path, previous: dict, slot: datetime) -> dict:
+    """The video is scheduled for another time: move it to the requested slot, keep its record and verify it."""
+    from tools.ytbot import reschedule, youtube
+
+    moved = reschedule.move_video(context, {"videoId": previous["videoId"]}, slot, run)
+    record = {**previous, **moved}          # move_video rewrites upload.json with only the id, link, slot and state
+    youtube.write_result(run, record)
+    return record
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("run", type=Path, help="the episode folder, or its short/ folder")
@@ -146,7 +162,7 @@ def main(argv: list[str] | None = None) -> int:
                 page.close()
             if previous.get("videoId"):
                 if previous.get("scheduled"):
-                    result = previous
+                    result = move_scheduled(context, run, previous, slot) if needs_move(previous, slot) else previous
                 elif kind == "long":
                     result = finish_draft(context, run, meta, previous, slot)
                 else:

@@ -476,6 +476,11 @@ class UploadRunTests(unittest.TestCase):
             self.assertEqual((run / "video.mp4").read_bytes(), b"video")
             self.assertEqual((run / "thumbnail.png").read_bytes(), b"picture")
 
+    def test_a_scheduled_video_moves_only_when_the_slot_differs(self):
+        scheduled = {"videoId": "ID", "slot": "2026-12-09 21:00", "scheduled": True}
+        self.assertFalse(upload_run.needs_move(scheduled, datetime(2026, 12, 9, 21, 0)))  # noqa: DTZ001
+        self.assertTrue(upload_run.needs_move(scheduled, datetime(2026, 12, 7, 21, 0)))  # noqa: DTZ001
+
     def test_a_short_that_was_not_rendered_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp, self.assertRaises(SystemExit):
             upload_run.prepare_short(Path(tmp))
