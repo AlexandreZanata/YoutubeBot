@@ -66,6 +66,27 @@ python3 -m tools.ytbot site-cta --channel whispers-from-heaven all --limit 20
   the first time any later visit finds them public.
 - An expired session follows the [session contract](SESSION-CONTRACT.md) and stops that channel.
 
+## Replies to comments
+
+The comment-answer bot (`tools/ytbot/comments.py`, [Community](COMMUNITY.md#comment-answers)) thanks
+every commenter on these three channels (owner request 2026-12-07) and, politely and in plain words,
+says there is a free 7-day journal of Bible stories and prayers on the website, with the link last
+(a full stop behind a URL can end up inside the link):
+
+> Thank you so much, @name. 🙏 Your kind words mean a lot. If it would help, there is a free 7-day
+> journal of Bible stories and prayers on our website, no pressure at all: https://storyandprayer.com/start/?src=yt-whispers-reply
+
+- The code is `yt-reflection-reply`, `yt-whispers-reply` or `yt-sap-reply`, so the site and the
+  checkout can tell the replies from the descriptions and pinned comments.
+- **English replies only**: the site is English, so a Portuguese comment is thanked in Portuguese and
+  gets no link. **Never on criticism**: a critical comment gets the respectful answer, no link.
+- **Limits so it never reads as spam:** one reply with the link per commenter per 30 days and at most
+  12 such replies per channel in any 24 hours (`LINK_REPEAT_DAYS`, `LINKED_PER_DAY`). Everything else
+  is still thanked, with the channel's one-line voice instead of the link.
+- Never a claim that anyone reads or prays over comments, no urgency and no promise of an outcome.
+  Links are not clickable in Shorts comments (YouTube policy); the reply still names the address.
+- The comment journal records `author` and `linked` for each reply, which is what the limits read.
+
 ## Future videos
 
 - `site_cta.stamp_meta` runs in `youtube.open_upload` and `video_details.apply_details`, so every

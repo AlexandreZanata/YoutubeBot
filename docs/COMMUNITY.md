@@ -41,7 +41,10 @@ Each answer is polite, enthusiastic, uses emojis and returns to the channel's th
 language follows the comment, not the channel: an English comment gets an English answer and
 a Portuguese comment gets a Portuguese answer, including on Zaflas. Criticism is answered
 with respect and thanks for the honesty, never with a defensive tone, and the bot never
-invents facts, prices or promises.
+invents facts, prices or promises. On the religion channels (Whispers From Heaven, the word of
+reflection, Story & Prayer) the answer is reverent, thanks the commenter and, within limits, politely
+names the free journal on the website with its link: see
+[Replies to comments](SITE-CTA.md#replies-to-comments).
 
 The journal `.local/ytbot/comments/<channel>.json`, keyed by Studio comment ID, records
 `engaged`, `started`, `unconfirmed` and `replied`. A comment that was started or unconfirmed
