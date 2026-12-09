@@ -192,6 +192,12 @@ generated cover. See [documentary format](docs/DOCUMENTARY-FORMAT.md).
 When the owner leaves a batch running unattended, monitor it and act on errors instead of
 waiting for instructions:
 
+- **Generate means schedule** (owner decision 2026-12-09): whenever the owner asks to generate
+  videos or Shorts, always carry them through upload **and scheduling**. A generated video left
+  as a draft is unfinished work — retry only its details/schedule (never re-upload a `videoId`)
+  until it is scheduled or the reason it cannot be is reported. The generation-only service job
+  (`generate`, which never uploads) is the only exception, and only when explicitly requested.
+
 - A single failed video or Short (expired session, Studio timeout, schedule not confirmed) is
   logged to `.local/ytbot/incidents.log` and the queue continues with the next item. Never
   regenerate or re-upload a video that already has a `videoId`; retry only its details/schedule.
