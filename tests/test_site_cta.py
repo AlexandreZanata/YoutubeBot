@@ -135,6 +135,34 @@ class OwnershipTests(unittest.TestCase):
         self.assertFalse(site_cta._is_ours(self.thread("@thewordofreflection", "no link"), self.handle))
 
 
+class OpenWatchTests(unittest.TestCase):
+    def test_shorts_watch_opens_the_comments_panel(self):
+        page = mock.Mock()
+        state = {"clicked": False, "polls": 0}
+        page.url = "https://www.youtube.com/shorts/abc123XYZ_-"
+
+        def locator(selector):
+            loc = mock.Mock()
+            if selector == "ytd-comment-thread-renderer":
+                loc.count = lambda: 1 if state["clicked"] else 0
+            else:
+                loc.count = lambda: 0
+            return loc
+
+        def evaluate(_script):
+            state["clicked"] = True
+
+        page.locator = locator
+        page.evaluate = evaluate
+        context = mock.Mock()
+        context.new_page.return_value = page
+        with mock.patch.object(site_cta.time, "sleep"), \
+                mock.patch.object(site_cta.upload_guard, "page_blocked"):
+            opened = site_cta._open_watch(context, "abc123XYZ_-")
+        self.assertIs(opened, page)
+        self.assertTrue(state["clicked"])
+
+
 class PinMenuLabelTests(unittest.TestCase):
     def test_the_pin_item_is_found_in_english_and_in_the_portuguese_youtube_2_profile(self):
         for label in ("Pin", "Pin comment", "Fixar", "Fixar no topo", "Fixar comentário", "  Fixar no topo "):

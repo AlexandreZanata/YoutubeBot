@@ -307,10 +307,19 @@ def _open_watch(context, video_id: str):
     page.goto(f"https://www.youtube.com/watch?v={video_id}", timeout=90000)
     page.wait_for_timeout(6000)
     upload_guard.page_blocked(page)
+    if "/shorts/" in page.url:
+        # Shorts redirect off /watch and keep comments in a side panel behind the
+        # rail button (aria-label in the profile language: comments/comentários).
+        page.evaluate("""() => {
+            const btn = [...document.querySelectorAll('button')]
+                .find(b => /comment|coment/i.test(b.getAttribute('aria-label') || ''));
+            if (btn) btn.click();
+        }""")
+        page.wait_for_timeout(3000)
     page.mouse.wheel(0, 900)
     deadline = time.time() + 30
     while time.time() < deadline:
-        if page.locator("ytd-comments-header-renderer").count():
+        if page.locator("ytd-comments-header-renderer").count() or page.locator("ytd-comment-thread-renderer").count():
             break
         page.wait_for_timeout(1000)
     else:

@@ -48,9 +48,14 @@ def ensure_channel(context, name: str | None = None) -> None:
                 "needs a manual check in a visible window") from error
         avatar.click()
         page.wait_for_timeout(2000)
-        active = page.evaluate(
-            "()=>document.querySelector('ytd-active-account-header-renderer #account-name')"
-            "?.innerText?.trim() || ''")
+        active = ""
+        for _ in range(20):  # the account header renders the active brand name asynchronously
+            active = page.evaluate(
+                "()=>document.querySelector('ytd-active-account-header-renderer #account-name')"
+                "?.innerText?.trim() || ''")
+            if active:
+                break
+            page.wait_for_timeout(500)
         if active == name:
             page.keyboard.press("Escape")
             page.goto("https://studio.youtube.com/", timeout=90000)
