@@ -16,7 +16,7 @@ desktop app and a dedicated browser that loads the Chrome extension automaticall
 existing accounts, and opens the guided account manager. No folder selection is needed.
 See [installation, sign-in and recovery instructions](docs/INSTALL-LINUX.md).
 With Codex installed, thumbnails, metadata and automatic topic suggestions use [Codex media](docs/CODEX-MEDIA.md):
-Terra low by default, or Luna 6 low. ChatGPT handles article generation and Read aloud.
+Terra low by default, or Luna 6 low. ChatGPT handles article generation; narration audio is local ZONOS3-Mini for every channel (see [ZONOS narration](docs/ZONOS-NARRATION.md)).
 
 ## Existing workflows
 

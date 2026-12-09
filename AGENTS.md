@@ -16,8 +16,10 @@ English in code, comments, documentation and commits; user-facing UI may use Por
   Prince and Whispers From Heaven use English narration, subtitles, metadata and thumbnail
   text. Zaflas is Brazilian Portuguese in every long video and every Short: script,
   narration, titles, descriptions, tags and thumbnail text. Reject any English output on
-  Zaflas before audio, render or upload. The Read aloud voice remains Cove as selected by
-  the owner. Operator/browser interface language never changes content language.
+  Zaflas before audio, render or upload. Narration voice is local ZONOS3-Mini (owner
+  decision 2026-12-09, superseding Cove): Thiago for Zaflas, Thaddeus for English; see
+  [ZONOS narration](docs/ZONOS-NARRATION.md). Operator/browser interface language never
+  changes content language.
 - `tools/ytbot` keeps channel prompts, deduplication, resumable stage records and sequential
   upload/scheduling. Existing profiles are `fallem-prince`, `whispers-from-heaven`, `zaflas`,
   `infinite-random-worlds`, `vocal-pages`, `zanata`, `reflection`, `midnight-tales`,
@@ -165,8 +167,8 @@ site and the PDFs of `storyandprayer.com` live in the sibling project `../storya
 [storyboard contract](docs/channels/nine-dollar-popcorn-storyboard.md) remain the reference for
 sentence-by-sentence narration and storyboard timing. Its `upload_run.py` refuses to run: a
 pricing video must never reach the converted channel. Story & Prayer episodes and Shorts are narrated
-by ChatGPT web Read aloud (Cove, legacy profile) in one pass with `scripts/story_and_prayer/narrate_chatgpt.py`
-(owner decision 2026-12-07; the whole episode took about 2 minutes against hours for Gemini). The
+by local ZONOS3-Mini in one pass with `scripts/story_and_prayer/narrate_chatgpt.py` (file name
+historical; owner decision 2026-12-09 replaced the ChatGPT Read aloud/Cove narration). The
 storyboard kit's alternative shares sentences between the owner's two Gemini sessions (the `vocal`
 profile and the Shorts engine's `google-flow` profile) at a gentle pace; a Google robot check, sign-in
 page or first-use notice opens one visible window for the owner and stops that profile. Never mix two
@@ -222,7 +224,7 @@ automatic and logged; never stop a batch because Codex errored.
 
 
 When Codex is installed, use `codex_media.py` for thumbnails, metadata and automatic topic suggestions; ChatGPT keeps
-article generation and Read aloud only. The coordinator must be `gpt-6.1-terra` with low
+article generation only (narration audio is local ZONOS3-Mini since 2026-12-09). The coordinator must be `gpt-6.1-terra` with low
 reasoning effort, or owner-selected `gpt-6-luna` with low effort. The native image tool
 renders the thumbnail. An empty or invalid Codex image path is retried once automatically; if it persists,
 stop. Never silently use a more expensive coordinator or API-key fallback.
@@ -243,16 +245,16 @@ void/two-color poster interpretation is superseded. Alternate the dense prompt w
 
 ## Gemini Shorts engine (owner approval 2026-11-26)
 
-New Shorts are generated with **Gemini** by default: the script, the 9:16 background image
-and the read-aloud narration come from the owner's signed-in Gemini session in the Google
-Flow browser profile (no API key). The narration audio is captured from the default
-PulseAudio monitor, trimmed and encoded as AAC; the voice is the Gemini read-aloud voice the
-owner approved (male, ~148 Hz). The bot's render and upload paths are unchanged.
-Gemini is used **only for Shorts**. Long videos keep ChatGPT: the Gemini web app refuses long
+New Shorts are generated with **Gemini** by default for the script and the 9:16 background
+image (owner's signed-in Gemini session in the Google Flow browser profile, no API key).
+Since 2026-12-09 the narration is local ZONOS3-Mini (Thiago for Zaflas, Thaddeus for English;
+see [ZONOS narration](docs/ZONOS-NARRATION.md)) — Gemini/ChatGPT web no longer generate any
+episode audio. The bot's render and upload paths are unchanged.
+Gemini is used **only for Shorts**. Long videos keep ChatGPT for text: the Gemini web app refuses long
 read-aloud texts (tested 2026-11-26 with 576 and 2,000 words), so it cannot narrate a 60+
-minute episode. The approved Gemini read-aloud voice is fixed: never re-measure or change it per run; keep the
-same voice until the owner asks. If Gemini errors or times out, that Short falls back to ChatGPT
-web automatically (script, background and narration), so the batch never stops. ChatGPT web is
+minute episode. If Gemini errors or times out, that Short falls back to ChatGPT web
+automatically for script/background; narration is always local ZONOS3-Mini and fails loud
+when its server is down. The batch never stops for a Gemini error. ChatGPT web is
 the standing default when Gemini misbehaves (owner decision 2026-12-07): after two failed Gemini
 stages in a row, or one stage slower than seven minutes, every Short of every channel uses ChatGPT
 web for the next hour, then Gemini is tried again (`tools/ytbot/engine_fallback.py`, state in

@@ -1,16 +1,14 @@
-"""Narrate a Story & Prayer script in ONE pass with ChatGPT web Read aloud (the default narrator).
+"""Narrate a Story & Prayer script with local ZONOS3-Mini (owner decision 2026-12-09).
 
     PYTHONPATH=. python3 scripts/story_and_prayer/narrate_chatgpt.py RUN/narration.json [--redo] [--align-only]
 
-The whole text goes to ChatGPT in one message (the legacy profile: ChatGPT login plus the audio-capture
-extension), Read aloud plays the reply in the voice the owner selected (Cove) and the extension records
-it, exactly like the other channels' long videos. faster-whisper then gives every spoken word a
+The file name is historical: narration comes from the local ZONOS3-Mini server (Thaddeus,
+tools.ytbot.zonos), like every other channel. faster-whisper then gives every spoken word a
 timestamp and each script sentence is laid over those words, which writes `narration.wav` (48 kHz mono,
 0.3 s lead-in and 0.6 s tail, never sped up or edited) and `timeline.json` beside `narration.json`: the
 same two files `narrate_gemini.py` writes, so the renderer and the packager do not change.
 
-The Gemini sentence-by-sentence script stays as the alternative. Nothing here uploads or schedules.
-`narrate-chatgpt.json` records the seconds each phase took, so the two narrators can be compared.
+Nothing here uploads or schedules. `narrate-chatgpt.json` records the seconds each phase took.
 """
 
 from __future__ import annotations
@@ -29,10 +27,6 @@ sys.path.insert(0, str(ROOT))
 
 LEAD_IN, TAIL = 0.3, 0.6
 MIN_COVERAGE, MIN_SENTENCE = 0.90, 0.6      # words matched overall, and per sentence
-PROMPT = ("Repeat the following English narration verbatim, word for word, from the first word to the last "
-          "word, keeping the paragraph breaks. Do not add any introduction, headings, notes, quotation marks "
-          "or closing remarks. Output only the narration text itself:\n\n")
-
 
 def spoken(sentence: dict) -> str:
     return sentence.get("say") or sentence["text"]
@@ -128,39 +122,13 @@ def recognise(audio: Path) -> list[dict]:
 
 
 def record(text: str, folder: Path, timings: dict) -> Path:
-    """One ChatGPT message, then Read aloud captured by the extension (the bot's own capture)."""
-    from playwright.sync_api import sync_playwright
+    """Local ZONOS3-Mini narration (tools.ytbot.zonos); fails loud if the server is down."""
+    from tools.ytbot import zonos
 
-    from tools.ytbot import channels, chat, runtime
-    from tools.ytbot.accounts_store import AccountStore
-
-    store = AccountStore()
-    with store.profile_lock("legacy"):
-        store.activate("legacy")
-        channels.apply("nine-dollar-popcorn")
-        runtime.start_hidden_chrome()
-        with sync_playwright() as playwright:
-            browser, context = runtime.connect_hidden(playwright)
-            runtime.configure_downloads(browser)
-            runtime.configure_extension(context)
-            page = context.new_page()
-            try:
-                page.goto("https://chatgpt.com/", timeout=90000)
-                page.wait_for_timeout(5000)
-                began = time.time()
-                chat.send_text(page, PROMPT + text)
-                chat.wait_for_assistant(page, timeout=900)
-                timings["chatgpt_reply_seconds"] = round(time.time() - began, 1)
-                reply = chat.extract_assistant_text(page)
-                if len(reply) < int(len(text) * 0.85):
-                    raise SystemExit(f"ChatGPT returned {len(reply)} of {len(text)} characters: not reading a short copy")
-                began = time.time()
-                path = chat.capture_audio(page, context, folder, timeout=3600)
-                timings["read_aloud_capture_seconds"] = round(time.time() - began, 1)
-                return path
-            finally:
-                page.close()
-
+    began = time.time()
+    path = zonos.narrate(text, folder / "narration.aac", channel_slug="nine-dollar-popcorn", kind="long")
+    timings["zonos_seconds"] = round(time.time() - began, 1)
+    return path
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
@@ -197,7 +165,7 @@ def main(argv: list[str] | None = None) -> int:
     (folder / "timeline.json").write_text(json.dumps({"duration": round(total, 3), "sentences": rows}, indent=2) + "\n",
                                           encoding="utf-8")
     timings["total_seconds"] = round(time.time() - started, 1)
-    summary = {"narrator": "chatgpt-web-read-aloud", "audio_seconds": round(total, 2), **report, "timings": timings}
+    summary = {"narrator": "zonos3-mini-local", "audio_seconds": round(total, 2), **report, "timings": timings}
     (folder / "narrate-chatgpt.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(f"[narrate-chatgpt] narration.wav {total:.1f} s, {len(rows)} sentences, coverage {report['coverage']:.0%}, "
           f"{timings['total_seconds']:.0f} s in all ({json.dumps(timings)})", flush=True)

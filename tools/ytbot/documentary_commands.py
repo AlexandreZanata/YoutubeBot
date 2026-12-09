@@ -4,7 +4,7 @@ Exposes six simple, bounded subcommands under ``python3 -m tools.ytbot documenta
   init    -> create run folder with starter scenes.json and metadata.json templates
   collect -> download verified public-domain / CC-BY photographs + credits.md
   audit   -> hard gate checking script format, length and narration-to-image alignment
-  narrate -> capture Cove Read aloud audio (legacy profile) and render 0.9x track
+  narrate -> generate local ZONOS3-Mini narration and render the mandatory 0.9x track
   render  -> align timeline, render 0.9x video (voice filter + analog tone + 1.2s xfade),
              thumbnail, subtitles.srt and metadata.txt
   qc      -> verify ffprobe, broadcast LUFS loudness, assets, 4 QC frames and PACKAGE.md
@@ -236,45 +236,13 @@ def cmd_narrate(args) -> None:
 
     raw_audio = run_dir / "narration.aac"
     if not raw_audio.is_file() or raw_audio.stat().st_size < 10000:
-        from playwright.sync_api import sync_playwright
-        from . import chat, runtime
-        from .accounts_store import AccountStore
+        # Local ZONOS3-Mini (Thaddeus documentary profile); the mandatory 0.9x
+        # slowdown below is unchanged and applied after generation.
+        from . import zonos
 
         article = article_path.read_text(encoding="utf-8").strip()
-        store = AccountStore()
-        store.activate("legacy")
-        with store.generation_slots(), sync_playwright() as pw:
-            runtime.start_hidden_chrome()
-            browser, context = runtime.connect_hidden(pw)
-            runtime.configure_downloads(browser)
-            runtime.configure_extension(context)
-            page = context.new_page()
-            try:
-                record_path = run_dir / "record.json"
-                record = json.loads(record_path.read_text(encoding="utf-8")) if record_path.is_file() else {}
-                conversation = str(record.get("conversation", ""))
-                reusable = re.fullmatch(r"https://chatgpt\.com/c/[a-z0-9-]+", conversation)
-                page.goto(conversation if reusable else "https://chatgpt.com/",
-                          wait_until="domcontentloaded", timeout=90000)
-                chat.ensure_logged_in(page)
-                if not reusable:
-                    prompt = (
-                        "Repeat the following English documentary narration verbatim, word for word, "
-                        "from the first word to the last word. Do not add any introduction, headings, "
-                        "notes, or closing remarks. Output only the narration text itself:\n\n"
-                        + article
-                    )
-                    chat.send_text(page, prompt)
-                chat.wait_for_assistant(page, timeout=900)
-                spoken = chat.extract_assistant_text(page)
-                if _spoken_words(spoken) != _spoken_words(article):
-                    if reusable:
-                        logic.set_run_field(run_dir, conversation="")
-                    raise RuntimeError("ChatGPT did not return the audited narration verbatim")
-                logic.set_run_field(run_dir, conversation=page.url)
-                chat.capture_audio(page, context, run_dir, timeout=1800)
-            finally:
-                page.close()
+        print("[doc] generating narration with local ZONOS3-Mini...", flush=True)
+        zonos.narrate(article, raw_audio, channel_slug=args.channel, kind="documentary")
     else:
         print(f"[doc] reusing existing {raw_audio.name} ({raw_audio.stat().st_size:,} bytes)")
 
@@ -499,7 +467,7 @@ def add_parser(subparsers) -> None:
     p_aud.add_argument("--allow-length", action="store_true")
     p_aud.set_defaults(func=cmd_audit)
 
-    p_nar = doc_sub.add_parser("narrate", help="capture Cove Read aloud narration.aac (legacy) and render 0.9x track")
+    p_nar = doc_sub.add_parser("narrate", help="generate ZONOS3-Mini narration.aac locally and render the mandatory 0.9x track")
     p_nar.add_argument("--channel", choices=DOC_CHANNELS, required=True)
     p_nar.add_argument("--run", required=True)
     p_nar.set_defaults(func=cmd_narrate)

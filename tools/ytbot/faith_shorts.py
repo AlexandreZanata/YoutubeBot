@@ -562,32 +562,28 @@ def _generate_narration(gen, playwright, topic: str, run_dir: Path, stages: set[
             text = saved_text or _validate_script(chat.clean_article(
                 gemini.generate_script(topic, language, playwright=playwright)), language)
             (run_dir / "short.txt").write_text(text, encoding="utf-8")
-            gemini.read_aloud(text, run_dir / "narration.aac", playwright=playwright)
+            # Gemini writes the script (and images elsewhere); narration is local ZONOS3.
+            from . import zonos
+            slug = config.CHANNEL.slug if config.CHANNEL else None
+            zonos.narrate(text, run_dir / "narration.aac", channel_slug=slug, kind="short")
             log(f"Gemini short saved: {len(text.split())} words")
             if engine_fallback.succeeded(time.time() - started):
                 log(f"Gemini was too slow for this Short; {engine_fallback.describe()}")
             return text
         except Exception as error:
+            from . import zonos as _zonos
+            if isinstance(error, _zonos.ZonosUnavailable):
+                raise
             _gemini_fallback(stages, "narration", error)
     page = gen.new_page()
     try:
-        if saved_text:
-            from .documentary_commands import _spoken_words
-
-            page.goto(config.GPT_URL, wait_until="domcontentloaded", timeout=90000)
-            chat.dismiss_notice(page)
-            chat.ensure_logged_in(page)
-            chat.send_text(page, "Repeat this narration verbatim without commentary:\n\n" + saved_text)
-            chat.wait_for_assistant(page, timeout=300)
-            if _spoken_words(chat.extract_assistant_text(page)) != _spoken_words(saved_text):
-                raise RuntimeError("ChatGPT did not return the saved Short narration verbatim")
-            text = saved_text
-        else:
-            text = generate_script(page, topic, run_dir)
-        chat.capture_audio(page, gen, run_dir)
-        return text
+        text = saved_text or generate_script(page, topic, run_dir)
     finally:
         page.close()
+    from . import zonos
+    slug = config.CHANNEL.slug if config.CHANNEL else None
+    zonos.narrate(text, run_dir / "narration.aac", channel_slug=slug, kind="short")
+    return text
 
 
 def _gemini_background(playwright, brief: str, variation: str, run_dir: Path) -> None:

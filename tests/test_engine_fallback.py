@@ -79,7 +79,7 @@ class NarrationRoutingTests(unittest.TestCase):
         stages = {"narration", "background"}
         with patch.object(faith_shorts.gemini, "generate_script", side_effect=RuntimeError("down")) as gemini, \
                 patch.object(faith_shorts, "generate_script", return_value="the words") as chatgpt, \
-                patch.object(faith_shorts.chat, "capture_audio") as audio:
+                patch("tools.ytbot.zonos.narrate") as audio:
             text = faith_shorts._generate_narration(MagicMock(), None, "topic", self.run_dir, stages)
         return text, gemini, chatgpt, audio
 

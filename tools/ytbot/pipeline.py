@@ -79,10 +79,7 @@ def _article_audio(context, topic: str, run_dir: Path) -> None:
     if not need_article and not need_audio:
         _check_audio(run_dir)
         return
-    page = context.new_page() if need_article else _open_conversation(context, run_dir)
-    if page is None:
-        need_article = True
-        page = context.new_page()
+    page = context.new_page() if need_article else None
     try:
         if need_article:
             chat.generate_article(page, topic, run_dir)
@@ -90,11 +87,16 @@ def _article_audio(context, topic: str, run_dir: Path) -> None:
             logic.record_event(run_dir, "article", "ok", f"{(run_dir / 'article.txt').stat().st_size} bytes")
         if need_audio:
             logic.require_free_space(run_dir, 0.8, "audio stage")
-            chat.capture_audio(page, context, run_dir)
+            # Local ZONOS3-Mini narration (owner-approved voices); web services only write text/images now.
+            from . import zonos
+            article_text = (run_dir / "article.txt").read_text(encoding="utf-8")
+            slug = config.CHANNEL.slug if config.CHANNEL else None
+            zonos.narrate(article_text, run_dir / "narration.aac", channel_slug=slug, kind="long")
             logic.record_event(run_dir, "audio", "ok")
             _check_audio(run_dir)
     finally:
-        page.close()
+        if page is not None:
+            page.close()
 
 
 def _extra_assets(context, topic: str, run_dir: Path) -> None:

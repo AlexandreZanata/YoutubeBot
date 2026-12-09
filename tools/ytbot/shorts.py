@@ -223,7 +223,9 @@ def run_shorts(channel_slug: str, count: int = 12, per_day: int = 2,
                 text = chat.generate_short(page, topic, run_dir)
                 log(f"script {clock.time() - started:.0f}s")
                 audio_start = clock.time()
-                chat.capture_audio(page, gen, run_dir)
+                from . import zonos
+                zonos.narrate(text, run_dir / "narration.aac",
+                              channel_slug=config.CHANNEL.slug if config.CHANNEL else None, kind="short")
                 log(f"audio {clock.time() - audio_start:.0f}s")
             except Exception as error:
                 failures.append((topic, str(error)))
