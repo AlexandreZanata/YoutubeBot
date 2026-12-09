@@ -89,7 +89,7 @@ python3 scripts/nine_dollar_popcorn/render_storyboard.py validate RUN/storyboard
 python3 scripts/nine_dollar_popcorn/render_storyboard.py render RUN/storyboard.json --out RUN/video.mp4
 ```
 
-See [its exact pipeline](docs/channels/nine-dollar-popcorn-pipeline.md) and the
+See [its exact pipeline](docs/channels/story-and-prayer-pipeline.md) and the
 [Story & Prayer channel profile](docs/channels/story-and-prayer.md).
 
 ### Paper Diorama films (cut-paper Bible mini-films and Shorts)

@@ -126,7 +126,7 @@ def record(text: str, folder: Path, timings: dict) -> Path:
     from tools.ytbot import zonos
 
     began = time.time()
-    path = zonos.narrate(text, folder / "narration.aac", channel_slug="nine-dollar-popcorn", kind="long")
+    path = zonos.narrate(text, folder / "narration.aac", channel_slug="story-and-prayer", kind="long")
     timings["zonos_seconds"] = round(time.time() - began, 1)
     return path
 

@@ -22,7 +22,7 @@ SHORTS_CHANNELS = {
     "midnight-tales": {"command": "faith-shorts", "extra": []},
     "sepia-atlas": {"command": "faith-shorts", "extra": []},
     "bathylora": {"command": "faith-shorts", "extra": []},
-    "nine-dollar-popcorn": {"command": "faith-shorts", "extra": []},
+    "story-and-prayer": {"command": "faith-shorts", "extra": []},
 }
 
 
@@ -74,8 +74,9 @@ def plan_distribution(count: int, now: datetime | None = None) -> dict[str, int]
     from .faith_shorts import queued_topics
 
     now = now or datetime.now()
-    # Storyboard channels cut their Shorts from each long video; never auto-generate them.
-    automatic = [slug for slug in SHORTS_CHANNELS if slug not in channels.STORYBOARD_CHANNELS]
+    # Every Shorts channel auto-generates, Story & Prayer included (owner decision
+    # 2026-12-09: the religion channel takes Shorts like reflection/whispers do).
+    automatic = list(SHORTS_CHANNELS)
     queue_ends = {slug: last_scheduled(slug, now) for slug in automatic}
     capacity = {slug: len(queued_topics(slug, shorts_root(slug))) for slug in automatic}
     log("shorts queue ends: " + ", ".join(

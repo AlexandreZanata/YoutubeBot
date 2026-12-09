@@ -4,7 +4,7 @@
 
 Every sound is generated here from oscillators and noise, so the channel owns it outright:
 no samples, no downloads, no licence to track and nothing Content ID can match. Output is
-48 kHz stereo WAV under .local/ytbot/library/nine-dollar-popcorn/audio/.
+48 kHz stereo WAV under .local/ytbot/library/story-and-prayer/audio/.
 """
 
 from __future__ import annotations

@@ -5,7 +5,7 @@
 > this page stays as the reference for the storyboard kit.
 
 For any agent producing an episode. Follow the steps in order; each one has a gate. The channel
-rules are in [the profile](nine-dollar-popcorn.md), the creative rules in
+rules are in [the profile](story-and-prayer.md), the creative rules in
 [the playbook](nine-dollar-popcorn-playbook.md) and every file format in
 [the storyboard contract](nine-dollar-popcorn-storyboard.md).
 
@@ -23,7 +23,7 @@ Hard rules, valid at every step:
 All commands run from the repository root. `RUN` is the episode folder:
 
 ```bash
-RUN=.local/ytbot/channels/nine-dollar-popcorn/runs/why-movie-popcorn-costs-9
+RUN=.local/ytbot/channels/story-and-prayer/runs/why-movie-popcorn-costs-9
 KIT=scripts/nine_dollar_popcorn
 ```
 
@@ -34,8 +34,8 @@ Needs `ffmpeg`, `inkscape`, the Fira fonts in `/usr/share/fonts/opentype/fira` (
 `fonttools` and `playwright`.
 
 ```bash
-python3 $KIT/build_art.py      # props, backgrounds, cards -> .local/ytbot/library/nine-dollar-popcorn/art
-python3 $KIT/build_audio.py    # effects and music beds    -> .local/ytbot/library/nine-dollar-popcorn/audio
+python3 $KIT/build_art.py      # props, backgrounds, cards -> .local/ytbot/library/story-and-prayer/art
+python3 $KIT/build_audio.py    # effects and music beds    -> .local/ytbot/library/story-and-prayer/audio
 ```
 
 Gate: both commands print their counts and `art/manifest.json` and `audio/manifest.json` exist.

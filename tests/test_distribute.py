@@ -113,22 +113,24 @@ class StoryboardChannelTests(unittest.TestCase):
 
         from tools.ytbot import batch, config
 
-        fake = SimpleNamespace(slug="nine-dollar-popcorn")
+        fake = SimpleNamespace(slug="story-and-prayer")
         with patch.object(config, "CHANNEL", fake):
             with self.assertRaisesRegex(RuntimeError, "storyboard"):
                 batch.run_batch(1)
 
-    def test_shorts_distribution_skips_storyboard_channels(self):
+    def test_shorts_distribution_includes_story_and_prayer(self):
+        # Owner decision 2026-12-09: Story & Prayer is a religion channel now and
+        # takes auto-generated Shorts like reflection/whispers-from-heaven do.
         from unittest.mock import patch
 
         with patch.object(shorts_distribute, "last_scheduled", return_value=None), \
                 patch("tools.ytbot.faith_shorts.queued_topics", return_value=["a", "b", "c"]):
-            plan = shorts_distribute.plan_distribution(3)
-        self.assertIn("vocal-pages", plan)
-        self.assertNotIn("nine-dollar-popcorn", plan)
+            plan = shorts_distribute.plan_distribution(11)
+        self.assertEqual(plan["story-and-prayer"], 1)
+        self.assertTrue(all(amount == 1 for amount in plan.values()))
 
     def test_upload_goes_through_the_shared_infinite_profile(self):
-        self.assertEqual(distribute.UPLOAD_ACCOUNTS["nine-dollar-popcorn"], "infinite")
+        self.assertEqual(distribute.UPLOAD_ACCOUNTS["story-and-prayer"], "infinite")
 
 
 if __name__ == "__main__":

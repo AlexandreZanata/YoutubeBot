@@ -167,7 +167,7 @@ video lacks. Rendered with `--tall`; the long video is set as its Related video.
 ## 12. Learning from the numbers
 
 After each video has a week of data, read in Studio and write the answers to
-`.local/ytbot/channels/nine-dollar-popcorn/learning.md`:
+`.local/ytbot/channels/story-and-prayer/learning.md`:
 
 | Signal | What it points to | What to change next |
 | --- | --- | --- |

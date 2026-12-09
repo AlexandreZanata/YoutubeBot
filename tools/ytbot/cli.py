@@ -479,7 +479,7 @@ def build_parser() -> argparse.ArgumentParser:
         "site-cta", help="storyandprayer.com link in the descriptions and a pinned comment of a "
                          "religion channel (docs/SITE-CTA.md)")
     cta_parser.add_argument("--channel", required=True,
-                            choices=["reflection", "whispers-from-heaven", "nine-dollar-popcorn"])
+                            choices=["reflection", "whispers-from-heaven", "story-and-prayer"])
     cta_parser.add_argument("action", choices=["descriptions", "pins", "all"])
     cta_parser.add_argument("--limit", type=int, default=0, help="videos to handle per action; 0 is all")
     cta_parser.add_argument("--dry-run", action="store_true")

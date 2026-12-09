@@ -2,7 +2,7 @@
 
     python3 scripts/nine_dollar_popcorn/build_art.py
 
-Output goes to .local/ytbot/library/nine-dollar-popcorn/art/ (private, reproducible).
+Output goes to .local/ytbot/library/story-and-prayer/art/ (private, reproducible).
 Add a prop by writing one decorated function in props_*.py and running this again.
 """
 

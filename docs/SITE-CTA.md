@@ -18,7 +18,7 @@ code adds the block, not the model. The product and its site are in the private 
 - The link is `https://storyandprayer.com/start/?src=<code>`. `/start/` is the landing page built
   for video descriptions (free journal, then the book, then the membership). The code is
   `yt-reflection`, `yt-whispers` or `yt-sap` (Story & Prayer; its registry slug
-  `nine-dollar-popcorn` is historical), then `-long` or `-short`, and `-pin` on the comment. The
+  `story-and-prayer` is historical), then `-long` or `-short`, and `-pin` on the comment. The
   site keeps it for the visit and the checkout stores it with the order
   (`<button>.<code>`, 40 characters at most, which `tests/test_site_cta.py` guards).
 - The wording is plain English, no urgency, no promise of an outcome and never a claim that a
@@ -62,6 +62,11 @@ python3 -m tools.ytbot site-cta --channel whispers-from-heaven all --limit 20
   checked first), then pinned from the comment menu. They are paced 200 to 380 seconds apart and
   a run stops after five failures in a row. A comment whose submit was not confirmed is marked
   `unconfirmed` and is only looked for on the page, never posted again.
+- The comment menu follows the browser profile's interface language, so the Pin item is matched by
+  `site_cta.PIN_ITEM`: "Pin" in English and "Fixar no topo" in the Portuguese `youtube-2` profile
+  (Whispers From Heaven). On 2026-12-08 the English-only match left 174 Whispers comments posted but
+  never pinned ("the Pin item was not in the menu"); `site-cta --channel whispers-from-heaven pins`
+  finds those comments and pins them without posting again. A new language needs one more label there.
 - A comment needs a published video. Scheduled videos get their description now and their comment
   the first time any later visit finds them public.
 - An expired session follows the [session contract](SESSION-CONTRACT.md) and stops that channel.
