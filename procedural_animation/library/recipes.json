@@ -1,0 +1,421 @@
+{
+  "dawn_over_hills": {
+    "description": "A low sun behind three layered hills and a foreground ridge.",
+    "tags": ["dawn", "morning", "hope", "hills", "rest", "renewal"],
+    "focus": [0.39, 0.34],
+    "slots": {
+      "light": {"component": "glow", "x": 0.39, "y": 0.49, "scale": 0.74, "parallax": 0.1, "motion": "pulse_glow", "strength": 0.35, "opacity": 0.5},
+      "sun": {"component": "dawn_sun", "x": 0.38, "y": 0.465, "scale": 0.31, "parallax": 0.1, "motion": "reveal_wash", "strength": 0.46, "opacity": 0.93},
+      "back_hills": {"component": "hills", "x": 0.48, "y": 0.63, "scale": 0.64, "parallax": 0.24, "opacity": 0.7, "params": {"variant": 2}},
+      "middle_hills": {"component": "hills", "x": 0.72, "y": 0.735, "scale": 0.71, "parallax": 0.24, "opacity": 0.85, "params": {"variant": 8}},
+      "near_hills": {"component": "hills", "x": 0.31, "y": 0.895, "scale": 0.75, "parallax": 0.85, "params": {"variant": 4}},
+      "foreground": {"component": "olive_tree", "x": 0.08, "y": 0.84, "scale": 0.42, "parallax": 0.94, "motion": "sway", "strength": 0.18, "opacity": 0.8, "mirror": false}
+    }
+  },
+  "storm_at_sea": {
+    "description": "A small Galilean fishing boat pitches between engraved wave bands.",
+    "tags": ["storm", "waves", "boat", "lake", "wind", "sea"],
+    "focus": [0.46, 0.39],
+    "slots": {
+      "sky": {"component": "storm_cloud", "x": 0.45, "y": 0.33, "scale": 0.8, "parallax": 0.16, "motion": "drift", "strength": 0.43, "opacity": 0.88, "params": {"variant": 0}},
+      "horizon": {"component": "hills", "x": 0.67, "y": 0.57, "scale": 0.74, "parallax": 0.24, "opacity": 0.42, "params": {"variant": 8}},
+      "far_water": {"component": "sea_waves", "x": 0.52, "y": 0.68, "scale": 0.75, "parallax": 0.21, "motion": "ripple", "strength": 0.37, "opacity": 0.74, "params": {"variant": 4}},
+      "boat": {"component": "fishing_boat", "x": 0.41, "y": 0.61, "scale": 0.55, "parallax": 0.72, "motion": "sway", "strength": 0.91, "params": {"mood": "solemn"}},
+      "crest": {"component": "sea_waves", "x": 0.32, "y": 0.77, "scale": 0.72, "parallax": 0.91, "motion": "ripple", "strength": 0.83, "params": {"variant": 5}},
+      "rain": {"component": "rain", "x": 0.51, "y": 0.74, "scale": 0.66, "parallax": 0.32, "motion": "rain", "strength": 0.95, "opacity": 0.44},
+      "foreground": {"component": "sea_waves", "x": 0.52, "y": 0.92, "scale": 0.76, "parallax": 0.98, "motion": "ripple", "strength": 0.57, "opacity": 0.94, "params": {"variant": 9}}
+    }
+  },
+  "prayer_in_silence": {
+    "description": "A kneeling silhouette with room for a low shaft of light.",
+    "tags": ["prayer", "kneeling", "stillness", "comfort", "faith"],
+    "focus": [0.43, 0.41],
+    "slots": {
+      "light": {"component": "glow", "x": 0.43, "y": 0.57, "scale": 0.72, "parallax": 0.1, "motion": "pulse_glow", "strength": 0.35, "opacity": 0.59},
+      "beams": {"component": "sun_rays", "x": 0.42, "y": 0.59, "scale": 0.82, "parallax": 0.08, "motion": "light_sweep", "strength": 0.25, "opacity": 0.31},
+      "distance": {"component": "hills", "x": 0.53, "y": 0.67, "scale": 0.76, "parallax": 0.24, "opacity": 0.78, "params": {"variant": 4}},
+      "trail": {"component": "hillside_path", "x": 0.44, "y": 0.82, "scale": 0.61, "parallax": 0.58, "opacity": 0.65},
+      "figure": {"component": "praying_figure", "x": 0.43, "y": 0.631, "scale": 0.48, "parallax": 0.79, "motion": "breathe", "strength": 0.34},
+      "particles": {"component": "dust", "x": 0.48, "y": 0.7, "scale": 0.58, "parallax": 0.34, "motion": "rise", "strength": 0.5, "opacity": 0.33}
+    }
+  },
+  "shepherd_and_flock": {
+    "description": "A hill-country shepherd and the flock at the valley bend.",
+    "tags": ["shepherd", "flock", "sheep", "pasture", "valley"],
+    "focus": [0.46, 0.37],
+    "slots": {
+      "sun": {"component": "dawn_sun", "x": 0.49, "y": 0.43, "scale": 0.34, "parallax": 0.12, "motion": "reveal_wash", "strength": 0.31, "opacity": 0.66},
+      "distant": {"component": "hills", "x": 0.64, "y": 0.61, "scale": 0.79, "parallax": 0.24, "opacity": 0.65, "params": {"variant": 7}},
+      "meadow": {"component": "hills", "x": 0.46, "y": 0.76, "scale": 0.78, "parallax": 0.24, "params": {"variant": 1}},
+      "sheep": {"component": "flock", "x": 0.53, "y": 0.661, "scale": 0.39, "parallax": 0.73, "motion": "breathe", "strength": 0.52},
+      "shepherd": {"component": "shepherd", "x": 0.29, "y": 0.668, "scale": 0.43, "parallax": 0.82, "motion": "sway", "strength": 0.3},
+      "verge": {"component": "olive_tree", "x": 0.07, "y": 0.8, "scale": 0.5, "parallax": 0.94, "motion": "sway", "strength": 0.18, "opacity": 0.74, "mirror": false}
+    }
+  },
+  "empty_tomb_morning": {
+    "description": "A hewn rock entrance, rolled stone and pale morning light.",
+    "tags": ["tomb", "empty", "stone", "dawn", "resurrection", "entrance"],
+    "focus": [0.43, 0.4],
+    "slots": {
+      "light": {"component": "glow", "x": 0.37, "y": 0.56, "scale": 0.83, "parallax": 0.1, "motion": "pulse_glow", "strength": 0.35, "opacity": 0.64},
+      "distant": {"component": "hills", "x": 0.48, "y": 0.67, "scale": 0.78, "parallax": 0.24, "opacity": 0.68, "params": {"variant": 3}},
+      "entrance": {"component": "empty_tomb", "x": 0.48, "y": 0.654, "scale": 0.59, "parallax": 0.62, "motion": "parallax_push", "strength": 0.28},
+      "obstruction": {"component": "rolled_stone", "x": 0.755, "y": 0.687, "scale": 0.28, "parallax": 0.86, "params": {"variant": 3}},
+      "near_tree": {"component": "olive_tree", "x": 0.046, "y": 0.79, "scale": 0.53, "parallax": 0.94, "motion": "sway", "strength": 0.18, "opacity": 0.83, "mirror": false},
+      "mist": {"component": "fog", "x": 0.49, "y": 0.78, "scale": 0.7, "parallax": 0.23, "motion": "drift", "strength": 0.41, "opacity": 0.26}
+    }
+  },
+  "lamp_in_darkness": {
+    "description": "A single oil lamp lights the darkness around patterned glass.",
+    "tags": ["lamp", "light", "waiting", "watch", "readiness", "oil"],
+    "focus": [0.44, 0.41],
+    "slots": {
+      "halo": {"component": "glow", "x": 0.44, "y": 0.58, "scale": 0.93, "parallax": 0.1, "motion": "pulse_glow", "strength": 0.35, "opacity": 0.72},
+      "arch": {"component": "arch", "x": 0.47, "y": 0.69, "scale": 0.69, "parallax": 0.3, "opacity": 0.76},
+      "motes": {"component": "dust", "x": 0.49, "y": 0.74, "scale": 0.63, "parallax": 0.34, "motion": "rise", "strength": 0.5, "opacity": 0.32},
+      "lamp": {"component": "oil_lamp", "x": 0.43, "y": 0.63, "scale": 0.53, "parallax": 0.8, "motion": "flicker", "strength": 0.39, "params": {"variant": 0, "mood": "radiant"}},
+      "border": {"component": "gilded_frame", "x": 0.47, "y": 0.765, "scale": 0.62, "parallax": 0.02, "opacity": 0.72}
+    }
+  },
+  "city_walls_at_night": {
+    "description": "An old walled city breaks the silhouette of the dark horizon.",
+    "tags": ["city", "wall", "night", "gate", "kingdom"],
+    "focus": [0.46, 0.39],
+    "slots": {
+      "beams": {"component": "sun_rays", "x": 0.42, "y": 0.62, "scale": 1.0, "parallax": 0.08, "motion": "light_sweep", "strength": 0.25, "opacity": 0.24},
+      "ridges": {"component": "hills", "x": 0.57, "y": 0.68, "scale": 0.79, "parallax": 0.24, "opacity": 0.65, "params": {"variant": 10}},
+      "wall": {"component": "stone_wall", "x": 0.43, "y": 0.69, "scale": 0.61, "parallax": 0.62, "opacity": 0.94},
+      "gate": {"component": "gate", "x": 0.44, "y": 0.705, "scale": 0.48, "parallax": 0.77, "motion": "breathe", "strength": 0.19},
+      "low_ground": {"component": "hills", "x": 0.68, "y": 0.88, "scale": 0.76, "parallax": 0.24, "opacity": 0.85, "params": {"variant": 0}}
+    }
+  },
+  "open_scroll_verse": {
+    "description": "An unrolled scroll, warmed at its margins by a small lamp.",
+    "tags": ["scroll", "verse", "scripture", "word", "wisdom"],
+    "focus": [0.45, 0.37],
+    "slots": {
+      "light": {"component": "glow", "x": 0.42, "y": 0.56, "scale": 0.83, "parallax": 0.1, "motion": "pulse_glow", "strength": 0.35, "opacity": 0.69},
+      "edge": {"component": "gilded_frame", "x": 0.47, "y": 0.765, "scale": 0.62, "parallax": 0.02, "opacity": 0.67},
+      "scroll": {"component": "scroll", "x": 0.45, "y": 0.569, "scale": 0.62, "parallax": 0.71, "motion": "reveal_draw", "strength": 0.38},
+      "lamp": {"component": "oil_lamp", "x": 0.24, "y": 0.669, "scale": 0.24, "parallax": 0.8, "motion": "flicker", "strength": 0.39, "params": {"variant": 2, "mood": "radiant"}},
+      "particle": {"component": "dust", "x": 0.52, "y": 0.75, "scale": 0.51, "parallax": 0.34, "motion": "rise", "strength": 0.5, "opacity": 0.32}
+    }
+  },
+  "boat_at_dusk": {
+    "description": "A quiet crossing framed by distant hills and low reflected light.",
+    "tags": ["boat", "crossing", "dusk", "lake"],
+    "focus": [0.47, 0.39],
+    "slots": {
+      "sun": {"component": "dawn_sun", "x": 0.6, "y": 0.44, "scale": 0.32, "parallax": 0.1, "motion": "reveal_wash", "strength": 0.38, "opacity": 0.8},
+      "hills": {"component": "hills", "x": 0.49, "y": 0.59, "scale": 0.66, "parallax": 0.24, "opacity": 0.7, "params": {"variant": 3}},
+      "water": {"component": "sea_waves", "x": 0.53, "y": 0.717, "scale": 0.71, "parallax": 0.35, "motion": "ripple", "strength": 0.21, "opacity": 0.75, "params": {"variant": 2}},
+      "boat": {"component": "fishing_boat", "x": 0.42, "y": 0.644, "scale": 0.47, "parallax": 0.7, "motion": "sway", "strength": 0.26},
+      "wake": {"component": "sea_waves", "x": 0.38, "y": 0.8, "scale": 0.77, "parallax": 0.86, "motion": "ripple", "strength": 0.27, "opacity": 0.9, "params": {"variant": 4}}
+    }
+  },
+  "still_water": {
+    "description": "Knife-fine ripples beneath a level boat and a soft opening in the sky.",
+    "tags": ["calm", "peace", "quiet", "water"],
+    "focus": [0.44, 0.44],
+    "slots": {
+      "clearing": {"component": "sun_rays", "x": 0.45, "y": 0.55, "scale": 0.84, "parallax": 0.08, "motion": "light_sweep", "strength": 0.25, "opacity": 0.4},
+      "mist": {"component": "fog", "x": 0.49, "y": 0.61, "scale": 0.73, "parallax": 0.23, "motion": "drift", "strength": 0.41, "opacity": 0.31},
+      "shores": {"component": "hills", "x": 0.55, "y": 0.62, "scale": 0.73, "parallax": 0.24, "opacity": 0.64, "params": {"variant": 13}},
+      "water": {"component": "calm_water", "x": 0.51, "y": 0.78, "scale": 0.76, "parallax": 0.3, "motion": "ripple", "strength": 0.17, "opacity": 0.86, "params": {"variant": 4}},
+      "boat": {"component": "fishing_boat", "x": 0.42, "y": 0.604, "scale": 0.43, "parallax": 0.74, "motion": "sway", "strength": 0.15},
+      "reflection": {"component": "calm_water", "x": 0.59, "y": 0.88, "scale": 0.82, "parallax": 0.95, "motion": "ripple", "strength": 0.17, "opacity": 0.57, "params": {"variant": 9}}
+    }
+  },
+  "widow_at_home": {
+    "description": "A widow holds a single vessel in a dark stone doorway.",
+    "tags": ["widow", "woman", "jar", "home"],
+    "focus": [0.4, 0.42],
+    "slots": {
+      "light": {"component": "glow", "x": 0.43, "y": 0.56, "scale": 0.88, "parallax": 0.1, "motion": "pulse_glow", "strength": 0.35, "opacity": 0.71},
+      "doorway": {"component": "arch", "x": 0.44, "y": 0.675, "scale": 0.72, "parallax": 0.3, "opacity": 0.84},
+      "front": {"component": "woman_with_jar", "x": 0.39, "y": 0.665, "scale": 0.62, "parallax": 0.78, "motion": "breathe", "strength": 0.42, "params": {"mood": "solemn"}},
+      "jar": {"component": "oil_jar", "x": 0.6, "y": 0.678, "scale": 0.26, "parallax": 0.91, "motion": "breathe", "strength": 0.22, "params": {"variant": 4, "mood": "solemn"}},
+      "border": {"component": "gilded_frame", "x": 0.47, "y": 0.765, "scale": 0.62, "parallax": 0.02, "opacity": 0.65}
+    }
+  },
+  "widow_gathers_jars": {
+    "description": "Empty vessels gathered in staggered rows under the arch.",
+    "tags": ["borrow", "vessels", "empty", "gather"],
+    "focus": [0.47, 0.44],
+    "slots": {
+      "light": {"component": "glow", "x": 0.46, "y": 0.58, "scale": 0.91, "parallax": 0.1, "motion": "pulse_glow", "strength": 0.35, "opacity": 0.66},
+      "doorway": {"component": "arch", "x": 0.45, "y": 0.678, "scale": 0.7, "parallax": 0.3, "opacity": 0.85},
+      "jar_back": {"component": "oil_jar", "x": 0.61, "y": 0.59, "scale": 0.29, "parallax": 0.91, "motion": "breathe", "strength": 0.22, "opacity": 0.76, "params": {"variant": 4, "mood": "solemn"}},
+      "jar_left": {"component": "oil_jar", "x": 0.267, "y": 0.672, "scale": 0.36, "parallax": 0.91, "motion": "breathe", "strength": 0.22, "params": {"variant": 8, "mood": "solemn"}},
+      "jar_right": {"component": "oil_jar", "x": 0.687, "y": 0.693, "scale": 0.29, "parallax": 0.91, "motion": "breathe", "strength": 0.22, "params": {"variant": 11, "mood": "solemn"}},
+      "jar_center": {"component": "oil_jar", "x": 0.445, "y": 0.682, "scale": 0.47, "parallax": 0.91, "motion": "breathe", "strength": 0.22, "params": {"variant": 1, "mood": "solemn"}},
+      "particles": {"component": "dust", "x": 0.56, "y": 0.78, "scale": 0.63, "parallax": 0.34, "motion": "rise", "strength": 0.5, "opacity": 0.36},
+      "border": {"component": "gilded_frame", "x": 0.47, "y": 0.765, "scale": 0.62, "parallax": 0.02, "opacity": 0.67}
+    }
+  },
+  "widow_pours_oil": {
+    "description": "A thin continuous stream crosses the space between two vessels.",
+    "tags": ["oil", "pour", "fill", "miracle"],
+    "focus": [0.46, 0.4],
+    "slots": {
+      "light": {"component": "glow", "x": 0.48, "y": 0.55, "scale": 0.77, "parallax": 0.1, "motion": "pulse_glow", "strength": 0.35, "opacity": 0.75},
+      "arch": {"component": "arch", "x": 0.45, "y": 0.66, "scale": 0.65, "parallax": 0.3, "opacity": 0.67},
+      "high_jar": {"component": "oil_jar", "x": 0.38, "y": 0.42, "scale": 0.34, "parallax": 0.72, "motion": "sway", "strength": 0.15, "rotation": 40, "params": {"mood": "radiant"}},
+      "oil": {"component": "oil_stream", "x": 0.48, "y": 0.57, "scale": 0.34, "parallax": 0.8, "motion": "light_sweep", "strength": 0.18},
+      "vessel": {"component": "oil_jar", "x": 0.51, "y": 0.715, "scale": 0.43, "parallax": 0.91, "motion": "breathe", "strength": 0.22, "params": {"variant": 3, "mood": "radiant"}},
+      "border": {"component": "gilded_frame", "x": 0.47, "y": 0.765, "scale": 0.62, "parallax": 0.02, "opacity": 0.64}
+    }
+  },
+  "widow_full_jars": {
+    "description": "Full vessels and a gentle radiance behind the last jar.",
+    "tags": ["provision", "full", "debt", "widow"],
+    "focus": [0.41, 0.39],
+    "slots": {
+      "light": {"component": "glow", "x": 0.41, "y": 0.55, "scale": 0.93, "parallax": 0.1, "motion": "pulse_glow", "strength": 0.35, "opacity": 0.79},
+      "beams": {"component": "sun_rays", "x": 0.45, "y": 0.57, "scale": 1.0, "parallax": 0.08, "motion": "light_sweep", "strength": 0.25, "opacity": 0.62},
+      "far_jar": {"component": "oil_jar", "x": 0.65, "y": 0.61, "scale": 0.3, "parallax": 0.91, "motion": "breathe", "strength": 0.22, "opacity": 0.88, "params": {"variant": 8, "mood": "radiant"}},
+      "side_jar": {"component": "oil_jar", "x": 0.22, "y": 0.654, "scale": 0.28, "parallax": 0.91, "motion": "breathe", "strength": 0.22, "opacity": 0.91, "params": {"variant": 7, "mood": "radiant"}},
+      "hero": {"component": "oil_jar", "x": 0.44, "y": 0.686, "scale": 0.5, "parallax": 0.91, "motion": "breathe", "strength": 0.22, "params": {"variant": 2, "mood": "radiant"}},
+      "particles": {"component": "dust", "x": 0.49, "y": 0.73, "scale": 0.66, "parallax": 0.34, "motion": "rise", "strength": 0.5, "opacity": 0.4},
+      "border": {"component": "gilded_frame", "x": 0.47, "y": 0.765, "scale": 0.62, "parallax": 0.02, "opacity": 0.75}
+    }
+  },
+  "garden_before_sun": {
+    "description": "An approaching traveller between olives before the garden brightens.",
+    "tags": ["garden", "approach", "pre-dawn", "path"],
+    "focus": [0.39, 0.37],
+    "slots": {
+      "light": {"component": "glow", "x": 0.44, "y": 0.57, "scale": 0.79, "parallax": 0.1, "motion": "pulse_glow", "strength": 0.35, "opacity": 0.39},
+      "fog": {"component": "fog", "x": 0.44, "y": 0.64, "scale": 0.71, "parallax": 0.23, "motion": "drift", "strength": 0.41, "opacity": 0.38},
+      "back": {"component": "hills", "x": 0.49, "y": 0.66, "scale": 0.71, "parallax": 0.24, "opacity": 0.78, "params": {"variant": 9}},
+      "trail": {"component": "hillside_path", "x": 0.38, "y": 0.87, "scale": 0.81, "parallax": 0.58, "opacity": 0.78},
+      "walker": {"component": "robed_walker", "x": 0.4, "y": 0.632, "scale": 0.36, "parallax": 0.62, "motion": "drift", "strength": 0.27, "params": {"mood": "solemn"}},
+      "tree_left": {"component": "olive_tree", "x": 0.12, "y": 0.802, "scale": 0.73, "parallax": 0.94, "motion": "sway", "strength": 0.18, "opacity": 0.9, "mirror": false},
+      "tree_right": {"component": "olive_tree", "x": 0.965, "y": 0.76, "scale": 0.59, "parallax": 0.94, "motion": "sway", "strength": 0.18, "opacity": 0.66, "mirror": true}
+    }
+  },
+  "garden_grief": {
+    "description": "A mourner in the middle distance beside the open tomb.",
+    "tags": ["mary", "grief", "weeping", "garden", "tomb"],
+    "focus": [0.4, 0.38],
+    "slots": {
+      "clearing": {"component": "glow", "x": 0.54, "y": 0.58, "scale": 0.71, "parallax": 0.1, "motion": "pulse_glow", "strength": 0.35, "opacity": 0.6},
+      "hills": {"component": "hills", "x": 0.49, "y": 0.67, "scale": 0.68, "parallax": 0.24, "opacity": 0.71, "params": {"variant": 1}},
+      "doorway": {"component": "empty_tomb", "x": 0.7, "y": 0.646, "scale": 0.46, "parallax": 0.46, "opacity": 0.88},
+      "path": {"component": "hillside_path", "x": 0.47, "y": 0.91, "scale": 0.7, "parallax": 0.58, "opacity": 0.74},
+      "mourner": {"component": "praying_figure", "x": 0.38, "y": 0.672, "scale": 0.4, "parallax": 0.78, "motion": "breathe", "strength": 0.33, "params": {"mood": "solemn"}},
+      "olive": {"component": "olive_tree", "x": 0.09, "y": 0.81, "scale": 0.49, "parallax": 0.94, "motion": "sway", "strength": 0.18, "opacity": 0.82, "mirror": false},
+      "mist": {"component": "fog", "x": 0.43, "y": 0.78, "scale": 0.7, "parallax": 0.23, "motion": "drift", "strength": 0.41, "opacity": 0.27}
+    }
+  },
+  "garden_recognition": {
+    "description": "Warm light gathers on the path. Mary is seen at a distance.",
+    "tags": ["recognition", "mary", "name", "hope", "garden"],
+    "focus": [0.4, 0.33],
+    "slots": {
+      "clearing": {"component": "glow", "x": 0.39, "y": 0.53, "scale": 0.89, "parallax": 0.1, "motion": "pulse_glow", "strength": 0.35, "opacity": 0.78},
+      "beams": {"component": "sun_rays", "x": 0.42, "y": 0.56, "scale": 1.04, "parallax": 0.08, "motion": "light_sweep", "strength": 0.25, "opacity": 0.65},
+      "back": {"component": "hills", "x": 0.59, "y": 0.66, "scale": 0.81, "parallax": 0.24, "opacity": 0.75, "params": {"variant": 3}},
+      "trail": {"component": "hillside_path", "x": 0.43, "y": 0.83, "scale": 0.73, "parallax": 0.58, "opacity": 0.73},
+      "walker": {"component": "robed_walker", "x": 0.42, "y": 0.625, "scale": 0.37, "parallax": 0.75, "motion": "breathe", "strength": 0.33, "params": {"mood": "radiant"}},
+      "nearer": {"component": "olive_tree", "x": 0.08, "y": 0.81, "scale": 0.61, "parallax": 0.94, "motion": "sway", "strength": 0.18, "opacity": 0.86, "mirror": false},
+      "mist": {"component": "fog", "x": 0.46, "y": 0.79, "scale": 0.75, "parallax": 0.23, "motion": "drift", "strength": 0.41, "opacity": 0.26}
+    }
+  },
+  "wedding_wait": {
+    "description": "A dark wedding gate and two rows of little lamps suggesting ten waiting attendants.",
+    "tags": ["waiting", "wedding", "bridesmaids", "door", "evening"],
+    "focus": [0.45, 0.41],
+    "slots": {
+      "light": {"component": "glow", "x": 0.43, "y": 0.53, "scale": 0.75, "parallax": 0.1, "motion": "pulse_glow", "strength": 0.35, "opacity": 0.35},
+      "gate": {"component": "gate", "x": 0.455, "y": 0.565, "scale": 0.405, "parallax": 0.36, "opacity": 0.86},
+      "attendants": {"component": "distant_crowd", "x": 0.445, "y": 0.566, "scale": 0.42, "parallax": 0.52, "motion": "breathe", "strength": 0.24, "opacity": 0.71},
+      "lamp1": {"component": "oil_lamp", "x": 0.18, "y": 0.562, "scale": 0.13, "parallax": 0.8, "motion": "flicker", "strength": 0.39, "params": {"variant": 1, "mood": "radiant"}},
+      "lamp2": {"component": "oil_lamp", "x": 0.31, "y": 0.562, "scale": 0.13, "parallax": 0.8, "motion": "flicker", "strength": 0.39, "params": {"variant": 2, "mood": "radiant"}},
+      "lamp3": {"component": "oil_lamp", "x": 0.44, "y": 0.562, "scale": 0.13, "parallax": 0.8, "motion": "flicker", "strength": 0.39, "params": {"variant": 3, "mood": "radiant"}},
+      "lamp4": {"component": "oil_lamp", "x": 0.57, "y": 0.562, "scale": 0.13, "parallax": 0.8, "motion": "flicker", "strength": 0.39, "params": {"variant": 4, "mood": "radiant"}},
+      "lamp5": {"component": "oil_lamp", "x": 0.7, "y": 0.562, "scale": 0.13, "parallax": 0.8, "motion": "flicker", "strength": 0.39, "params": {"variant": 5, "mood": "radiant"}},
+      "lamp6": {"component": "oil_lamp", "x": 0.14, "y": 0.646, "scale": 0.14, "parallax": 0.8, "motion": "flicker", "strength": 0.39, "params": {"variant": 6, "mood": "radiant"}},
+      "lamp7": {"component": "oil_lamp", "x": 0.285, "y": 0.646, "scale": 0.14, "parallax": 0.8, "motion": "flicker", "strength": 0.39, "params": {"variant": 7, "mood": "radiant"}},
+      "lamp8": {"component": "oil_lamp", "x": 0.43, "y": 0.646, "scale": 0.14, "parallax": 0.8, "motion": "flicker", "strength": 0.39, "params": {"variant": 8, "mood": "radiant"}},
+      "lamp9": {"component": "oil_lamp", "x": 0.575, "y": 0.646, "scale": 0.14, "parallax": 0.8, "motion": "flicker", "strength": 0.39, "params": {"variant": 9, "mood": "radiant"}},
+      "lamp10": {"component": "oil_lamp", "x": 0.72, "y": 0.646, "scale": 0.14, "parallax": 0.8, "motion": "flicker", "strength": 0.39, "params": {"variant": 10, "mood": "radiant"}},
+      "border": {"component": "gilded_frame", "x": 0.47, "y": 0.765, "scale": 0.62, "parallax": 0.02, "opacity": 0.72}
+    }
+  },
+  "wedding_lamps": {
+    "description": "A vessel and lamps in opposing rows emphasize the parable's reserve of oil.",
+    "tags": ["bridesmaids", "oil", "lamps", "prepared"],
+    "focus": [0.44, 0.41],
+    "slots": {
+      "light": {"component": "glow", "x": 0.44, "y": 0.55, "scale": 0.83, "parallax": 0.1, "motion": "pulse_glow", "strength": 0.35, "opacity": 0.67},
+      "arch": {"component": "arch", "x": 0.45, "y": 0.63, "scale": 0.68, "parallax": 0.3, "opacity": 0.62},
+      "small": {"component": "oil_lamp", "x": 0.24, "y": 0.653, "scale": 0.26, "parallax": 0.8, "strength": 0.39, "opacity": 0.52, "params": {"variant": 7, "mood": "solemn"}},
+      "jar": {"component": "oil_jar", "x": 0.44, "y": 0.626, "scale": 0.45, "parallax": 0.91, "motion": "breathe", "strength": 0.22, "params": {"variant": 4, "mood": "radiant"}},
+      "lamp": {"component": "oil_lamp", "x": 0.65, "y": 0.663, "scale": 0.29, "parallax": 0.8, "motion": "flicker", "strength": 0.39, "params": {"variant": 11, "mood": "radiant"}},
+      "border": {"component": "gilded_frame", "x": 0.47, "y": 0.765, "scale": 0.62, "parallax": 0.02, "opacity": 0.71}
+    }
+  },
+  "wedding_unlit": {
+    "description": "A darkened row of clay lamps falls away from one flame still burning.",
+    "tags": ["lamps", "out", "buy", "oil", "midnight", "waiting"],
+    "focus": [0.46, 0.43],
+    "slots": {
+      "glow": {"component": "glow", "x": 0.46, "y": 0.53, "scale": 0.72, "parallax": 0.1, "motion": "pulse_glow", "strength": 0.35, "opacity": 0.41},
+      "arch": {"component": "arch", "x": 0.45, "y": 0.66, "scale": 0.64, "parallax": 0.3, "opacity": 0.5},
+      "dark1": {"component": "oil_lamp_unlit", "x": 0.18, "y": 0.61, "scale": 0.16, "parallax": 0.59, "opacity": 0.81},
+      "dark2": {"component": "oil_lamp_unlit", "x": 0.279, "y": 0.654, "scale": 0.18, "parallax": 0.68, "opacity": 0.89},
+      "dark3": {"component": "oil_lamp_unlit", "x": 0.46, "y": 0.682, "scale": 0.19, "parallax": 0.75, "opacity": 0.91},
+      "dark4": {"component": "oil_lamp_unlit", "x": 0.618, "y": 0.652, "scale": 0.18, "parallax": 0.7, "opacity": 0.87},
+      "dark5": {"component": "oil_lamp_unlit", "x": 0.724, "y": 0.614, "scale": 0.15, "parallax": 0.6, "opacity": 0.78},
+      "still_burning": {"component": "oil_lamp", "x": 0.455, "y": 0.591, "scale": 0.39, "parallax": 0.8, "motion": "flicker", "strength": 0.39, "params": {"variant": 14, "mood": "radiant"}},
+      "border": {"component": "gilded_frame", "x": 0.47, "y": 0.765, "scale": 0.62, "parallax": 0.02, "opacity": 0.71}
+    }
+  },
+  "wedding_gate": {
+    "description": "Light catches on a closed gate and the edge of a waiting lamp.",
+    "tags": ["door", "midnight", "wedding", "arrive", "bridegroom"],
+    "focus": [0.44, 0.35],
+    "slots": {
+      "glow": {"component": "glow", "x": 0.43, "y": 0.52, "scale": 0.86, "parallax": 0.1, "motion": "pulse_glow", "strength": 0.35, "opacity": 0.71},
+      "beams": {"component": "sun_rays", "x": 0.4, "y": 0.58, "scale": 1.02, "parallax": 0.08, "motion": "light_sweep", "strength": 0.25, "opacity": 0.5},
+      "threshold": {"component": "gate", "x": 0.445, "y": 0.6, "scale": 0.47, "parallax": 0.63, "motion": "reveal_wash", "strength": 0.49},
+      "left_lamp": {"component": "oil_lamp", "x": 0.259, "y": 0.684, "scale": 0.23, "parallax": 0.8, "motion": "flicker", "strength": 0.39, "params": {"variant": 3, "mood": "radiant"}},
+      "right_lamp": {"component": "oil_lamp", "x": 0.638, "y": 0.684, "scale": 0.23, "parallax": 0.8, "motion": "flicker", "strength": 0.39, "params": {"variant": 5, "mood": "radiant"}},
+      "border": {"component": "gilded_frame", "x": 0.47, "y": 0.765, "scale": 0.62, "parallax": 0.02, "opacity": 0.73}
+    }
+  },
+  "ship_before_storm": {
+    "description": "A Roman merchant sailing ship passes a low and distant shore.",
+    "tags": ["sail", "voyage", "merchant", "ship", "acts"],
+    "focus": [0.45, 0.37],
+    "slots": {
+      "cloud": {"component": "storm_cloud", "x": 0.49, "y": 0.34, "scale": 0.82, "parallax": 0.16, "motion": "drift", "strength": 0.43, "opacity": 0.38, "params": {"variant": 0}},
+      "land": {"component": "hills", "x": 0.63, "y": 0.55, "scale": 0.68, "parallax": 0.24, "opacity": 0.56, "params": {"variant": 12}},
+      "sea": {"component": "calm_water", "x": 0.58, "y": 0.707, "scale": 0.79, "parallax": 0.27, "motion": "ripple", "strength": 0.17, "opacity": 0.85, "params": {"variant": 9}},
+      "ship": {"component": "sailing_ship", "x": 0.44, "y": 0.618, "scale": 0.421, "parallax": 0.7, "motion": "sway", "strength": 0.29},
+      "wake": {"component": "calm_water", "x": 0.5, "y": 0.84, "scale": 0.92, "parallax": 0.94, "motion": "ripple", "strength": 0.17, "opacity": 0.74, "params": {"variant": 11}}
+    }
+  },
+  "ship_in_storm": {
+    "description": "An engraved merchant vessel pitched between dark bands of wind and spray.",
+    "tags": ["wind", "ship", "storm", "sea", "acts"],
+    "focus": [0.44, 0.39],
+    "slots": {
+      "squall": {"component": "storm_cloud", "x": 0.5, "y": 0.435, "scale": 1.02, "parallax": 0.16, "motion": "drift", "strength": 0.43, "opacity": 0.97, "params": {"variant": 0}},
+      "far_sea": {"component": "sea_waves", "x": 0.42, "y": 0.71, "scale": 0.81, "parallax": 0.26, "motion": "ripple", "strength": 0.51, "opacity": 0.82, "params": {"variant": 6}},
+      "ship": {"component": "sailing_ship", "x": 0.465, "y": 0.652, "scale": 0.495, "parallax": 0.72, "motion": "sway", "strength": 0.92, "rotation": -6, "params": {"mood": "solemn"}},
+      "forward_crest": {"component": "sea_waves", "x": 0.53, "y": 0.78, "scale": 0.84, "parallax": 0.87, "motion": "ripple", "strength": 0.79, "opacity": 0.93, "params": {"variant": 3}},
+      "rain": {"component": "rain", "x": 0.44, "y": 0.77, "scale": 0.68, "parallax": 0.1, "motion": "rain", "strength": 0.68, "opacity": 0.39},
+      "foreground": {"component": "sea_waves", "x": 0.4, "y": 0.93, "scale": 0.81, "parallax": 0.95, "motion": "ripple", "strength": 0.58, "opacity": 0.98, "params": {"variant": 10}}
+    }
+  },
+  "ship_night_watch": {
+    "description": "A close view of wind on the sail and heavy dark water at the hull.",
+    "tags": ["days", "night", "cargo", "stars", "ship"],
+    "focus": [0.45, 0.38],
+    "slots": {
+      "squall": {"component": "storm_cloud", "x": 0.46, "y": 0.44, "scale": 1.1, "parallax": 0.16, "motion": "drift", "strength": 0.43, "params": {"variant": 0}},
+      "water": {"component": "sea_waves", "x": 0.48, "y": 0.79, "scale": 0.81, "parallax": 0.26, "motion": "ripple", "strength": 0.72, "opacity": 0.84, "params": {"variant": 4}},
+      "rigging": {"component": "sailing_ship", "x": 0.42, "y": 0.712, "scale": 0.74, "parallax": 0.63, "motion": "sway", "strength": 0.66, "rotation": -10, "params": {"mood": "solemn"}},
+      "spray": {"component": "rain", "x": 0.48, "y": 0.73, "scale": 0.69, "parallax": 0.42, "motion": "rain", "strength": 0.77, "opacity": 0.54},
+      "near_crest": {"component": "sea_waves", "x": 0.59, "y": 0.88, "scale": 0.89, "parallax": 0.94, "motion": "ripple", "strength": 0.65, "opacity": 0.99, "params": {"variant": 7}}
+    }
+  },
+  "ship_courage": {
+    "description": "A robed figure stands against the dark deck as light opens on the horizon.",
+    "tags": ["paul", "courage", "bread", "angel", "encouragement"],
+    "focus": [0.41, 0.38],
+    "slots": {
+      "glow": {"component": "glow", "x": 0.4, "y": 0.54, "scale": 0.77, "parallax": 0.1, "motion": "pulse_glow", "strength": 0.35, "opacity": 0.43},
+      "ray": {"component": "sun_rays", "x": 0.48, "y": 0.52, "scale": 0.96, "parallax": 0.08, "motion": "light_sweep", "strength": 0.25, "opacity": 0.2},
+      "sea": {"component": "sea_waves", "x": 0.55, "y": 0.74, "scale": 0.85, "parallax": 0.27, "motion": "ripple", "strength": 0.35, "opacity": 0.75, "params": {"variant": 7}},
+      "deck": {"component": "sailing_ship", "x": 0.44, "y": 0.705, "scale": 0.71, "parallax": 0.5, "motion": "sway", "strength": 0.21, "opacity": 0.69, "params": {"mood": "solemn"}},
+      "voice": {"component": "robed_walker", "x": 0.4, "y": 0.667, "scale": 0.43, "parallax": 0.87, "motion": "breathe", "strength": 0.31, "params": {"mood": "radiant"}},
+      "near_crest": {"component": "sea_waves", "x": 0.49, "y": 0.912, "scale": 0.84, "parallax": 0.95, "motion": "ripple", "strength": 0.39, "opacity": 0.77, "params": {"variant": 10}}
+    }
+  },
+  "ship_breaking": {
+    "description": "The tilted vessel meets dark shoals. Dawn brushes the crest of the water.",
+    "tags": ["shipwreck", "sandbar", "shoal", "shore", "reef"],
+    "focus": [0.44, 0.43],
+    "slots": {
+      "dawn": {"component": "sun_rays", "x": 0.49, "y": 0.52, "scale": 0.89, "parallax": 0.08, "motion": "light_sweep", "strength": 0.25, "opacity": 0.43},
+      "rock": {"component": "hills", "x": 0.7, "y": 0.65, "scale": 0.79, "parallax": 0.24, "opacity": 0.76, "params": {"variant": 6}},
+      "bar": {"component": "sandbar", "x": 0.58, "y": 0.728, "scale": 0.76, "parallax": 0.51, "opacity": 0.78},
+      "far_crest": {"component": "sea_waves", "x": 0.6, "y": 0.723, "scale": 0.85, "parallax": 0.25, "motion": "ripple", "strength": 0.63, "opacity": 0.85, "params": {"variant": 11}},
+      "ship": {"component": "sailing_ship", "x": 0.445, "y": 0.659, "scale": 0.424, "parallax": 0.66, "motion": "sway", "strength": 0.64, "rotation": -17, "params": {"mood": "solemn"}},
+      "surf": {"component": "sea_waves", "x": 0.41, "y": 0.84, "scale": 0.83, "parallax": 0.86, "motion": "ripple", "strength": 0.74, "params": {"variant": 13}},
+      "foreground": {"component": "sea_waves", "x": 0.55, "y": 0.97, "scale": 0.79, "parallax": 0.98, "motion": "ripple", "strength": 0.44, "opacity": 0.91, "params": {"variant": 1}}
+    }
+  },
+  "ship_arrival": {
+    "description": "Survivors gather on a shallow shore as the sea eases behind them.",
+    "tags": ["shore", "land", "safe", "survivors", "malta", "dawn"],
+    "focus": [0.42, 0.43],
+    "slots": {
+      "light": {"component": "glow", "x": 0.43, "y": 0.54, "scale": 0.66, "parallax": 0.1, "motion": "pulse_glow", "strength": 0.35, "opacity": 0.28},
+      "coast": {"component": "hills", "x": 0.68, "y": 0.64, "scale": 0.74, "parallax": 0.24, "opacity": 0.75, "params": {"variant": 3}},
+      "wakes": {"component": "calm_water", "x": 0.47, "y": 0.744, "scale": 0.78, "parallax": 0.33, "motion": "ripple", "strength": 0.17, "opacity": 0.74, "params": {"variant": 7}},
+      "beach": {"component": "sandbar", "x": 0.49, "y": 0.77, "scale": 0.86, "parallax": 0.58, "opacity": 0.91},
+      "survivors": {"component": "distant_crowd", "x": 0.39, "y": 0.634, "scale": 0.38, "parallax": 0.73, "motion": "breathe", "strength": 0.18},
+      "near": {"component": "calm_water", "x": 0.55, "y": 0.95, "scale": 0.74, "parallax": 0.94, "motion": "ripple", "strength": 0.17, "opacity": 0.77, "params": {"variant": 2}}
+    }
+  },
+  "wilderness_journey": {
+    "description": "A small figure follows the shoulder of a barren wilderness ridge.",
+    "tags": ["desert", "wilderness", "journey", "hagar"],
+    "focus": [0.4, 0.39],
+    "slots": {
+      "glow": {"component": "glow", "x": 0.44, "y": 0.56, "scale": 0.88, "parallax": 0.1, "motion": "pulse_glow", "strength": 0.35, "opacity": 0.26},
+      "air": {"component": "fog", "x": 0.46, "y": 0.66, "scale": 0.76, "parallax": 0.23, "motion": "drift", "strength": 0.41, "opacity": 0.19},
+      "dunes_back": {"component": "desert_dunes", "x": 0.58, "y": 0.62, "scale": 0.69, "parallax": 0.2, "opacity": 0.71, "params": {"variant": 4}},
+      "dunes_mid": {"component": "desert_dunes", "x": 0.53, "y": 0.77, "scale": 0.87, "parallax": 0.45, "opacity": 0.88, "params": {"variant": 8}},
+      "figure": {"component": "robed_walker", "x": 0.38, "y": 0.608, "scale": 0.41, "parallax": 0.74, "motion": "drift", "strength": 0.26, "params": {"mood": "solemn"}},
+      "skin": {"component": "waterskin", "x": 0.545, "y": 0.632, "scale": 0.185, "parallax": 0.77, "motion": "breathe", "strength": 0.16, "opacity": 0.83},
+      "shrub": {"component": "desert_shrub", "x": 0.17, "y": 0.783, "scale": 0.47, "parallax": 0.91, "motion": "sway", "strength": 0.28, "opacity": 0.8}
+    }
+  },
+  "wilderness_shade": {
+    "description": "A bare shrub and figure at rest stand out from the dry ridges.",
+    "tags": ["wilderness", "shrub", "worry", "child", "thirst"],
+    "focus": [0.43, 0.43],
+    "slots": {
+      "far": {"component": "desert_dunes", "x": 0.42, "y": 0.642, "scale": 0.77, "parallax": 0.19, "opacity": 0.68, "params": {"variant": 9}},
+      "middle": {"component": "desert_dunes", "x": 0.47, "y": 0.78, "scale": 0.88, "parallax": 0.45, "opacity": 0.88, "params": {"variant": 7}},
+      "shade": {"component": "desert_shrub", "x": 0.245, "y": 0.613, "scale": 0.65, "parallax": 0.76, "motion": "sway", "strength": 0.3},
+      "figure": {"component": "praying_figure", "x": 0.43, "y": 0.632, "scale": 0.34, "parallax": 0.82, "motion": "breathe", "strength": 0.33, "params": {"mood": "solemn"}},
+      "skin": {"component": "waterskin", "x": 0.599, "y": 0.641, "scale": 0.18, "parallax": 0.77, "opacity": 0.85, "rotation": -14},
+      "haze": {"component": "fog", "x": 0.52, "y": 0.8, "scale": 0.75, "parallax": 0.23, "motion": "drift", "strength": 0.41, "opacity": 0.22}
+    }
+  },
+  "wilderness_well": {
+    "description": "Warm light leads from the wilderness path to a low stone well.",
+    "tags": ["hagar", "open", "eyes", "well", "water", "hearing"],
+    "focus": [0.45, 0.41],
+    "slots": {
+      "light": {"component": "glow", "x": 0.43, "y": 0.54, "scale": 0.87, "parallax": 0.1, "motion": "pulse_glow", "strength": 0.35, "opacity": 0.4},
+      "beams": {"component": "sun_rays", "x": 0.39, "y": 0.6, "scale": 0.95, "parallax": 0.08, "motion": "light_sweep", "strength": 0.25, "opacity": 0.48},
+      "distant": {"component": "desert_dunes", "x": 0.45, "y": 0.66, "scale": 0.82, "parallax": 0.24, "opacity": 0.73, "params": {"variant": 6}},
+      "middle": {"component": "desert_dunes", "x": 0.55, "y": 0.79, "scale": 0.76, "parallax": 0.43, "opacity": 0.81, "params": {"variant": 9}},
+      "well": {"component": "well", "x": 0.52, "y": 0.642, "scale": 0.41, "parallax": 0.72, "motion": "parallax_push", "strength": 0.33},
+      "witness": {"component": "robed_walker", "x": 0.27, "y": 0.63, "scale": 0.44, "parallax": 0.78, "motion": "breathe", "strength": 0.35},
+      "skin": {"component": "waterskin", "x": 0.325, "y": 0.621, "scale": 0.16, "parallax": 0.84, "opacity": 0.88},
+      "brush": {"component": "desert_shrub", "x": 0.08, "y": 0.81, "scale": 0.38, "parallax": 0.94, "motion": "sway", "strength": 0.19, "opacity": 0.68}
+    }
+  },
+  "well_in_the_wilderness": {
+    "description": "Water rims the stone well while light recolors the dry foreground.",
+    "tags": ["well", "drink", "care", "water", "wilderness", "heard"],
+    "focus": [0.48, 0.4],
+    "slots": {
+      "clearing": {"component": "glow", "x": 0.45, "y": 0.56, "scale": 0.89, "parallax": 0.1, "motion": "pulse_glow", "strength": 0.35, "opacity": 0.39},
+      "far": {"component": "desert_dunes", "x": 0.5, "y": 0.647, "scale": 0.71, "parallax": 0.25, "opacity": 0.66, "params": {"variant": 5}},
+      "near": {"component": "desert_dunes", "x": 0.42, "y": 0.81, "scale": 0.86, "parallax": 0.52, "opacity": 0.85, "params": {"variant": 12}},
+      "well": {"component": "well", "x": 0.46, "y": 0.648, "scale": 0.47, "parallax": 0.74, "motion": "parallax_push", "strength": 0.21},
+      "pool": {"component": "well_water", "x": 0.426, "y": 0.516, "scale": 0.3, "parallax": 0.74, "motion": "ripple", "strength": 0.22, "opacity": 0.83},
+      "skin": {"component": "waterskin", "x": 0.66, "y": 0.657, "scale": 0.23, "parallax": 0.84, "motion": "breathe", "strength": 0.28, "params": {"mood": "radiant"}},
+      "near_shrub": {"component": "desert_shrub", "x": 0.06, "y": 0.84, "scale": 0.45, "parallax": 0.92, "motion": "sway", "strength": 0.21, "opacity": 0.75}
+    }
+  }
+}

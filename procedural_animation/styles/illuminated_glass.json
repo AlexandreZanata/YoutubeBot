@@ -1,0 +1,96 @@
+{
+  "name": "illuminated_glass",
+  "description": "Lead came, jewel glass, illumination and folio gilding.",
+  "palette": {
+    "bg": "#101927",
+    "paper": "#F3DEAA",
+    "ink": "#101420",
+    "ink_soft": "#203F63",
+    "accent": "#D9A14C",
+    "shade": "#813D47",
+    "highlight": "#FFF0BE",
+    "ground": "#28445B"
+  },
+  "stroke": {
+    "base": 3.2
+  },
+  "character": {
+    "show_face": false
+  },
+  "texture": {
+    "paper_grain": 0.035,
+    "vignette": 0.14
+  },
+  "shadow": {
+    "opacity": 0.0
+  },
+  "motion": {
+    "speed_scale": 0.92,
+    "camera_intensity": 0.65
+  },
+  "composition": {
+    "portrait": {
+      "action_area": [
+        0.08,
+        0.08,
+        0.84,
+        0.65
+      ],
+      "subtitle_area": [
+        0.14,
+        0.65,
+        0.82,
+        0.78
+      ],
+      "character_height": 0.51
+    },
+    "landscape": {
+      "action_area": [
+        0.08,
+        0.06,
+        0.92,
+        0.74
+      ],
+      "subtitle_area": [
+        0.12,
+        0.8,
+        0.88,
+        0.92
+      ],
+      "character_height": 0.5
+    },
+    "square": {
+      "action_area": [
+        0.08,
+        0.07,
+        0.88,
+        0.7
+      ],
+      "subtitle_area": [
+        0.12,
+        0.74,
+        0.88,
+        0.86
+      ],
+      "character_height": 0.5
+    }
+  },
+  "subtitles": {
+    "font_size_ratio": 0.046,
+    "outline": 4,
+    "primary_color": "&H00F4F7FF",
+    "outline_color": "&H000E1219"
+  },
+  "sacred": {
+    "material": "leaded_glass",
+    "sky": [
+      "#101927",
+      "#203F63",
+      "#271E2A"
+    ],
+    "light": "#F3DEAA",
+    "texture": 0.1,
+    "edge_light": 0.5,
+    "caption_scrim": 0.89
+  }
+}

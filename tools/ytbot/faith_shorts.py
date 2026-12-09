@@ -20,7 +20,7 @@ from .service_jobs import channel_lock
 CHANNELS = {
     "reflection": {
         "upload": "reflection",
-        "hours": (8, 20),
+        "hours": (8, 12, 17, 21),
         "hashtags": "#shorts #faith #bible #prayer #hope #god",
         "tags": "faith, bible, prayer, hope, god, short, devotional, scripture",
         "topics": (
@@ -44,6 +44,12 @@ CHANNELS = {
         'Moses at the Reed Sea: When the Way Opens Behind You',
         'David in the Valley: When Courage Is Quiet',
         'The Good Samaritan: When Mercy Stops on the Road',
+        'Esther Before the King: When Courage Must Speak',
+        'Gideon and the Small Army: When God Makes It Smaller',
+        'Abigail: When Wisdom Prevents a Fight',
+        'Jacob at the Ford: When You Wrestle and Stay',
+        'Three Friends in the Fire: When Faith Stands Firm',
+        'Noah Builds in Dry Ground: When Obedience Looks Like Madness',
         ),
     },
     "zaflas": {
@@ -881,10 +887,25 @@ def _finish_upload(pending, failures):
             raise
 
 
+RELIGION_CHANNELS = ("reflection", "whispers-from-heaven", "story-and-prayer")
+
+
+def _topic_mode(channel_slug: str, index: int, visual_mode: str | None) -> str:
+    """Per-Short visual mode. Religion channels interleave sacred procedural animation
+    (local biblical-assets library) with static image + subtitles by default
+    (owner decision 2026-12-09) unless a mode is forced explicitly."""
+    if visual_mode in ("static", "ai-video", "procedural"):
+        return visual_mode
+    if channel_slug in RELIGION_CHANNELS:
+        return "procedural" if index % 2 == 0 else "static"
+    return "static"
+
+
 def run(channel_slug: str, count: int = 5, start: date | None = None,
         skip_slots: int = 0, start_index: int = 0, engine: str = "chatgpt",
         *,
-        visual_mode: str | None = None,
+        visual_mode: str | None = None, animation_style: str | None = None,
+        allow_illustrative: bool = False,
         video_provider: str | None = None,
         video_model: str | None = None,
         max_credits: float | None = None,
@@ -897,8 +918,11 @@ def run(channel_slug: str, count: int = 5, start: date | None = None,
 
     spec = CHANNELS[channel_slug]
     channels.apply(channel_slug)
+    from . import procedural_visual
+    if visual_mode == procedural_visual.PROCEDURAL:
+        procedural_visual.assert_allowed(channel_slug, allow_illustrative)
     resolved = resolve_runtime_settings(
-        visual_mode=visual_mode or "static",
+        visual_mode=visual_mode if visual_mode == "ai-video" else "static",
         provider=video_provider,
         model=video_model,
         max_credits_per_short=max_credits,
@@ -919,7 +943,7 @@ def run(channel_slug: str, count: int = 5, start: date | None = None,
                         occupied_slots(config.DATA_DIR / "shorts"),
                         spec.get("interval_days", 1))
     if dry_run:
-        for topic, slot in zip(topics, slots):
+        for index, (topic, slot) in enumerate(zip(topics, slots)):
             run_dir = root / logic.slug(topic)
             run_dir.mkdir(parents=True, exist_ok=True)
             short_path = run_dir / "short.txt"
@@ -943,6 +967,9 @@ def run(channel_slug: str, count: int = 5, start: date | None = None,
                     f"model={summary['model']} scenes={summary['scene_count']} "
                     f"est_credits={summary['estimated_credits']} budget={summary['budget_reason']}"
                 )
+            elif _topic_mode(channel_slug, index, visual_mode) == "procedural":
+                style = animation_style or procedural_visual.default_style(channel_slug)
+                log(f"dry-run {topic} ({logic.slot_label(slot)}): mode=procedural style={style}")
             else:
                 log(f"dry-run {topic} ({logic.slot_label(slot)}): mode=static")
         return []
@@ -971,7 +998,8 @@ def run(channel_slug: str, count: int = 5, start: date | None = None,
                 runtime.configure_extension(gen)
                 stages = {"narration", "background"} if engine == "gemini" else set()
                 pending = None
-                for topic, slot in zip(topics, slots):
+                for index, (topic, slot) in enumerate(zip(topics, slots)):
+                    topic_mode = _topic_mode(channel_slug, index, visual_mode)
                     if pending is not None and pending[1].done():
                         _finish_upload(pending, failures)
                         pending = None
@@ -987,10 +1015,15 @@ def run(channel_slug: str, count: int = 5, start: date | None = None,
                         _record_failure(failures, topic, "asset", error)
                         continue
                     try:
-                        _generate_background(gen, playwright, topic, text, run_dir, root, stages,
-                                             browser_only=engine == "gemini")
+                        if topic_mode != "procedural":
+                            _generate_background(gen, playwright, topic, text, run_dir, root, stages,
+                                                 browser_only=engine == "gemini")
                         ai_result = None
-                        if effective_mode == "ai-video":
+                        if topic_mode == "procedural":
+                            ai_result = procedural_visual.render_procedural_short(
+                                run_dir, channel_slug, topic, text,
+                                style=animation_style, allow_illustrative=allow_illustrative)
+                        elif effective_mode == "ai-video":
                             ai_result = render_ai_short(
                                 run_dir,
                                 channel_slug,
@@ -1007,7 +1040,9 @@ def run(channel_slug: str, count: int = 5, start: date | None = None,
                         else:
                             render_short(run_dir)
                         meta = metadata(topic, text, spec)
-                        if ai_result and ai_result.get("visual_mode") == "ai-video":
+                        if ai_result and ai_result.get("visual_mode") == "procedural":
+                            procedural_visual.apply_metadata(meta, ai_result)
+                        elif ai_result and ai_result.get("visual_mode") == "ai-video":
                             meta["visual_mode"] = "ai-video"
                             meta["video_provider"] = ai_result.get("provider", "")
                             meta["video_model"] = ai_result.get("model", "")

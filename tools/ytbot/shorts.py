@@ -136,7 +136,7 @@ def run_shorts(channel_slug: str, count: int = 12, per_day: int = 2,
                start: date | None = None, upload_account: str = "zaflas",
                start_index: int = 0, skip_slots: int = 0,
                *,
-               visual_mode: str | None = None,
+               visual_mode: str | None = None, animation_style: str | None = None,
                video_provider: str | None = None,
                video_model: str | None = None,
                max_credits: float | None = None,
@@ -151,8 +151,11 @@ def run_shorts(channel_slug: str, count: int = 12, per_day: int = 2,
     channels.apply(channel_slug)
     if not (config.PROMPTS / "shorts.txt").is_file():
         raise RuntimeError(f"{channel_slug} has no shorts prompt")
+    from . import procedural_visual
+    if visual_mode == procedural_visual.PROCEDURAL:
+        procedural_visual.assert_allowed(channel_slug)
     resolved = resolve_runtime_settings(
-        visual_mode=visual_mode or "static",
+        visual_mode=visual_mode if visual_mode == "ai-video" else "static",
         provider=video_provider,
         model=video_model,
         max_credits_per_short=max_credits,
@@ -240,11 +243,14 @@ def run_shorts(channel_slug: str, count: int = 12, per_day: int = 2,
             finish_start = clock.time()
             try:
                 thumb_start = clock.time()
-                if not (run_dir / "thumbnail.png").is_file():
+                if visual_mode != procedural_visual.PROCEDURAL and not (run_dir / "thumbnail.png").is_file():
                     assets.generate_thumbnail(gen, run_dir, "shorts")
                 log(f"thumbnail {clock.time() - thumb_start:.0f}s")
                 ai_result = None
-                if effective_mode == "ai-video":
+                if visual_mode == procedural_visual.PROCEDURAL:
+                    ai_result = procedural_visual.render_procedural_short(
+                        run_dir, channel_slug, topic, text, style=animation_style)
+                elif effective_mode == "ai-video":
                     ai_result = render_ai_short(
                         run_dir,
                         channel_slug,
@@ -262,7 +268,9 @@ def run_shorts(channel_slug: str, count: int = 12, per_day: int = 2,
                     render_short(run_dir)
                 log(f"render {clock.time() - finish_start:.0f}s")
                 meta = short_metadata(topic, text)
-                if ai_result and ai_result.get("visual_mode") == "ai-video":
+                if ai_result and ai_result.get("visual_mode") == "procedural":
+                    procedural_visual.apply_metadata(meta, ai_result)
+                elif ai_result and ai_result.get("visual_mode") == "ai-video":
                     meta["visual_mode"] = "ai-video"
                     meta["video_provider"] = ai_result.get("provider", "")
                     meta["video_model"] = ai_result.get("model", "")

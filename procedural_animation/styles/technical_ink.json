@@ -1,0 +1,60 @@
+{
+  "name": "technical_ink",
+  "description": "Cinematic technical diagrams in deep ocean blue, cyan and warm white.",
+  "palette": {
+    "bg": "#050B10",
+    "paper": "#0E1B24",
+    "ink": "#E8F4F6",
+    "ink_soft": "#7FA3AD",
+    "accent": "#55D9D0",
+    "shade": "#102633",
+    "highlight": "#F5F3EE",
+    "ground": "#08131B"
+  },
+  "stroke": {
+    "base": 3.2,
+    "far_limb_alpha": 0.5
+  },
+  "character": {
+    "hand_radius": 0.024,
+    "show_face": true
+  },
+  "texture": {
+    "paper_grain": 0.025,
+    "vignette": 0.28,
+    "boil": 0.15
+  },
+  "shadow": {
+    "opacity": 0.35
+  },
+  "effects": {
+    "intensity": 1.0
+  },
+  "motion": {
+    "speed_scale": 1.0,
+    "camera_intensity": 1.0
+  },
+  "composition": {
+    "landscape": {
+      "action_area": [0.03, 0.04, 0.97, 0.8],
+      "subtitle_area": [0.04, 0.83, 0.96, 0.97],
+      "character_height": 0.48
+    },
+    "portrait": {
+      "action_area": [0.04, 0.05, 0.96, 0.72],
+      "subtitle_area": [0.05, 0.76, 0.95, 0.94],
+      "character_height": 0.5
+    },
+    "square": {
+      "action_area": [0.04, 0.05, 0.96, 0.76],
+      "subtitle_area": [0.05, 0.8, 0.95, 0.95],
+      "character_height": 0.5
+    }
+  },
+  "subtitles": {
+    "font_size_ratio": 0.045,
+    "outline": 2.5,
+    "primary_color": "&H00F5F3EE",
+    "outline_color": "&H00050B10"
+  }
+}

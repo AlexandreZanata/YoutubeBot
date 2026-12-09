@@ -31,6 +31,12 @@ The two slots are 13 hours apart and the daily count stays two. Before 2026-11-2
 published at 05:00 and 17:00 America/Cuiaba (04:00/16:00 US Eastern), hours that miss both
 devotional peaks.
 
+**Shorts (owner decision 2026-12-09):** four Shorts per day at 08:00, 12:00, 17:00 and 21:00
+America/Cuiaba. Religion channels interleave formats: animated biblical-story Shorts rendered
+from the local procedural biblical-assets library (`illuminated_glass` sacred look, narration
+timed to the animation) alternate with static-image Shorts with burned-in subtitles. See
+[ZONOS narration](../ZONOS-NARRATION.md) and the procedural integration guide.
+
 ## Catalog snapshot
 
 Measured from the public Videos tab on 17/11/2026:

@@ -1,0 +1,130 @@
+{
+  "schema_version": "1.0",
+  "title": "The Water Grew Still",
+  "seed": 19,
+  "style": "sacred_engraving",
+  "duration": 45.2,
+  "narration": {
+    "segments": [
+      {
+        "id": "seg_001",
+        "start": 0.0,
+        "end": 10.4,
+        "text": "Evening settled over the lake. Jesus told the disciples they would cross to the other side, and they took him in the boat."
+      },
+      {
+        "id": "seg_002",
+        "start": 10.4,
+        "end": 21.3,
+        "text": "A fierce wind rose. Waves began filling the boat, but Jesus was asleep at the stern. They woke him because they were afraid they would drown."
+      },
+      {
+        "id": "seg_003",
+        "start": 21.3,
+        "end": 33.1,
+        "text": "Jesus spoke to the wind and the water. The wind stopped, and there was a great calm. He asked them why they were so afraid."
+      },
+      {
+        "id": "seg_004",
+        "start": 33.1,
+        "end": 45.2,
+        "text": "The disciples wondered who was with them, that even wind and sea obeyed him. Their question still echoes in the quiet that followed."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "shot_01",
+      "narration": {
+        "segments": [
+          "seg_001"
+        ]
+      },
+      "composition": {
+        "recipe": "boat_at_dusk"
+      },
+      "camera": {
+        "type": "slow_zoom_in",
+        "amount": 0.08,
+        "ease": "ease_in_out"
+      },
+      "transition": {
+        "type": "cut",
+        "duration": 0
+      }
+    },
+    {
+      "id": "shot_02",
+      "narration": {
+        "segments": [
+          "seg_002"
+        ]
+      },
+      "composition": {
+        "recipe": "storm_at_sea",
+        "slots": {
+          "crest": {
+            "strength": 0.93
+          },
+          "rain": {
+            "opacity": 0.5
+          }
+        }
+      },
+      "camera": {
+        "type": "pan_right",
+        "amount": 0.065,
+        "ease": "ease_in_out"
+      },
+      "transition": {
+        "type": "fade",
+        "duration": 1.05
+      }
+    },
+    {
+      "id": "shot_03",
+      "narration": {
+        "segments": [
+          "seg_003"
+        ]
+      },
+      "composition": {
+        "recipe": "still_water"
+      },
+      "camera": {
+        "type": "slow_zoom_in",
+        "amount": 0.08,
+        "ease": "ease_in_out"
+      },
+      "transition": {
+        "type": "fade",
+        "duration": 1.05
+      }
+    },
+    {
+      "id": "shot_04",
+      "narration": {
+        "segments": [
+          "seg_004"
+        ]
+      },
+      "composition": {
+        "recipe": "dawn_over_hills"
+      },
+      "camera": {
+        "type": "slow_zoom_in",
+        "amount": 0.08,
+        "ease": "ease_in_out"
+      },
+      "transition": {
+        "type": "fade",
+        "duration": 1.05
+      }
+    }
+  ],
+  "meta": {
+    "language": "en",
+    "director": "author",
+    "example": "demonstration timestamps"
+  }
+}

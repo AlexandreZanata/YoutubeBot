@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0",
+  "title": "Mary in the Garden",
+  "seed": 19,
+  "style": "paper_dawn",
+  "duration": 44.0,
+  "narration": {
+    "segments": [
+      {
+        "id": "seg_001",
+        "start": 0.0,
+        "end": 10.4,
+        "text": "Mary Magdalene went to the tomb early, while it was still dark. She saw that the stone had been moved and ran to tell the disciples."
+      },
+      {
+        "id": "seg_002",
+        "start": 10.4,
+        "end": 21.3,
+        "text": "After the disciples came and looked inside, they went home. Mary stayed near the tomb, weeping. She did not know where Jesus had been taken."
+      },
+      {
+        "id": "seg_003",
+        "start": 21.3,
+        "end": 33.1,
+        "text": "She turned and saw someone she thought was the gardener. When he spoke her name, she knew who stood before her."
+      },
+      {
+        "id": "seg_004",
+        "start": 33.1,
+        "end": 44.0,
+        "text": "Mary went to the disciples and told them she had seen the Lord. The garden held the quiet beginning of the news she carried out."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "shot_01",
+      "narration": {
+        "segments": [
+          "seg_001"
+        ]
+      },
+      "composition": {
+        "recipe": "garden_before_sun"
+      },
+      "camera": {
+        "type": "slow_zoom_in",
+        "amount": 0.08,
+        "ease": "ease_in_out"
+      },
+      "transition": {
+        "type": "cut",
+        "duration": 0
+      }
+    },
+    {
+      "id": "shot_02",
+      "narration": {
+        "segments": [
+          "seg_002"
+        ]
+      },
+      "composition": {
+        "recipe": "empty_tomb_morning"
+      },
+      "camera": {
+        "type": "slow_zoom_in",
+        "amount": 0.08,
+        "ease": "ease_in_out"
+      },
+      "transition": {
+        "type": "fade",
+        "duration": 1.05
+      }
+    },
+    {
+      "id": "shot_03",
+      "narration": {
+        "segments": [
+          "seg_003"
+        ]
+      },
+      "composition": {
+        "recipe": "garden_grief"
+      },
+      "camera": {
+        "type": "slow_zoom_in",
+        "amount": 0.08,
+        "ease": "ease_in_out"
+      },
+      "transition": {
+        "type": "dip",
+        "duration": 1.05
+      }
+    },
+    {
+      "id": "shot_04",
+      "narration": {
+        "segments": [
+          "seg_004"
+        ]
+      },
+      "composition": {
+        "recipe": "garden_recognition",
+        "layers": [
+          {
+            "component": "dust",
+            "x": 0.54,
+            "y": 0.7,
+            "scale": 0.42,
+            "parallax": 0.24,
+            "motion": "rise",
+            "strength": 0.23,
+            "opacity": 0.27
+          }
+        ]
+      },
+      "camera": {
+        "type": "slow_zoom_in",
+        "amount": 0.08,
+        "ease": "ease_in_out"
+      },
+      "transition": {
+        "type": "fade",
+        "duration": 1.05
+      }
+    }
+  ],
+  "meta": {
+    "language": "en",
+    "director": "author",
+    "example": "demonstration timestamps"
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "gilded_frame": {
+    "description": "Double gold folio rule with chamfered corners, bosses and an open field.",
+    "tags": {"en": "frame | gilt | manuscript | glass", "pt": "moldura | dourado | manuscrito | vitral"},
+    "bounds": [-0.67, 0, 0.67, 1.95],
+    "art": [
+      ["M -.657 .195 L -.657 1.748 Q -.526 1.779 -.483 1.932 L .48 1.932 Q .532 1.794 .658 1.748 L .659 .198 Q .525 .151 .482 .018 L -.482 .018 Q -.516 .156 -.657 .195 Z", null, "ink", 1.14, 0.85],
+      ["M -.647 .205 L -.647 1.742 Q -.522 1.781 -.475 1.915 L .474 1.915 Q .527 1.787 .648 1.746 L .648 .205 Q .525 .167 .475 .032 L -.474 .032 Q -.522 .167 -.647 .205 Z", null, "accent", 0.95, 0.93],
+      ["M -.615 .234 L -.615 1.719 Q -.492 1.754 -.45 1.866 L .448 1.866 Q .495 1.744 .615 1.714 L .615 .231 Q .503 .196 .451 .081 L -.451 .081 Q -.495 .195 -.615 .234 Z", null, "highlight", 0.37, 0.74],
+      ["M -.577 .313 L -.577 1.63 M .578 .314 L .578 1.631 M -.381 1.835 L .381 1.835 M -.381 .115 L .381 .115", null, "accent", 0.59, 0.78],
+      ["ellipse", -0.56, 1.76, 0.037, 0.043, "shade", "accent", 0.6, 1],
+      ["ellipse", 0.56, 1.76, 0.037, 0.043, "shade", "accent", 0.6, 1],
+      ["ellipse", -0.56, 0.194, 0.037, 0.043, "shade", "accent", 0.6, 1],
+      ["ellipse", 0.56, 0.194, 0.037, 0.043, "shade", "accent", 0.6, 1],
+      ["ellipse", 0, 1.916, 0.037, 0.043, "shade", "accent", 0.6, 1],
+      ["ellipse", 0, 0.032, 0.037, 0.043, "shade", "accent", 0.6, 1],
+      ["ellipse", -0.56, 1.76, 0.012, 0.016, "highlight", null, 1, 1],
+      ["ellipse", 0.56, 1.76, 0.012, 0.016, "highlight", null, 1, 1],
+      ["ellipse", -0.56, 0.194, 0.012, 0.016, "highlight", null, 1, 1],
+      ["ellipse", 0.56, 0.194, 0.012, 0.016, "highlight", null, 1, 1],
+      ["ellipse", 0, 1.916, 0.012, 0.016, "highlight", null, 1, 1],
+      ["ellipse", 0, 0.032, 0.012, 0.016, "highlight", null, 1, 1],
+      ["M -.648 1.04 L -.603 .968 L -.648 .892 L -.661 .968 Z M .648 1.04 L .608 .968 L .649 .894 L .666 .969 Z", "accent", "ink", 0.36, 0.84]
+    ]
+  },
+  "folio_corner": {
+    "description": "One illuminated folio corner with flowing vine and small gilded leaf tips.",
+    "tags": {"en": "corner | ornament | folio | manuscript", "pt": "cantoneira | ornamento | fólio | manuscrito"},
+    "bounds": [-0.344, 0, 0.344, 0.69],
+    "anchors": {"corner": [-0.332, 0.655]},
+    "art": [
+      ["M -.334 .019 L -.334 .654 L .322 .654 M -.301 .043 L -.301 .62 L .304 .62", null, "accent", 0.83, 0.91],
+      ["M -.282 .465 Q -.321 .568 -.244 .602 Q -.186 .631 -.164 .572 Q -.147 .526 -.19 .524 Q -.222 .521 -.21 .555 M -.287 .14 Q -.307 .242 -.251 .33 Q -.197 .421 -.064 .478 Q .085 .523 .197 .481 Q .234 .468 .239 .439 Q .242 .41 .214 .407 Q .179 .411 .183 .436", null, "accent", 0.65, 0.89],
+      ["M -.237 .343 C -.216 .439 -.253 .474 -.284 .492 Q -.236 .491 -.201 .46 Q -.178 .398 -.237 .343 Z M -.146 .433 Q -.117 .537 -.036 .574 Q -.079 .563 -.087 .523 Q -.067 .497 -.146 .433 Z M -.045 .482 Q .104 .461 .123 .387 Q .081 .403 .061 .421 Q .01 .407 -.045 .482 Z M .066 .496 Q .146 .583 .253 .586 Q .22 .562 .197 .565 Q .189 .511 .066 .496 Z M -.264 .25 Q -.219 .325 -.124 .315 Q -.133 .284 -.177 .278 Q -.212 .249 -.264 .25 Z", "shade", "accent", 0.45, 0.94],
+      ["ellipse", -0.302, 0.621, 0.022, 0.022, "highlight", "ink", 0.27, 1],
+      ["ellipse", -0.132, 0.437, 0.015, 0.014, "highlight", null, 1, 1],
+      ["ellipse", 0.071, 0.495, 0.014, 0.014, "highlight", null, 1, 1]
+    ]
+  },
+  "ornate_divider": {
+    "description": "Small ruled divider with a center lozenge and foliate finials.",
+    "tags": {"en": "divider | ornament | manuscript | gold", "pt": "divisor | ornamento | manuscrito | ouro"},
+    "bounds": [-0.85, 0, 0.85, 0.26],
+    "art": [
+      ["M -.843 .127 L -.092 .127 M .091 .127 L .843 .127 M -.749 .081 L -.359 .081 M .352 .081 L .753 .081", null, "accent", 0.71, 0.86],
+      ["M 0 .247 L .125 .129 L 0 .013 L -.124 .129 Z", "shade", "accent", 0.72, 1],
+      ["M 0 .199 L .074 .129 L 0 .059 L -.074 .129 Z", "accent", "highlight", 0.47, 1],
+      ["M -.096 .128 Q -.267 .228 -.515 .212 Q -.367 .171 -.299 .126 Q -.414 .078 -.513 .05 Q -.284 .033 -.096 .128 Z M .096 .128 Q .267 .228 .515 .212 Q .367 .171 .299 .126 Q .414 .078 .513 .05 Q .284 .033 .096 .128 Z", "shade", "accent", 0.44, 0.79],
+      ["ellipse", -0.828, 0.127, 0.02, 0.02, "highlight", null, 1, 1],
+      ["ellipse", 0.828, 0.127, 0.02, 0.02, "highlight", null, 1, 1]
+    ]
+  },
+  "illuminated_initial": {
+    "description": "Letter set in a ruled and ornamented initial block with a gold line border.",
+    "tags": {"en": "initial | letter | manuscript | typography", "pt": "capitular | letra | manuscrito | tipografia"},
+    "bounds": [-0.5, 0, 0.5, 1.06],
+    "label": true,
+    "art": [
+      ["M -.492 .008 L -.49 1.054 L .493 1.053 L .493 .008 Z", "ink", "accent", 0.66, 1],
+      ["M -.44 .057 L -.441 1.002 L .441 1.002 L .439 .057 Z", null, "accent", 0.55, 1],
+      ["M -.402 .112 Q -.356 .142 -.326 .194 M -.397 .912 Q -.328 .903 -.31 .846 M .403 .108 Q .344 .139 .328 .196 M .404 .909 Q .343 .887 .325 .858", null, "highlight", 0.53, 0.76],
+      ["M -.429 .112 Q -.358 .225 -.321 .123 Q -.371 .079 -.429 .112 Z M -.428 .92 Q -.374 .831 -.308 .908 Q -.353 .957 -.428 .92 Z M .429 .112 Q .358 .225 .321 .123 Q .371 .079 .429 .112 Z M .428 .92 Q .374 .831 .308 .908 Q .353 .957 .428 .92 Z", "accent", "paper", 0.29, 1],
+      ["grain", 0, 0.537, 0.323, 0.356, 132, 0.0036, "paper", 0.47],
+      ["text", 0, 0.285, "L", 0.55, "highlight"]
+    ]
+  },
+  "verse_box": {
+    "description": "Small gilt plaque for a biblical reference, with a blank band around the label.",
+    "tags": {"en": "verse | reference | scripture | plaque", "pt": "versículo | referência | escritura | placa"},
+    "bounds": [-0.95, 0, 0.95, 0.46],
+    "label": true,
+    "art": [
+      ["M -.85 .012 L -.947 .107 L -.947 .347 L -.851 .446 L .851 .446 L .947 .347 L .947 .107 L .85 .012 Z", "ink", "accent", 0.72, 1],
+      ["M -.832 .056 L -.894 .117 L -.894 .336 L -.832 .399 L .833 .399 L .894 .336 L .894 .117 L .832 .056 Z", null, "accent", 0.42, 0.78],
+      ["M -.885 .222 L -.797 .265 L -.748 .222 L -.797 .18 Z M .885 .222 L .797 .265 L .748 .222 L .797 .18 Z", "accent", null, 1, 0.87],
+      ["text", 0, 0.152, "John 8:12", 0.19, "highlight"]
+    ]
+  },
+  "caption_plate": {
+    "description": "Low inset plate with softened fill for caption legibility.",
+    "tags": {"en": "caption | text | safe area | contrast", "pt": "legenda | texto | área segura | contraste"},
+    "bounds": [-1.25, 0, 1.25, 0.47],
+    "art": [
+      ["M -1.248 .089 Q -1.248 .011 -1.143 .011 L 1.133 .011 Q 1.246 .011 1.246 .089 L 1.246 .386 Q 1.246 .462 1.133 .462 L -1.143 .462 Q -1.248 .462 -1.248 .386 Z", "ink", null, 1, 0.91],
+      ["M -1.078 .43 L 1.078 .43 M -1.078 .045 L 1.078 .045", null, "shade", 0.35, 0.56],
+      ["ellipse", -1.179, 0.24, 0.015, 0.015, "accent", null, 1, 0.66],
+      ["ellipse", 1.179, 0.24, 0.015, 0.015, "accent", null, 1, 0.66]
+    ]
+  },
+  "engraving_hatch": {
+    "description": "Cross-hatched elliptical tone with two distinct line angles for engraved shadows.",
+    "tags": {"en": "hatch | engraving | texture | shadow", "pt": "hachura | gravura | textura | sombra"},
+    "bounds": [-0.71, 0, 0.71, 1],
+    "art": [
+      ["hatch", 0, 0.49, 0.653, 0.441, 482, 0.046, 0.07, "ink", 0.22, 0.63],
+      ["hatch", -0.12, 0.458, 0.44, 0.37, 290, -0.046, 0.064, "ink_soft", 0.18, 0.57],
+      ["hatch", 0.164, 0.58, 0.43, 0.287, 280, 0.07, 0.038, "accent", 0.16, 0.42]
+    ]
+  },
+  "parchment_grain": {
+    "description": "Gentle dispersed paper fibers and fine flecks for the interior of a parchment field.",
+    "tags": {"en": "grain | parchment | texture | paper", "pt": "grão | pergaminho | textura | papel"},
+    "bounds": [-0.77, 0, 0.77, 1.08],
+    "art": [
+      ["grain", 0.0, 0.532, 0.758, 0.52, 390, 0.0048, "ink", 0.54],
+      ["grain", 0.018, 0.531, 0.752, 0.517, 231, 0.0037, "highlight", 0.58],
+      ["hatch", -0.012, 0.551, 0.637, 0.411, 122, 0.038, 0.009, "accent", 0.14, 0.48]
+    ]
+  },
+  "embers": {
+    "description": "Sparks and small cinders rising above a flame with distinct accent sizes.",
+    "tags": {"en": "embers | fire | sparks | particles", "pt": "brasas | fogo | faíscas | partículas"},
+    "bounds": [-0.56, 0, 0.56, 1.52],
+    "art": [
+      ["grain", 0, 0.675, 0.536, 0.62, 101, 0.012, "accent", 0.79],
+      ["grain", 0.024, 0.538, 0.398, 0.46, 63, 0.013, "highlight", 0.65],
+      ["M -.297 .41 Q -.326 .456 -.319 .51 M -.042 .77 L -.055 .814 M .212 1.061 L .196 1.122 M -.196 .69 L -.209 .748 M .163 .583 L .14 .62", null, "accent", 0.34, 0.74]
+    ]
+  },
+  "petals": {
+    "description": "Sparse torn petals or small leaf forms drifting across a garden frame.",
+    "tags": {"en": "petals | garden | drift | particles", "pt": "pétalas | jardim | deriva | partículas"},
+    "bounds": [-0.57, 0, 0.57, 1.15],
+    "art": [
+      ["M -0.390 0.234 Q -0.421 0.337 -0.492 0.342 Q -0.493 0.287 -0.462 0.258 Q -0.432 0.226 -0.390 0.234 Z", "shade", "ink_soft", 0.31, 0.83],
+      ["M -0.395 0.237 Q -0.419 0.277 -0.474 0.326", null, "highlight", 0.28, 0.79],
+      ["M -0.350 0.548 Q -0.325 0.634 -0.265 0.638 Q -0.264 0.592 -0.291 0.568 Q -0.315 0.541 -0.350 0.548 Z", "accent", "ink_soft", 0.31, 0.83],
+      ["M -0.347 0.551 Q -0.326 0.584 -0.280 0.625", null, "highlight", 0.28, 0.79],
+      ["M -0.156 0.383 Q -0.184 0.476 -0.249 0.481 Q -0.250 0.431 -0.221 0.405 Q -0.194 0.375 -0.156 0.383 Z", "shade", "ink_soft", 0.31, 0.83],
+      ["M -0.160 0.386 Q -0.183 0.422 -0.232 0.467", null, "highlight", 0.28, 0.79],
+      ["M -0.132 1.008 Q -0.099 1.119 -0.021 1.124 Q -0.020 1.065 -0.054 1.034 Q -0.086 0.998 -0.132 1.008 Z", "accent", "ink_soft", 0.31, 0.83],
+      ["M -0.127 1.011 Q -0.100 1.054 -0.041 1.107", null, "highlight", 0.28, 0.79],
+      ["M 0.078 0.609 Q 0.057 0.682 0.006 0.686 Q 0.006 0.647 0.028 0.626 Q 0.049 0.603 0.078 0.609 Z", "shade", "ink_soft", 0.31, 0.83],
+      ["M 0.075 0.611 Q 0.058 0.640 0.019 0.675", null, "highlight", 0.28, 0.79],
+      ["M 0.124 0.183 Q 0.158 0.297 0.237 0.302 Q 0.238 0.241 0.203 0.209 Q 0.170 0.173 0.124 0.183 Z", "accent", "ink_soft", 0.31, 0.83],
+      ["M 0.129 0.186 Q 0.156 0.230 0.217 0.285", null, "highlight", 0.28, 0.79],
+      ["M 0.359 0.865 Q 0.332 0.957 0.268 0.961 Q 0.267 0.912 0.295 0.886 Q 0.322 0.857 0.359 0.865 Z", "shade", "ink_soft", 0.31, 0.83],
+      ["M 0.355 0.867 Q 0.333 0.903 0.284 0.947", null, "highlight", 0.28, 0.79],
+      ["M 0.414 0.377 Q 0.437 0.454 0.490 0.457 Q 0.491 0.416 0.467 0.395 Q 0.445 0.370 0.414 0.377 Z", "accent", "ink_soft", 0.31, 0.83],
+      ["M 0.417 0.379 Q 0.435 0.409 0.476 0.445", null, "highlight", 0.28, 0.79],
+      ["M 0.526 0.676 Q 0.501 0.762 0.441 0.766 Q 0.440 0.720 0.467 0.696 Q 0.491 0.669 0.526 0.676 Z", "shade", "ink_soft", 0.31, 0.83],
+      ["M 0.523 0.679 Q 0.502 0.712 0.456 0.753", null, "highlight", 0.28, 0.79],
+      ["M 0.231 0.525 Q 0.251 0.592 0.297 0.595 Q 0.298 0.559 0.278 0.541 Q 0.258 0.519 0.231 0.525 Z", "accent", "ink_soft", 0.31, 0.83],
+      ["M 0.234 0.527 Q 0.250 0.553 0.285 0.585", null, "highlight", 0.28, 0.79],
+      ["M -0.472 0.749 Q -0.452 0.817 -0.405 0.821 Q -0.404 0.784 -0.425 0.765 Q -0.445 0.744 -0.472 0.749 Z", "shade", "ink_soft", 0.31, 0.83],
+      ["M -0.469 0.751 Q -0.453 0.778 -0.417 0.810", null, "highlight", 0.28, 0.79]
+    ]
+  },
+  "vignette": {
+    "description": "Soft stacked contour vignette for darkening the art near the edges.",
+    "tags": {"en": "vignette | focus | shadow | border", "pt": "vinheta | foco | sombra | margem"},
+    "bounds": [-0.72, 0, 0.72, 1.3],
+    "art": [
+      ["M -.718 .001 L .718 .001 L .718 1.3 L -.718 1.3 Z M -.646 .651 C -.646 .976 -.437 1.212 0 1.212 C .437 1.212 .646 .976 .646 .651 C .646 .326 .437 .088 0 .088 C -.437 .088 -.646 .326 -.646 .651 Z", "ink", null, 1, 0.34],
+      ["M -.654 .651 C -.654 .98 -.437 1.224 0 1.224 C .437 1.224 .654 .98 .654 .651 C .654 .322 .437 .078 0 .078 C -.437 .078 -.654 .322 -.654 .651 Z M -.571 .651 C -.571 .391 -.36 .146 0 .146 C .36 .146 .571 .391 .571 .651 C .571 .911 .36 1.152 0 1.152 C -.36 1.152 -.571 .911 -.571 .651 Z", "ink", null, 1, 0.12],
+      ["M -.582 .651 C -.582 .923 -.37 1.166 0 1.166 C .37 1.166 .582 .923 .582 .651 C .582 .379 .37 .132 0 .132 C -.37 .132 -.582 .379 -.582 .651 Z M -.51 .651 C -.51 .415 -.32 .203 0 .203 C .32 .203 .51 .415 .51 .651 C .51 .887 .32 1.099 0 1.099 C -.32 1.099 -.51 .887 -.51 .651 Z", "ink", null, 1, 0.066]
+    ]
+  },
+  "stippling": {
+    "description": "Rounded stipple field with denser overlapping dots on one side.",
+    "tags": {"en": "stipple | halftone | ink | texture", "pt": "pontilhado | retícula | tinta | textura"},
+    "bounds": [-0.66, 0, 0.66, 0.95],
+    "art": [
+      ["grain", 0.044, 0.468, 0.603, 0.457, 815, 0.0061, "ink", 0.7],
+      ["grain", 0.239, 0.378, 0.321, 0.307, 521, 0.0067, "ink_soft", 0.64],
+      ["grain", -0.142, 0.591, 0.35, 0.282, 327, 0.0052, "accent", 0.56]
+    ]
+  }
+}

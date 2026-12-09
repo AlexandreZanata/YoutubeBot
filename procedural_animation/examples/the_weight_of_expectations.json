@@ -1,0 +1,893 @@
+{
+ "schema_version": "1.0",
+ "title": "The Weight of Other People's Expectations",
+ "seed": 2026,
+ "style": "minimalist_ink",
+ "characters": {
+  "protagonist": {
+   "type": "stickman",
+   "name": "the walker",
+   "appearance": {
+    "body_scale": 1.0,
+    "head_scale": 1.0
+   }
+  }
+ },
+ "narration": {
+  "segments": [
+   {
+    "id": "seg_001",
+    "start": 0.0,
+    "end": 3.58,
+    "text": "He started the daylight, walking at his own pace."
+   },
+   {
+    "id": "seg_002",
+    "start": 4.08,
+    "end": 6.32,
+    "text": "Then someone handed him a stone."
+   },
+   {
+    "id": "seg_003",
+    "start": 6.82,
+    "end": 8.68,
+    "text": "Be successful, they said."
+   },
+   {
+    "id": "seg_004",
+    "start": 9.14,
+    "end": 10.52,
+    "text": "Another stone arrived."
+   },
+   {
+    "id": "seg_005",
+    "start": 11.04,
+    "end": 11.84,
+    "text": "Be responsible."
+   },
+   {
+    "id": "seg_006",
+    "start": 12.6,
+    "end": 13.6,
+    "text": "And another one."
+   },
+   {
+    "id": "seg_007",
+    "start": 14.02,
+    "end": 14.8,
+    "text": "Be perfect."
+   },
+   {
+    "id": "seg_008",
+    "start": 15.34,
+    "end": 18.18,
+    "text": "Each expectation looked small by itself."
+   },
+   {
+    "id": "seg_009",
+    "start": 18.8,
+    "end": 22.0,
+    "text": "Together, they were heavy enough to bend his back."
+   },
+   {
+    "id": "seg_010",
+    "start": 22.0,
+    "end": 24.04,
+    "text": "His steps grew shorter."
+   },
+   {
+    "id": "seg_011",
+    "start": 24.6,
+    "end": 26.26,
+    "text": "His eyes fell to the ground."
+   },
+   {
+    "id": "seg_012",
+    "start": 26.26,
+    "end": 31.36,
+    "text": "At last, he sat down, tired of carrying what was never his."
+   },
+   {
+    "id": "seg_013",
+    "start": 31.84,
+    "end": 35.04,
+    "text": "In that silence, he asked a quiet question."
+   },
+   {
+    "id": "seg_014",
+    "start": 35.56,
+    "end": 36.76,
+    "text": "Whose life is this?"
+   },
+   {
+    "id": "seg_015",
+    "start": 37.32,
+    "end": 41.76,
+    "text": "Slowly, he took one stone off his back and set it down."
+   },
+   {
+    "id": "seg_016",
+    "start": 42.28,
+    "end": 46.02,
+    "text": "Then he stood up, a little lighter, and walked on."
+   }
+  ]
+ },
+ "scenes": [
+  {
+   "id": "morning",
+   "narration": {
+    "segments": [
+     "seg_001"
+    ]
+   },
+   "environment": "empty_landscape",
+   "entities": [
+    {
+     "id": "hero",
+     "character": "protagonist",
+     "position": [
+      0.1,
+      0.78
+     ],
+     "emotion": "happy",
+     "facing": "right"
+    },
+    {
+     "id": "sun",
+     "asset": "heart",
+     "position": [
+      0.78,
+      0.18
+     ],
+     "params": {
+      "filled": false
+     },
+     "opacity": 0.0,
+     "layer": -2
+    }
+   ],
+   "actions": [
+    {
+     "target": "hero",
+     "type": "walk",
+     "to": [
+      0.85,
+      0.78
+     ],
+     "start": 0.2,
+     "duration": 3.2
+    },
+    {
+     "target": "sun",
+     "type": "draw_on",
+     "start": 0.4,
+     "duration": 2.4
+    }
+   ],
+   "camera": [
+    {
+     "type": "follow",
+     "target": "hero",
+     "strength": 0.9
+    },
+    {
+     "type": "slow_zoom_in",
+     "amount": 0.08
+    }
+   ],
+   "transition": {
+    "type": "cut",
+    "duration": 0
+   }
+  },
+  {
+   "id": "first_stone",
+   "narration": {
+    "segments": [
+     "seg_002",
+     "seg_003"
+    ]
+   },
+   "environment": "road",
+   "transition": {
+    "type": "fade",
+    "duration": 0.5
+   },
+   "entities": [
+    {
+     "id": "hero",
+     "character": "protagonist",
+     "from_previous": true
+    },
+    {
+     "id": "stone_1",
+     "asset": "stone",
+     "label": "successful",
+     "position": [
+      1.1,
+      -0.3
+     ]
+    }
+   ],
+   "actions": [
+    {
+     "target": "hero",
+     "type": "walk",
+     "to": [
+      1.15,
+      0.78
+     ],
+     "start": 0.0,
+     "duration": 4.4
+    },
+    {
+     "target": "hero",
+     "type": "receive",
+     "object": "stone_1",
+     "point": "back",
+     "start": 1.2,
+     "duration": 0.9
+    },
+    {
+     "target": "hero",
+     "type": "emotion",
+     "value": "worried",
+     "start": 2.3,
+     "duration": 0.8
+    }
+   ],
+   "camera": [
+    {
+     "type": "follow",
+     "target": "hero",
+     "strength": 0.9
+    },
+    {
+     "type": "zoom_in",
+     "amount": 0.16,
+     "start": 0.8,
+     "duration": 2.2
+    }
+   ]
+  },
+  {
+   "id": "second_stone",
+   "narration": {
+    "segments": [
+     "seg_004",
+     "seg_005"
+    ]
+   },
+   "environment": "road",
+   "transition": {
+    "type": "fade",
+    "duration": 0.5
+   },
+   "entities": [
+    {
+     "id": "hero",
+     "character": "protagonist",
+     "from_previous": true
+    },
+    {
+     "id": "stone_1",
+     "asset": "stone",
+     "label": "successful",
+     "from_previous": true
+    },
+    {
+     "id": "stone_2",
+     "asset": "stone",
+     "label": "responsible",
+     "position": [
+      1.35,
+      -0.3
+     ]
+    }
+   ],
+   "actions": [
+    {
+     "target": "hero",
+     "type": "walk",
+     "to": [
+      1.35,
+      0.78
+     ],
+     "start": 0.0,
+     "duration": 2.6
+    },
+    {
+     "target": "hero",
+     "type": "receive",
+     "object": "stone_2",
+     "point": "back",
+     "start": 0.7,
+     "duration": 0.9
+    }
+   ],
+   "camera": [
+    {
+     "type": "follow",
+     "target": "hero",
+     "strength": 0.9
+    },
+    {
+     "type": "zoom_in",
+     "amount": 0.18
+    }
+   ]
+  },
+  {
+   "id": "third_stone",
+   "narration": {
+    "segments": [
+     "seg_006",
+     "seg_007",
+     "seg_008"
+    ]
+   },
+   "environment": "road",
+   "transition": {
+    "type": "fade",
+    "duration": 0.5
+   },
+   "entities": [
+    {
+     "id": "hero",
+     "character": "protagonist",
+     "from_previous": true
+    },
+    {
+     "id": "stone_1",
+     "asset": "stone",
+     "label": "successful",
+     "from_previous": true
+    },
+    {
+     "id": "stone_2",
+     "asset": "stone",
+     "label": "responsible",
+     "from_previous": true
+    },
+    {
+     "id": "stone_3",
+     "asset": "stone",
+     "label": "perfect",
+     "position": [
+      1.6,
+      -0.3
+     ]
+    }
+   ],
+   "actions": [
+    {
+     "target": "hero",
+     "type": "walk",
+     "to": [
+      1.65,
+      0.78
+     ],
+     "start": 0.0,
+     "duration": 5.2
+    },
+    {
+     "target": "hero",
+     "type": "receive",
+     "object": "stone_3",
+     "point": "back",
+     "start": 1.4,
+     "duration": 0.9
+    },
+    {
+     "target": "hero",
+     "type": "emotion",
+     "value": "sad",
+     "start": 2.6,
+     "duration": 1.0
+    }
+   ],
+   "camera": [
+    {
+     "type": "follow",
+     "target": "hero",
+     "strength": 0.9
+    },
+    {
+     "type": "slow_zoom_out",
+     "amount": 0.1
+    }
+   ]
+  },
+  {
+   "id": "the_weight",
+   "narration": {
+    "segments": [
+     "seg_009"
+    ]
+   },
+   "environment": "forest",
+   "transition": {
+    "type": "dip",
+    "duration": 0.6
+   },
+   "entities": [
+    {
+     "id": "hero",
+     "character": "protagonist",
+     "from_previous": true
+    },
+    {
+     "id": "stone_1",
+     "asset": "stone",
+     "label": "successful",
+     "from_previous": true
+    },
+    {
+     "id": "stone_2",
+     "asset": "stone",
+     "label": "responsible",
+     "from_previous": true
+    },
+    {
+     "id": "stone_3",
+     "asset": "stone",
+     "label": "perfect",
+     "from_previous": true
+    }
+   ],
+   "actions": [
+    {
+     "target": "hero",
+     "type": "walk",
+     "to": [
+      1.75,
+      0.78
+     ],
+     "start": 0.0,
+     "duration": 3.0
+    },
+    {
+     "target": "hero",
+     "type": "emotion",
+     "value": "tired",
+     "start": 0.6,
+     "duration": 1.2
+    }
+   ],
+   "camera": [
+    {
+     "type": "follow",
+     "target": "hero",
+     "strength": 0.9
+    },
+    {
+     "type": "focus",
+     "target": "hero",
+     "amount": 0.35,
+     "start": 0.4,
+     "duration": 2.4
+    }
+   ]
+  },
+  {
+   "id": "shorter_steps",
+   "narration": {
+    "segments": [
+     "seg_010",
+     "seg_011"
+    ]
+   },
+   "environment": "forest",
+   "transition": {
+    "type": "fade",
+    "duration": 0.5
+   },
+   "entities": [
+    {
+     "id": "hero",
+     "character": "protagonist",
+     "from_previous": true
+    },
+    {
+     "id": "stone_1",
+     "asset": "stone",
+     "label": "successful",
+     "from_previous": true
+    },
+    {
+     "id": "stone_2",
+     "asset": "stone",
+     "label": "responsible",
+     "from_previous": true
+    },
+    {
+     "id": "stone_3",
+     "asset": "stone",
+     "label": "perfect",
+     "from_previous": true
+    }
+   ],
+   "actions": [
+    {
+     "target": "hero",
+     "type": "look_down",
+     "start": 2.3,
+     "duration": 1.5,
+     "hold": true
+    },
+    {
+     "target": "hero",
+     "type": "walk",
+     "to": [
+      1.9,
+      0.78
+     ],
+     "start": 0.0,
+     "duration": 4.2
+    }
+   ],
+   "camera": [
+    {
+     "type": "follow",
+     "target": "hero",
+     "strength": 0.9
+    },
+    {
+     "type": "slow_zoom_in",
+     "amount": 0.14
+    }
+   ]
+  },
+  {
+   "id": "rest",
+   "narration": {
+    "segments": [
+     "seg_012"
+    ]
+   },
+   "environment": "mountains",
+   "transition": {
+    "type": "wipe_right",
+    "duration": 0.7
+   },
+   "entities": [
+    {
+     "id": "hero",
+     "character": "protagonist",
+     "from_previous": true
+    },
+    {
+     "id": "stone_1",
+     "asset": "stone",
+     "label": "successful",
+     "from_previous": true
+    },
+    {
+     "id": "stone_2",
+     "asset": "stone",
+     "label": "responsible",
+     "from_previous": true
+    },
+    {
+     "id": "stone_3",
+     "asset": "stone",
+     "label": "perfect",
+     "from_previous": true
+    },
+    {
+     "id": "bench",
+     "asset": "bench",
+     "position": [
+      2.12,
+      0.78
+     ],
+     "layer": -1
+    }
+   ],
+   "actions": [
+    {
+     "target": "hero",
+     "type": "walk",
+     "to": [
+      2.1,
+      0.78
+     ],
+     "start": 0.0,
+     "duration": 2.2
+    },
+    {
+     "target": "hero",
+     "type": "sit",
+     "on": "bench",
+     "start": 2.4,
+     "duration": 1.6
+    },
+    {
+     "target": "hero",
+     "type": "emotion",
+     "value": "tired",
+     "start": 2.4,
+     "duration": 1.0
+    }
+   ],
+   "camera": [
+    {
+     "type": "follow",
+     "target": "hero",
+     "strength": 0.9
+    },
+    {
+     "type": "slow_zoom_in",
+     "amount": 0.2
+    }
+   ]
+  },
+  {
+   "id": "question",
+   "narration": {
+    "segments": [
+     "seg_013"
+    ]
+   },
+   "environment": "mountains",
+   "transition": {
+    "type": "fade",
+    "duration": 0.6
+   },
+   "entities": [
+    {
+     "id": "hero",
+     "character": "protagonist",
+     "from_previous": true
+    },
+    {
+     "id": "stone_1",
+     "asset": "stone",
+     "label": "successful",
+     "from_previous": true
+    },
+    {
+     "id": "stone_2",
+     "asset": "stone",
+     "label": "responsible",
+     "from_previous": true
+    },
+    {
+     "id": "stone_3",
+     "asset": "stone",
+     "label": "perfect",
+     "from_previous": true
+    },
+    {
+     "id": "bench",
+     "asset": "bench",
+     "position": [
+      2.12,
+      0.78
+     ],
+     "layer": -1
+    },
+    {
+     "id": "idea",
+     "asset": "lamp",
+     "position": [
+      2.5,
+      0.78
+     ],
+     "opacity": 0.0
+    }
+   ],
+   "actions": [
+    {
+     "target": "idea",
+     "type": "appear",
+     "start": 0.8,
+     "duration": 1.0
+    },
+    {
+     "target": "hero",
+     "type": "look_up",
+     "start": 0.5,
+     "duration": 2.2
+    },
+    {
+     "target": "hero",
+     "type": "emotion",
+     "value": "worried",
+     "start": 0.6,
+     "duration": 0.9
+    }
+   ],
+   "camera": [
+    {
+     "type": "follow",
+     "target": "hero",
+     "strength": 0.9
+    },
+    {
+     "type": "pan_right",
+     "amount": 0.12
+    }
+   ]
+  },
+  {
+   "id": "letting_go",
+   "narration": {
+    "segments": [
+     "seg_014",
+     "seg_015"
+    ]
+   },
+   "environment": "empty_landscape",
+   "transition": {
+    "type": "dip",
+    "duration": 0.6
+   },
+   "entities": [
+    {
+     "id": "hero",
+     "character": "protagonist",
+     "from_previous": true
+    },
+    {
+     "id": "stone_1",
+     "asset": "stone",
+     "label": "successful",
+     "from_previous": true
+    },
+    {
+     "id": "stone_2",
+     "asset": "stone",
+     "label": "responsible",
+     "from_previous": true
+    },
+    {
+     "id": "stone_3",
+     "asset": "stone",
+     "label": "perfect",
+     "from_previous": true
+    },
+    {
+     "id": "bench",
+     "asset": "bench",
+     "position": [
+      2.12,
+      0.78
+     ],
+     "layer": -1
+    }
+   ],
+   "actions": [
+    {
+     "target": "hero",
+     "type": "put_down",
+     "object": "stone_3",
+     "to": [
+      1.95,
+      0.8
+     ],
+     "start": 3.0,
+     "duration": 1.1
+    },
+    {
+     "target": "hero",
+     "type": "emotion",
+     "value": "relieved",
+     "start": 3.6,
+     "duration": 1.2
+    },
+    {
+     "target": "hero",
+     "type": "look_forward",
+     "start": 3.4,
+     "duration": 0.6
+    }
+   ],
+   "camera": [
+    {
+     "type": "follow",
+     "target": "hero",
+     "strength": 0.9
+    },
+    {
+     "type": "zoom_out",
+     "amount": 0.12,
+     "start": 2.4,
+     "duration": 2.0
+    }
+   ]
+  },
+  {
+   "id": "walks_on",
+   "narration": {
+    "segments": [
+     "seg_016"
+    ]
+   },
+   "environment": "empty_landscape",
+   "transition": {
+    "type": "fade",
+    "duration": 0.6
+   },
+   "entities": [
+    {
+     "id": "hero",
+     "character": "protagonist",
+     "from_previous": true
+    },
+    {
+     "id": "stone_1",
+     "asset": "stone",
+     "label": "successful",
+     "from_previous": true
+    },
+    {
+     "id": "stone_2",
+     "asset": "stone",
+     "label": "responsible",
+     "from_previous": true
+    },
+    {
+     "id": "stone_3",
+     "asset": "stone",
+     "label": "perfect",
+     "position": [
+      1.95,
+      0.8
+     ]
+    },
+    {
+     "id": "bench",
+     "asset": "bench",
+     "position": [
+      2.12,
+      0.78
+     ],
+     "layer": -1
+    }
+   ],
+   "actions": [
+    {
+     "target": "hero",
+     "type": "stand",
+     "start": 0.0,
+     "duration": 1.2
+    },
+    {
+     "target": "hero",
+     "type": "emotion",
+     "value": "happy",
+     "start": 0.8,
+     "duration": 1.0
+    },
+    {
+     "target": "hero",
+     "type": "walk",
+     "to": [
+      2.75,
+      0.78
+     ],
+     "start": 1.4,
+     "duration": 2.4
+    }
+   ],
+   "camera": [
+    {
+     "type": "follow",
+     "target": "hero",
+     "strength": 0.9
+    },
+    {
+     "type": "slow_zoom_out",
+     "amount": 0.1
+    }
+   ]
+  }
+ ],
+ "meta": {
+  "language": "en",
+  "director": "hand-authored (as an AI director would emit it)",
+  "channel": "vocal-pages"
+ }
+}

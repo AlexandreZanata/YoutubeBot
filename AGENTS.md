@@ -64,7 +64,8 @@ English in code, comments, documentation and commits; user-facing UI may use Por
   Thumbnails are painterly cinematic scenes with no text, and the thumbnail is the still video
   background. See [its channel profile](docs/channels/midnight-tales.md).
 - the word of reflection is English-only biblical stories at 08:00 and 21:00 daily, 14 to 16
-  minutes, full-bleed cinematic thumbnails with a two or three word white title. It shares the
+  minutes, full-bleed cinematic thumbnails with a two or three word white title; its Shorts run
+  four per day at 08:00, 12:00, 17:00 and 21:00 America/Cuiaba (owner decision 2026-12-09). It shares the
   Google account with Vocal Pages. See
   [its channel profile](docs/channels/the-word-of-reflection.md).
 - zanata is English-only book summaries at 10:00 daily, 50 to 55 minutes, with the yellow
@@ -272,17 +273,21 @@ tabs, which the long-text refusal does not affect.
 ## Shorts
 
 Handcrafted Fallem Prince Shorts follow the [Silver Scratchboard guide](docs/channels/fallem-prince-silver-scratchboard.md).
-Use story-specific assets and animation, the approved English Gemini narration, and a caption-free composition.
+Use story-specific assets and animation, the approved English narration (local ZONOS3-Mini since 2026-12-09), and a caption-free composition.
 Schedule reviewed masters with the channel's standard Shorts slot and Related video field.
 
 Every channel now publishes Vertical Shorts through the `faith-shorts` protocol: 1080x1920,
 35 to 55 seconds, one generated image per Short as its background, burned-in subtitles and no
 custom thumbnail. Every Short must have its own image tied to its story; never reuse a scene from
-another Short, and a near-duplicate background is replaced once. Each Short also links to a
+another Short, and a near-duplicate background is replaced once. The religion channels
+(the word of reflection, Whispers From Heaven, Story & Prayer) **interleave** formats
+(owner decision 2026-12-09): animated biblical-story Shorts rendered locally from the
+procedural biblical-assets library (sacred looks; never a generic stock image) alternate
+with static-image Shorts with burned-in subtitles. Each Short also links to a
 different, already-published long video of the same channel in Studio's Related video field
 (never another Short and never an unpublished draft). Each channel keeps its own art
 style, topic queue and slot hours: Zaflas
-09:00/18:00, reflection 08:00/20:00, Whispers 09:00/21:00, zanata 09:00, Fallem Prince 21:00,
+09:00/18:00, reflection four per day at 08:00/12:00/17:00/21:00, Whispers 09:00/21:00, zanata 09:00, Fallem Prince 21:00,
 Infinite Random Worlds 09:00, Vocal Pages 21:00, Midnight Tales one every two days at 09:00,
 Sepia Atlas 21:00, Bathylora 21:00 and Story & Prayer 12:00 (cut from its long videos,
 never auto-distributed).
