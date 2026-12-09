@@ -83,6 +83,10 @@ class AccountStore:
             or not isinstance(data.get("bindings"), dict)
         ):
             raise ValueError("unsupported account registry")
+        # The 2026-12-09 slug rename: a binding saved as nine-dollar-popcorn is Story & Prayer.
+        legacy_binding = data["bindings"].pop("nine-dollar-popcorn", None)
+        if legacy_binding is not None and "story-and-prayer" not in data["bindings"]:
+            data["bindings"]["story-and-prayer"] = legacy_binding
         return data
 
     @contextlib.contextmanager
