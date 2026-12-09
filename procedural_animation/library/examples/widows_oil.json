@@ -1,0 +1,133 @@
+{
+  "schema_version": "1.0",
+  "title": "A Widow and Her Jars",
+  "seed": 19,
+  "style": "illuminated_glass",
+  "duration": 44.0,
+  "narration": {
+    "segments": [
+      {
+        "id": "seg_001",
+        "start": 0.0,
+        "end": 10.4,
+        "text": "A widow came to Elisha because a creditor was coming to take her two sons. In the house, she had almost nothing but a little oil."
+      },
+      {
+        "id": "seg_002",
+        "start": 10.4,
+        "end": 21.3,
+        "text": "He told her to borrow empty vessels from her neighbors. She brought them into the house and shut the door behind her and her sons."
+      },
+      {
+        "id": "seg_003",
+        "start": 21.3,
+        "end": 33.1,
+        "text": "Her sons passed her the jars. She poured until the last vessel was full. When she asked for another, there was none, and the oil stopped."
+      },
+      {
+        "id": "seg_004",
+        "start": 33.1,
+        "end": 44.0,
+        "text": "Elisha told her to sell the oil and pay the debt. What remained would support her household. The story begins with the one thing she still had."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "shot_01",
+      "narration": {
+        "segments": [
+          "seg_001"
+        ]
+      },
+      "composition": {
+        "recipe": "widow_at_home"
+      },
+      "camera": {
+        "type": "slow_zoom_in",
+        "amount": 0.08,
+        "ease": "ease_in_out"
+      },
+      "transition": {
+        "type": "cut",
+        "duration": 0
+      }
+    },
+    {
+      "id": "shot_02",
+      "narration": {
+        "segments": [
+          "seg_002"
+        ]
+      },
+      "composition": {
+        "recipe": "widow_gathers_jars",
+        "slots": {
+          "jar_center": {
+            "params": {
+              "variant": 10
+            }
+          }
+        }
+      },
+      "camera": {
+        "type": "slow_zoom_in",
+        "amount": 0.08,
+        "ease": "ease_in_out"
+      },
+      "transition": {
+        "type": "fade",
+        "duration": 1.05
+      }
+    },
+    {
+      "id": "shot_03",
+      "narration": {
+        "segments": [
+          "seg_003"
+        ]
+      },
+      "composition": {
+        "recipe": "widow_pours_oil",
+        "focus": [
+          0.47,
+          0.45
+        ]
+      },
+      "camera": {
+        "type": "slow_zoom_in",
+        "amount": 0.08,
+        "ease": "ease_in_out"
+      },
+      "transition": {
+        "type": "dip",
+        "duration": 1.05
+      }
+    },
+    {
+      "id": "shot_04",
+      "narration": {
+        "segments": [
+          "seg_004"
+        ]
+      },
+      "composition": {
+        "recipe": "widow_full_jars"
+      },
+      "camera": {
+        "type": "slow_zoom_in",
+        "amount": 0.08,
+        "ease": "ease_in_out"
+      },
+      "transition": {
+        "type": "fade",
+        "duration": 1.05
+      }
+    }
+  ],
+  "meta": {
+    "language": "en",
+    "director": "author",
+    "example": "demonstration timestamps"
+  }
+}

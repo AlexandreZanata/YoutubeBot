@@ -85,6 +85,7 @@ def command_distribute_shorts(args) -> None:
         visual_mode=getattr(args, "visual_mode", None),
         video_provider=getattr(args, "video_provider", None),
         video_model=getattr(args, "video_model", None),
+        animation_style=getattr(args, "animation_style", None),
         skip_comment_replies=args.skip_comment_replies,
     )
     print("[ytbot] shorts distribution finished")
@@ -104,6 +105,8 @@ def command_faith_shorts(args) -> None:
         args.start_index,
         getattr(args, "engine", "chatgpt"),
         visual_mode=getattr(args, "visual_mode", None),
+        animation_style=getattr(args, "animation_style", None),
+        allow_illustrative=bool(getattr(args, "allow_illustrative", False)),
         video_provider=getattr(args, "video_provider", None),
         video_model=getattr(args, "video_model", None),
         max_credits=getattr(args, "max_credits", None),
@@ -123,6 +126,11 @@ def command_cleanup(args) -> None:
 
 
 def command_shorts(args) -> None:
+    if getattr(args, "visual_mode", None) == "procedural" and args.channel != "zaflas":
+        from .faith_shorts import CHANNELS as faith_channels
+        if args.channel in faith_channels:
+            # Non-Zaflas channels have their own Shorts queue in `faith-shorts`; the procedural mode follows it.
+            return command_faith_shorts(args)
     from . import cleanup
     from .shorts import run_shorts
     if not getattr(args, "dry_run", False):
@@ -137,6 +145,7 @@ def command_shorts(args) -> None:
         args.start_index,
         args.skip_slots,
         visual_mode=getattr(args, "visual_mode", None),
+        animation_style=getattr(args, "animation_style", None),
         video_provider=getattr(args, "video_provider", None),
         video_model=getattr(args, "video_model", None),
         max_credits=getattr(args, "max_credits", None),
@@ -398,7 +407,8 @@ def build_parser() -> argparse.ArgumentParser:
                         help="skip this many topics in the shorts queue")
     shorts.add_argument("--skip-slots", type=int, default=0,
                         help="skip this many leading schedule slots")
-    shorts.add_argument("--visual-mode", choices=("static", "ai-video"), default=None)
+    shorts.add_argument("--visual-mode", choices=("static", "ai-video", "procedural"), default=None)
+    shorts.add_argument("--animation-style", choices=("minimalist_ink", "dark_ink", "illuminated_glass", "sacred_engraving", "paper_dawn"), default=None)
     shorts.add_argument("--video-provider", choices=("google-flow", "gemini-api", "manual-import"), default=None)
     shorts.add_argument("--video-model", choices=("veo-2-fast", "veo-3-fast", "veo-2-quality", "veo-3-quality"), default=None)
     shorts.add_argument("--max-credits", type=float, default=None)
@@ -413,7 +423,8 @@ def build_parser() -> argparse.ArgumentParser:
     distribute_shorts.add_argument("--dry-run", action="store_true")
     distribute_shorts.add_argument("--skip-comment-replies", action="store_true",
                                    help="start production without processing Studio comments")
-    distribute_shorts.add_argument("--visual-mode", choices=("static", "ai-video"), default=None)
+    distribute_shorts.add_argument("--visual-mode", choices=("static", "ai-video", "procedural"), default=None)
+    distribute_shorts.add_argument("--animation-style", choices=("minimalist_ink", "dark_ink", "illuminated_glass", "sacred_engraving", "paper_dawn"), default=None)
     distribute_shorts.add_argument("--video-provider", choices=("google-flow", "gemini-api", "manual-import"), default=None)
     distribute_shorts.add_argument("--video-model", choices=("veo-2-fast", "veo-3-fast", "veo-2-quality", "veo-3-quality"), default=None)
     distribute_shorts.set_defaults(func=command_distribute_shorts)
@@ -429,7 +440,10 @@ def build_parser() -> argparse.ArgumentParser:
                        help="skip this many topics in the channel queue")
     faith.add_argument("--engine", choices=("chatgpt", "gemini"), default="chatgpt",
                        help="generation engine for script, background and narration")
-    faith.add_argument("--visual-mode", choices=("static", "ai-video"), default=None)
+    faith.add_argument("--visual-mode", choices=("static", "ai-video", "procedural"), default=None)
+    faith.add_argument("--animation-style", choices=("minimalist_ink", "dark_ink", "illuminated_glass", "sacred_engraving", "paper_dawn"), default=None)
+    faith.add_argument("--allow-illustrative", action="store_true",
+                       help="documentary channels only: label procedural drawings as illustrative")
     faith.add_argument("--video-provider", choices=("google-flow", "gemini-api", "manual-import"), default=None)
     faith.add_argument("--video-model", choices=("veo-2-fast", "veo-3-fast", "veo-2-quality", "veo-3-quality"), default=None)
     faith.add_argument("--max-credits", type=float, default=None)

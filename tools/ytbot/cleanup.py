@@ -48,6 +48,14 @@ def prune_run(run_dir: Path, dry_run: bool = False) -> tuple[int, int]:
         files += 1
         if not dry_run:
             path.unlink(missing_ok=True)
+    # Procedural-assembled Shorts keep their storyboard/records; only the render cache goes.
+    for path in (run_dir / "procedural" / "chunks").glob("*"):
+        if not path.is_file():
+            continue
+        freed += path.stat().st_size
+        files += 1
+        if not dry_run:
+            path.unlink(missing_ok=True)
     return files, freed
 
 

@@ -26,6 +26,8 @@ def generate_ass_content(
     alignment: int = 2,
     outline_width: float = 2,
     margin_horizontal: int = 20,
+    margin_vertical: int = 40,
+    margin_right: int | None = None,
 ) -> str:
     """Build ASS subtitle file content from segment timestamps."""
     header = (
@@ -39,7 +41,7 @@ def generate_ass_content(
         "BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
         f"Style: Default,{font_name},{font_size},{primary_color},&H000000FF,{outline_color},"
         f"&H80000000,1,0,0,0,100,100,0,0,1,{outline_width},1,{alignment},"
-        f"{margin_horizontal},{margin_horizontal},40,1\n\n"
+        f"{margin_horizontal},{margin_horizontal if margin_right is None else margin_right},{margin_vertical},1\n\n"
         "[Events]\n"
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
     )

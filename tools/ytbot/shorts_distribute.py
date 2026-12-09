@@ -91,12 +91,15 @@ def command_for(
     visual_mode: str | None = None,
     video_provider: str | None = None,
     video_model: str | None = None,
+    animation_style: str | None = None,
 ) -> list[str]:
     spec = SHORTS_CHANNELS[slug]
     command = [sys.executable, "-m", "tools.ytbot", spec["command"], "--channel", slug,
                "--count", str(amount)]
     if spec["command"] == "faith-shorts":
         command += ["--engine", "gemini"]
+    if animation_style:
+        command += ["--animation-style", animation_style]
     if visual_mode:
         command.extend(["--visual-mode", visual_mode])
     if video_provider:
@@ -113,6 +116,7 @@ def run_distribution(
     visual_mode: str | None = None,
     video_provider: str | None = None,
     video_model: str | None = None,
+    animation_style: str | None = None,
     skip_comment_replies: bool = False,
 ) -> list:
     plan = plan_distribution(count)
@@ -143,6 +147,7 @@ def run_distribution(
                 visual_mode=effective_mode,
                 video_provider=video_provider,
                 video_model=video_model,
+                animation_style=animation_style,
             ),
             cwd=config.ROOT,
         )

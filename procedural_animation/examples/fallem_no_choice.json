@@ -1,0 +1,1358 @@
+{
+  "schema_version": "1.0",
+  "title": "The Comfort of Believing You Have No Choice",
+  "seed": 2711,
+  "style": "dark_ink",
+  "duration": 45.73,
+  "characters": {
+    "protagonist": {
+      "type": "stickman",
+      "name": "the believer",
+      "appearance": {
+        "body_scale": 0.95,
+        "head_scale": 1.0
+      }
+    }
+  },
+  "narration": {
+    "segments": [
+      {
+        "id": "seg_001",
+        "start": 0.0,
+        "end": 4.6,
+        "text": "A man stood before an open door, unsure of his feet, while the quiet room seemed to hold its breath."
+      },
+      {
+        "id": "seg_002",
+        "start": 5.16,
+        "end": 7.44,
+        "text": "Beyond it, the world offered no instructions."
+      },
+      {
+        "id": "seg_003",
+        "start": 8.32,
+        "end": 10.82,
+        "text": "He waited for a sign, a command, a reason."
+      },
+      {
+        "id": "seg_004",
+        "start": 11.66,
+        "end": 12.3,
+        "text": "None arrived."
+      },
+      {
+        "id": "seg_005",
+        "start": 12.98,
+        "end": 14.12,
+        "text": "Only the clock kept moving."
+      },
+      {
+        "id": "seg_006",
+        "start": 14.64,
+        "end": 16.16,
+        "text": "So he returned to the familiar chair."
+      },
+      {
+        "id": "seg_007",
+        "start": 16.72,
+        "end": 21.92,
+        "text": "There, fear slowly learned to sound like wisdom, and certainty became the easiest way to rest."
+      },
+      {
+        "id": "seg_008",
+        "start": 22.5,
+        "end": 24.44,
+        "text": "He told himself the door was never a choice."
+      },
+      {
+        "id": "seg_009",
+        "start": 24.44,
+        "end": 26.58,
+        "text": "He told himself that staying was fate."
+      },
+      {
+        "id": "seg_010",
+        "start": 27.28,
+        "end": 30.08,
+        "text": "The door closed, and the room became his whole world."
+      },
+      {
+        "id": "seg_011",
+        "start": 30.92,
+        "end": 32.84,
+        "text": "In the silence, he heard the clock again."
+      },
+      {
+        "id": "seg_012",
+        "start": 33.26,
+        "end": 34.62,
+        "text": "It had never asked him to stay."
+      },
+      {
+        "id": "seg_013",
+        "start": 35.04,
+        "end": 36.82,
+        "text": "It had only marked the passing of time."
+      },
+      {
+        "id": "seg_014",
+        "start": 37.7,
+        "end": 40.3,
+        "text": "Nothing outside the room had ever been waiting for his permission."
+      },
+      {
+        "id": "seg_015",
+        "start": 41.14,
+        "end": 42.3,
+        "text": "He looked at the closed door."
+      },
+      {
+        "id": "seg_016",
+        "start": 43.14,
+        "end": 45.4,
+        "text": "Then he stood and took one step forward."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "the_open_door",
+      "narration": {
+        "segments": [
+          "seg_001"
+        ]
+      },
+      "environment": {
+        "asset": "room",
+        "params": {
+          "horizon": 0.68
+        }
+      },
+      "transition": {
+        "type": "cut",
+        "duration": 0
+      },
+      "entities": [
+        {
+          "id": "hero",
+          "character": "protagonist",
+          "position": [
+            0.25,
+            0.76
+          ],
+          "facing": "right",
+          "emotion": "worried",
+          "layer": 2
+        },
+        {
+          "id": "chair",
+          "asset": "chair",
+          "position": [
+            0.13,
+            0.76
+          ],
+          "facing": "right",
+          "params": {
+            "size": 0.85
+          },
+          "layer": -1
+        },
+        {
+          "id": "clock",
+          "asset": "clock",
+          "position": [
+            0.58,
+            0.76
+          ],
+          "params": {
+            "size": 0.75,
+            "time": 10.1,
+            "elevation": 0.72
+          },
+          "layer": -3
+        },
+        {
+          "id": "lamp",
+          "asset": "lamp",
+          "position": [
+            0.58,
+            0.76
+          ],
+          "params": {
+            "size": 0.65,
+            "lit": true
+          },
+          "layer": 0
+        },
+        {
+          "id": "door",
+          "asset": "door",
+          "position": [
+            0.8,
+            0.76
+          ],
+          "params": {
+            "size": 0.85,
+            "open": 0.8
+          },
+          "layer": -2
+        }
+      ],
+      "actions": [
+        {
+          "target": "hero",
+          "type": "hesitate",
+          "start": 1.0,
+          "duration": 1.6
+        },
+        {
+          "target": "hero",
+          "type": "emotion",
+          "value": "worried",
+          "start": 1.8,
+          "duration": 0.7
+        }
+      ],
+      "camera": [
+        {
+          "type": "frame",
+          "targets": [
+            "hero",
+            "door"
+          ],
+          "amount": 0.12
+        }
+      ],
+      "camera_start": "reset"
+    },
+    {
+      "id": "no_instructions",
+      "narration": {
+        "segments": [
+          "seg_002"
+        ]
+      },
+      "environment": {
+        "asset": "room",
+        "params": {
+          "horizon": 0.68
+        }
+      },
+      "transition": {
+        "type": "fade",
+        "duration": 0.35
+      },
+      "entities": [
+        {
+          "id": "hero",
+          "character": "protagonist",
+          "from_previous": true,
+          "layer": 2
+        },
+        {
+          "id": "chair",
+          "asset": "chair",
+          "from_previous": true,
+          "facing": "right",
+          "params": {
+            "size": 0.85
+          },
+          "layer": -1
+        },
+        {
+          "id": "clock",
+          "asset": "clock",
+          "from_previous": true,
+          "params": {
+            "size": 0.75,
+            "time": 10.1,
+            "elevation": 0.72
+          },
+          "layer": -3
+        },
+        {
+          "id": "lamp",
+          "asset": "lamp",
+          "from_previous": true,
+          "params": {
+            "size": 0.65,
+            "lit": true
+          },
+          "layer": 0
+        },
+        {
+          "id": "door",
+          "asset": "door",
+          "from_previous": true,
+          "params": {
+            "size": 0.85,
+            "open": 0.8
+          },
+          "layer": -2
+        }
+      ],
+      "actions": [
+        {
+          "target": "hero",
+          "type": "look_forward",
+          "start": 0.2,
+          "duration": 0.5
+        },
+        {
+          "target": "hero",
+          "type": "point",
+          "at": "door",
+          "start": 0.7,
+          "duration": 1.4
+        },
+        {
+          "target": "hero",
+          "type": "emotion",
+          "value": "surprised",
+          "start": 1.0,
+          "duration": 0.8
+        }
+      ],
+      "camera": [
+        {
+          "type": "frame",
+          "targets": [
+            "hero",
+            "door"
+          ],
+          "amount": 0.1
+        },
+        {
+          "type": "zoom_out",
+          "amount": 0.04,
+          "start": 0.2,
+          "duration": 2.8
+        }
+      ],
+      "camera_start": "continue"
+    },
+    {
+      "id": "waiting_for_a_sign",
+      "narration": {
+        "segments": [
+          "seg_003",
+          "seg_004"
+        ]
+      },
+      "environment": {
+        "asset": "room",
+        "params": {
+          "horizon": 0.68
+        }
+      },
+      "transition": {
+        "type": "fade",
+        "duration": 0.4
+      },
+      "entities": [
+        {
+          "id": "hero",
+          "character": "protagonist",
+          "from_previous": true,
+          "emotion": "worried",
+          "layer": 2
+        },
+        {
+          "id": "chair",
+          "asset": "chair",
+          "from_previous": true,
+          "facing": "right",
+          "params": {
+            "size": 0.85
+          },
+          "layer": -1
+        },
+        {
+          "id": "clock",
+          "asset": "clock",
+          "from_previous": true,
+          "params": {
+            "size": 0.75,
+            "time": 10.1,
+            "elevation": 0.72
+          },
+          "layer": -3
+        },
+        {
+          "id": "lamp",
+          "asset": "lamp",
+          "from_previous": true,
+          "params": {
+            "size": 0.65,
+            "lit": true
+          },
+          "layer": 0
+        },
+        {
+          "id": "door",
+          "asset": "door",
+          "from_previous": true,
+          "params": {
+            "size": 0.85,
+            "open": 0.8
+          },
+          "layer": -2
+        }
+      ],
+      "actions": [
+        {
+          "target": "hero",
+          "type": "idle",
+          "start": 0.2,
+          "duration": 3.4
+        },
+        {
+          "target": "hero",
+          "type": "look_down",
+          "start": 1.3,
+          "duration": 1.6,
+          "hold": true
+        }
+      ],
+      "camera": [
+        {
+          "type": "frame",
+          "targets": [
+            "hero",
+            "door"
+          ],
+          "amount": 0.1
+        },
+        {
+          "type": "slow_zoom_in",
+          "amount": 0.05
+        }
+      ],
+      "camera_start": "continue"
+    },
+    {
+      "id": "return_to_the_chair",
+      "narration": {
+        "segments": [
+          "seg_005",
+          "seg_006"
+        ]
+      },
+      "environment": {
+        "asset": "room",
+        "params": {
+          "horizon": 0.68
+        }
+      },
+      "transition": {
+        "type": "wipe_left",
+        "duration": 0.55
+      },
+      "entities": [
+        {
+          "id": "hero",
+          "character": "protagonist",
+          "from_previous": true,
+          "emotion": "tired",
+          "layer": 2
+        },
+        {
+          "id": "chair",
+          "asset": "chair",
+          "from_previous": true,
+          "facing": "right",
+          "params": {
+            "size": 0.85
+          },
+          "layer": -1
+        },
+        {
+          "id": "clock",
+          "asset": "clock",
+          "from_previous": true,
+          "params": {
+            "size": 0.75,
+            "time": 10.6,
+            "elevation": 0.72
+          },
+          "layer": -3
+        },
+        {
+          "id": "lamp",
+          "asset": "lamp",
+          "from_previous": true,
+          "params": {
+            "size": 0.65,
+            "lit": true
+          },
+          "layer": 0
+        },
+        {
+          "id": "door",
+          "asset": "door",
+          "from_previous": true,
+          "params": {
+            "size": 0.85,
+            "open": 0.8
+          },
+          "layer": -2
+        }
+      ],
+      "actions": [
+        {
+          "target": "hero",
+          "type": "turn",
+          "value": "left",
+          "start": 0.0,
+          "duration": 0.3
+        },
+        {
+          "target": "hero",
+          "type": "walk",
+          "to": [
+            0.13,
+            0.76
+          ],
+          "start": 0.35,
+          "duration": 2.0
+        },
+        {
+          "target": "hero",
+          "type": "turn",
+          "value": "right",
+          "start": 2.4,
+          "duration": 0.3
+        },
+        {
+          "target": "hero",
+          "type": "sit",
+          "on": "chair",
+          "start": 2.75,
+          "duration": 1.0
+        },
+        {
+          "target": "hero",
+          "type": "emotion",
+          "value": "tired",
+          "start": 2.65,
+          "duration": 0.8
+        },
+        {
+          "target": "clock",
+          "type": "param",
+          "name": "time",
+          "value": 10.6,
+          "start": 0.2,
+          "duration": 1.4
+        }
+      ],
+      "camera": [
+        {
+          "type": "frame",
+          "targets": [
+            "hero",
+            "door"
+          ],
+          "amount": 0.1
+        },
+        {
+          "type": "pan_left",
+          "amount": 0.02
+        }
+      ],
+      "camera_start": "continue"
+    },
+    {
+      "id": "fear_as_wisdom",
+      "narration": {
+        "segments": [
+          "seg_007"
+        ]
+      },
+      "environment": {
+        "asset": "room",
+        "params": {
+          "horizon": 0.68
+        }
+      },
+      "transition": {
+        "type": "dip",
+        "duration": 0.45
+      },
+      "entities": [
+        {
+          "id": "hero",
+          "character": "protagonist",
+          "from_previous": true,
+          "emotion": "worried",
+          "layer": 2
+        },
+        {
+          "id": "chair",
+          "asset": "chair",
+          "from_previous": true,
+          "facing": "right",
+          "params": {
+            "size": 0.85
+          },
+          "layer": -1
+        },
+        {
+          "id": "clock",
+          "asset": "clock",
+          "from_previous": true,
+          "params": {
+            "size": 0.75,
+            "time": 10.6,
+            "elevation": 0.72
+          },
+          "layer": -3
+        },
+        {
+          "id": "lamp",
+          "asset": "lamp",
+          "from_previous": true,
+          "params": {
+            "size": 0.65,
+            "lit": true
+          },
+          "layer": 0
+        },
+        {
+          "id": "door",
+          "asset": "door",
+          "from_previous": true,
+          "params": {
+            "size": 0.85,
+            "open": 0.8
+          },
+          "layer": -2
+        }
+      ],
+      "actions": [
+        {
+          "target": "hero",
+          "type": "look_down",
+          "start": 0.4,
+          "duration": 1.4,
+          "hold": true
+        },
+        {
+          "target": "hero",
+          "type": "emotion",
+          "value": "worried",
+          "start": 0.8,
+          "duration": 0.9
+        },
+        {
+          "target": "lamp",
+          "type": "param",
+          "name": "lit",
+          "value": 0.35,
+          "start": 1.8,
+          "duration": 1.2
+        }
+      ],
+      "camera": [
+        {
+          "type": "frame",
+          "targets": [
+            "hero",
+            "door",
+            "clock"
+          ],
+          "amount": 0.12
+        },
+        {
+          "type": "slow_zoom_in",
+          "amount": 0.06
+        }
+      ],
+      "camera_start": "continue"
+    },
+    {
+      "id": "never_a_choice",
+      "narration": {
+        "segments": [
+          "seg_008"
+        ]
+      },
+      "environment": {
+        "asset": "room",
+        "params": {
+          "horizon": 0.68
+        }
+      },
+      "transition": {
+        "type": "fade",
+        "duration": 0.35
+      },
+      "entities": [
+        {
+          "id": "hero",
+          "character": "protagonist",
+          "from_previous": true,
+          "emotion": "tired",
+          "layer": 2
+        },
+        {
+          "id": "chair",
+          "asset": "chair",
+          "from_previous": true,
+          "facing": "right",
+          "params": {
+            "size": 0.85
+          },
+          "layer": -1
+        },
+        {
+          "id": "clock",
+          "asset": "clock",
+          "from_previous": true,
+          "params": {
+            "size": 0.75,
+            "time": 10.6,
+            "elevation": 0.72
+          },
+          "layer": -3
+        },
+        {
+          "id": "lamp",
+          "asset": "lamp",
+          "from_previous": true,
+          "params": {
+            "size": 0.65,
+            "lit": true
+          },
+          "layer": 0
+        },
+        {
+          "id": "door",
+          "asset": "door",
+          "from_previous": true,
+          "params": {
+            "size": 0.85,
+            "open": 0.8
+          },
+          "layer": -2
+        }
+      ],
+      "actions": [
+        {
+          "target": "hero",
+          "type": "look_forward",
+          "start": 0.2,
+          "duration": 0.5
+        },
+        {
+          "target": "hero",
+          "type": "point",
+          "at": "door",
+          "start": 0.55,
+          "duration": 1.5
+        },
+        {
+          "target": "hero",
+          "type": "emotion",
+          "value": "tired",
+          "start": 1.1,
+          "duration": 0.8
+        }
+      ],
+      "camera": [
+        {
+          "type": "frame",
+          "targets": [
+            "hero",
+            "door",
+            "clock"
+          ],
+          "amount": 0.12
+        },
+        {
+          "type": "slow_zoom_in",
+          "amount": 0.05
+        }
+      ],
+      "camera_start": "continue"
+    },
+    {
+      "id": "staying_as_fate",
+      "narration": {
+        "segments": [
+          "seg_009"
+        ]
+      },
+      "environment": {
+        "asset": "room",
+        "params": {
+          "horizon": 0.68
+        }
+      },
+      "transition": {
+        "type": "fade",
+        "duration": 0.4
+      },
+      "entities": [
+        {
+          "id": "hero",
+          "character": "protagonist",
+          "from_previous": true,
+          "emotion": "sad",
+          "layer": 2
+        },
+        {
+          "id": "chair",
+          "asset": "chair",
+          "from_previous": true,
+          "facing": "right",
+          "params": {
+            "size": 0.85
+          },
+          "layer": -1
+        },
+        {
+          "id": "clock",
+          "asset": "clock",
+          "from_previous": true,
+          "params": {
+            "size": 0.75,
+            "time": 10.6,
+            "elevation": 0.72
+          },
+          "layer": -3
+        },
+        {
+          "id": "lamp",
+          "asset": "lamp",
+          "from_previous": true,
+          "params": {
+            "size": 0.65,
+            "lit": true
+          },
+          "layer": 0
+        },
+        {
+          "id": "door",
+          "asset": "door",
+          "from_previous": true,
+          "params": {
+            "size": 0.85,
+            "open": 0.8
+          },
+          "layer": -2
+        }
+      ],
+      "actions": [
+        {
+          "target": "hero",
+          "type": "look_down",
+          "start": 0.2,
+          "duration": 1.3,
+          "hold": true
+        },
+        {
+          "target": "hero",
+          "type": "emotion",
+          "value": "sad",
+          "start": 0.3,
+          "duration": 0.8
+        }
+      ],
+      "camera": [
+        {
+          "type": "frame",
+          "targets": [
+            "hero",
+            "door",
+            "clock"
+          ],
+          "amount": 0.12
+        },
+        {
+          "type": "slow_zoom_out",
+          "amount": 0.05
+        }
+      ],
+      "camera_start": "continue"
+    },
+    {
+      "id": "the_whole_world",
+      "narration": {
+        "segments": [
+          "seg_010"
+        ]
+      },
+      "environment": {
+        "asset": "room",
+        "params": {
+          "horizon": 0.68
+        }
+      },
+      "transition": {
+        "type": "match_cut",
+        "duration": 0.5
+      },
+      "entities": [
+        {
+          "id": "hero",
+          "character": "protagonist",
+          "from_previous": true,
+          "emotion": "sad",
+          "layer": 2
+        },
+        {
+          "id": "chair",
+          "asset": "chair",
+          "from_previous": true,
+          "facing": "right",
+          "params": {
+            "size": 0.85
+          },
+          "layer": -1
+        },
+        {
+          "id": "clock",
+          "asset": "clock",
+          "from_previous": true,
+          "params": {
+            "size": 0.75,
+            "time": 10.6,
+            "elevation": 0.72
+          },
+          "layer": -3
+        },
+        {
+          "id": "lamp",
+          "asset": "lamp",
+          "from_previous": true,
+          "params": {
+            "size": 0.65,
+            "lit": true
+          },
+          "layer": 0
+        },
+        {
+          "id": "door",
+          "asset": "door",
+          "from_previous": true,
+          "params": {
+            "size": 0.85,
+            "open": 0.8
+          },
+          "layer": -2
+        }
+      ],
+      "actions": [
+        {
+          "target": "hero",
+          "type": "idle",
+          "start": 0.3,
+          "duration": 3.2
+        },
+        {
+          "target": "hero",
+          "type": "emotion",
+          "value": "sad",
+          "start": 0.5,
+          "duration": 0.9
+        },
+        {
+          "target": "lamp",
+          "type": "param",
+          "name": "lit",
+          "value": 0.0,
+          "start": 0.8,
+          "duration": 1.3
+        },
+        {
+          "target": "door",
+          "type": "param",
+          "name": "open",
+          "value": 0.0,
+          "start": 0.2,
+          "duration": 1.4
+        }
+      ],
+      "camera": [
+        {
+          "type": "frame",
+          "targets": [
+            "hero",
+            "door",
+            "clock"
+          ],
+          "amount": 0.14
+        },
+        {
+          "type": "slow_zoom_out",
+          "amount": 0.05
+        }
+      ],
+      "camera_start": "continue"
+    },
+    {
+      "id": "heard_the_clock",
+      "narration": {
+        "segments": [
+          "seg_011",
+          "seg_012"
+        ]
+      },
+      "environment": {
+        "asset": "room",
+        "params": {
+          "horizon": 0.68
+        }
+      },
+      "transition": {
+        "type": "iris",
+        "duration": 0.45,
+        "ease": "ease_in_out",
+        "at": "clock"
+      },
+      "entities": [
+        {
+          "id": "hero",
+          "character": "protagonist",
+          "from_previous": true,
+          "emotion": "surprised",
+          "layer": 2
+        },
+        {
+          "id": "chair",
+          "asset": "chair",
+          "from_previous": true,
+          "facing": "right",
+          "params": {
+            "size": 0.85
+          },
+          "layer": -1
+        },
+        {
+          "id": "clock",
+          "asset": "clock",
+          "from_previous": true,
+          "params": {
+            "size": 0.75,
+            "time": 11.3,
+            "elevation": 0.72
+          },
+          "layer": -3
+        },
+        {
+          "id": "lamp",
+          "asset": "lamp",
+          "from_previous": true,
+          "params": {
+            "size": 0.65,
+            "lit": true
+          },
+          "layer": 0
+        },
+        {
+          "id": "door",
+          "asset": "door",
+          "from_previous": true,
+          "params": {
+            "size": 0.85,
+            "open": 0.0
+          },
+          "layer": -2
+        }
+      ],
+      "actions": [
+        {
+          "target": "hero",
+          "type": "look_up",
+          "start": 0.5,
+          "duration": 1.4,
+          "hold": true
+        },
+        {
+          "target": "hero",
+          "type": "emotion",
+          "value": "surprised",
+          "start": 1.1,
+          "duration": 0.8
+        },
+        {
+          "target": "hero",
+          "type": "point",
+          "at": "clock",
+          "start": 2.3,
+          "duration": 1.5,
+          "hold": true
+        },
+        {
+          "target": "clock",
+          "type": "param",
+          "name": "time",
+          "value": 11.3,
+          "start": 0.3,
+          "duration": 2.0
+        }
+      ],
+      "camera": [
+        {
+          "type": "focus",
+          "target": "clock",
+          "amount": 0.22,
+          "start": 0.3,
+          "duration": 2.6
+        },
+        {
+          "type": "pan_left",
+          "amount": 0.04,
+          "start": 1.2,
+          "duration": 2.8
+        }
+      ],
+      "camera_start": "continue"
+    },
+    {
+      "id": "passing_time",
+      "narration": {
+        "segments": [
+          "seg_013",
+          "seg_014"
+        ]
+      },
+      "environment": {
+        "asset": "room",
+        "params": {
+          "horizon": 0.68
+        }
+      },
+      "transition": {
+        "type": "push_right",
+        "duration": 0.4,
+        "ease": "ease_in_out"
+      },
+      "entities": [
+        {
+          "id": "hero",
+          "character": "protagonist",
+          "from_previous": true,
+          "emotion": "relieved",
+          "layer": 2
+        },
+        {
+          "id": "chair",
+          "asset": "chair",
+          "from_previous": true,
+          "facing": "right",
+          "params": {
+            "size": 0.85
+          },
+          "layer": -1
+        },
+        {
+          "id": "clock",
+          "asset": "clock",
+          "from_previous": true,
+          "params": {
+            "size": 0.75,
+            "time": 11.3,
+            "elevation": 0.72
+          },
+          "layer": -3
+        },
+        {
+          "id": "lamp",
+          "asset": "lamp",
+          "from_previous": true,
+          "params": {
+            "size": 0.65,
+            "lit": true
+          },
+          "layer": 0
+        },
+        {
+          "id": "door",
+          "asset": "door",
+          "from_previous": true,
+          "params": {
+            "size": 0.85,
+            "open": 0.0
+          },
+          "layer": -2
+        }
+      ],
+      "actions": [
+        {
+          "target": "hero",
+          "type": "look_forward",
+          "start": 0.2,
+          "duration": 0.5
+        },
+        {
+          "target": "hero",
+          "type": "emotion",
+          "value": "relieved",
+          "start": 0.8,
+          "duration": 0.9
+        },
+        {
+          "target": "lamp",
+          "type": "param",
+          "name": "lit",
+          "value": 1.0,
+          "start": 0.4,
+          "duration": 1.1
+        }
+      ],
+      "camera": [
+        {
+          "type": "focus",
+          "target": "clock",
+          "amount": 0.16,
+          "start": 0.2,
+          "duration": 2.2
+        },
+        {
+          "type": "pan_left",
+          "amount": 0.03
+        }
+      ],
+      "camera_start": "continue"
+    },
+    {
+      "id": "one_step_forward",
+      "narration": {
+        "segments": [
+          "seg_015",
+          "seg_016"
+        ]
+      },
+      "environment": {
+        "asset": "room",
+        "params": {
+          "horizon": 0.68
+        }
+      },
+      "transition": {
+        "type": "wipe_left",
+        "duration": 0.5
+      },
+      "entities": [
+        {
+          "id": "hero",
+          "character": "protagonist",
+          "from_previous": true,
+          "emotion": "relieved",
+          "layer": 2
+        },
+        {
+          "id": "chair",
+          "asset": "chair",
+          "from_previous": true,
+          "facing": "right",
+          "params": {
+            "size": 0.85
+          },
+          "layer": -1
+        },
+        {
+          "id": "clock",
+          "asset": "clock",
+          "from_previous": true,
+          "params": {
+            "size": 0.75,
+            "time": 11.3,
+            "elevation": 0.72
+          },
+          "layer": -3
+        },
+        {
+          "id": "lamp",
+          "asset": "lamp",
+          "from_previous": true,
+          "params": {
+            "size": 0.65,
+            "lit": true
+          },
+          "layer": 0
+        },
+        {
+          "id": "door",
+          "asset": "door",
+          "from_previous": true,
+          "params": {
+            "size": 0.85,
+            "open": 0.0
+          },
+          "layer": -2
+        }
+      ],
+      "actions": [
+        {
+          "target": "hero",
+          "type": "look_forward",
+          "start": 0.0,
+          "duration": 0.5
+        },
+        {
+          "target": "hero",
+          "type": "point",
+          "at": "door",
+          "start": 0.25,
+          "duration": 1.3
+        },
+        {
+          "target": "hero",
+          "type": "emotion",
+          "value": "relieved",
+          "start": 0.4,
+          "duration": 0.9
+        },
+        {
+          "target": "hero",
+          "type": "stand",
+          "start": {
+            "segment": "seg_016",
+            "edge": "start"
+          },
+          "duration": 1.0
+        },
+        {
+          "target": "hero",
+          "type": "step",
+          "to": [
+            0.36,
+            0.76
+          ],
+          "start": {
+            "segment": "seg_016",
+            "edge": "start",
+            "offset": 1.0
+          },
+          "duration": 1.4
+        }
+      ],
+      "camera": [
+        {
+          "type": "frame",
+          "targets": [
+            "hero",
+            "door"
+          ],
+          "amount": 0.12
+        },
+        {
+          "type": "slow_zoom_out",
+          "amount": 0.05,
+          "start": 2.4,
+          "duration": 2.3
+        }
+      ],
+      "camera_start": "continue"
+    }
+  ],
+  "meta": {
+    "language": "en",
+    "channel": "fallem-prince",
+    "director": "hand-authored-v3.1",
+    "visual_mode": "procedural"
+  }
+}

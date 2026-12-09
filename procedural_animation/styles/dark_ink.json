@@ -1,0 +1,90 @@
+{
+  "name": "dark_ink",
+  "description": "Near-black ground, bone-white strokes and high-contrast silhouettes. Suited to fallem prince.",
+  "palette": {
+    "bg": "#0B0D10",
+    "paper": "#14181D",
+    "ink": "#E8E6E1",
+    "ink_soft": "#8A8F96",
+    "accent": "#C9CDD3",
+    "shade": "#1A1F26",
+    "highlight": "#F5F3EE",
+    "ground": "#12161B"
+  },
+  "stroke": {
+    "base": 4.8,
+    "far_limb_alpha": 0.5
+  },
+  "character": {
+    "hand_radius": 0.024,
+    "show_face": true
+  },
+  "texture": {
+    "paper_grain": 0.05,
+    "vignette": 0.42,
+    "boil": 0.5
+  },
+  "shadow": {
+    "opacity": 0.5
+  },
+  "effects": {
+    "intensity": 1.0
+  },
+  "motion": {
+    "speed_scale": 0.9,
+    "camera_intensity": 1.0
+  },
+  "composition": {
+    "landscape": {
+      "action_area": [
+        0.06,
+        0.06,
+        0.94,
+        0.8
+      ],
+      "subtitle_area": [
+        0.08,
+        0.82,
+        0.92,
+        0.96
+      ],
+      "character_height": 0.52
+    },
+    "portrait": {
+      "action_area": [
+        0.05,
+        0.06,
+        0.95,
+        0.64
+      ],
+      "subtitle_area": [
+        0.06,
+        0.7,
+        0.94,
+        0.84
+      ],
+      "character_height": 0.55
+    },
+    "square": {
+      "action_area": [
+        0.06,
+        0.07,
+        0.94,
+        0.7
+      ],
+      "subtitle_area": [
+        0.08,
+        0.74,
+        0.92,
+        0.92
+      ],
+      "character_height": 0.54
+    }
+  },
+  "subtitles": {
+    "font_size_ratio": 0.052,
+    "outline": 3.0,
+    "primary_color": "&H00F5F3EE",
+    "outline_color": "&H000B0D10"
+  }
+}

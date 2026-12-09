@@ -1,0 +1,90 @@
+{
+  "name": "minimalist_ink",
+  "description": "Aged paper, black ink stickmen and editorial composition. Suited to Vocal Pages.",
+  "palette": {
+    "bg": "#F1E7D3",
+    "paper": "#F7EFDF",
+    "ink": "#1B1A18",
+    "ink_soft": "#6B655A",
+    "accent": "#B5532F",
+    "shade": "#DCCDB0",
+    "highlight": "#FFFAEE",
+    "ground": "#E6D8BC"
+  },
+  "stroke": {
+    "base": 4.6,
+    "far_limb_alpha": 0.55
+  },
+  "character": {
+    "hand_radius": 0.024,
+    "show_face": true
+  },
+  "texture": {
+    "paper_grain": 0.07,
+    "vignette": 0.16,
+    "boil": 0.6
+  },
+  "shadow": {
+    "opacity": 0.14
+  },
+  "effects": {
+    "intensity": 1.0
+  },
+  "motion": {
+    "speed_scale": 1.0,
+    "camera_intensity": 1.0
+  },
+  "composition": {
+    "landscape": {
+      "action_area": [
+        0.06,
+        0.06,
+        0.94,
+        0.8
+      ],
+      "subtitle_area": [
+        0.08,
+        0.82,
+        0.92,
+        0.96
+      ],
+      "character_height": 0.52
+    },
+    "portrait": {
+      "action_area": [
+        0.05,
+        0.06,
+        0.95,
+        0.64
+      ],
+      "subtitle_area": [
+        0.06,
+        0.7,
+        0.94,
+        0.84
+      ],
+      "character_height": 0.55
+    },
+    "square": {
+      "action_area": [
+        0.06,
+        0.07,
+        0.94,
+        0.7
+      ],
+      "subtitle_area": [
+        0.08,
+        0.74,
+        0.92,
+        0.92
+      ],
+      "character_height": 0.54
+    }
+  },
+  "subtitles": {
+    "font_size_ratio": 0.052,
+    "outline": 3.0,
+    "primary_color": "&H00FFFFFF",
+    "outline_color": "&H001B1A18"
+  }
+}
