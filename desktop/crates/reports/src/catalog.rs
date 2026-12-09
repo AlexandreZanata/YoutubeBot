@@ -85,7 +85,7 @@ pub const CHANNELS: &[ChannelInfo] = &[
         has_shorts: true,
     },
     ChannelInfo {
-        slug: "nine-dollar-popcorn",
+        slug: "story-and-prayer",
         name: "Story & Prayer",
         handle: "@StoryAndPrayerDaily",
         channel_id: "UC66uwKFxDZX6iSTHucYW0QQ",
