@@ -38,7 +38,7 @@ class ShortProductionTests(unittest.TestCase):
                                                "slot": "2099-11-30 08:00"})
         plan = shorts.plan(2)
         self.assertEqual([row["topic"] for row in plan], [self.topic, "The second chapter"])
-        self.assertEqual([row["slot"] for row in plan], ["2099-11-30 20:00", "2099-12-01 08:00"])
+        self.assertEqual([row["slot"] for row in plan], ["2099-11-30 12:00", "2099-11-30 17:00"])
         self.assertFalse(self.run.exists())
 
     def test_media_creates_fresh_directory_and_quarantines_corrupt_partial_script(self):

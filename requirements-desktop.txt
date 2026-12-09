@@ -10,6 +10,8 @@ av==18.1.0
 # Nine Dollar Popcorn storyboard kit (scripts/nine_dollar_popcorn): Skia drawing, audio synthesis
 # and text outlines. Its tests skip when these are absent.
 skia-python==144.1
+# Procedural animation framework (procedural_animation/): storyboard contracts and validation.
+pydantic==2.11.7
 scipy==1.18.0
 fonttools==4.63.0
 
