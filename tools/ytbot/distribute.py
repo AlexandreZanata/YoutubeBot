@@ -28,7 +28,10 @@ UPLOAD_ACCOUNTS = {
     "nine-dollar-popcorn": "infinite",
 }
 
-# Channels whose long videos never come from the still-background batch.
+# Channels whose long videos never come from the still-background batch. They enter
+# the audit and the allocation like every other channel (owner decision 2026-12-09:
+# "distribui" covers ALL channels), but their production stays in their own pipeline;
+# distribute logs the allocation instead of batch-running them (batch refuses them).
 _OWN_PIPELINE = channels.DOCUMENTARY_CHANNELS + channels.STORYBOARD_CHANNELS
 
 
@@ -88,9 +91,8 @@ def last_scheduled(slug: str, now: datetime | None = None) -> datetime | None:
 
 
 def audit_dates() -> dict[str, datetime | None]:
-    """Latest scheduled slot per long-form channel; the queue end drives distribution."""
-    return {slug: last_scheduled(slug) for slug in channels.CHANNELS
-            if slug not in _OWN_PIPELINE}
+    """Latest scheduled slot per channel (all of them); the queue end drives distribution."""
+    return {slug: last_scheduled(slug) for slug in channels.CHANNELS}
 
 
 def _next_slot(slug: str, last: datetime | None, now: datetime | None = None) -> datetime:
@@ -129,8 +131,7 @@ def allocate_by_date(count: int, last_dates: dict[str, datetime | None]) -> dict
 
 
 def audit() -> dict[str, int]:
-    return {slug: future_scheduled(slug) for slug in channels.CHANNELS
-            if slug not in _OWN_PIPELINE}
+    return {slug: future_scheduled(slug) for slug in channels.CHANNELS}
 
 
 def command_for(slug: str, count: int, *, skip_comment_replies: bool = False,
@@ -181,7 +182,16 @@ def run_distribution(count: int, dry_run: bool = False, concurrency: int = 2,
             answer_all()
         except Exception as error:
             log(f"comments check warning: {error}")
-    jobs = [(slug, plan[slug]) for slug in channels.CHANNELS if plan.get(slug)]
+    for slug in _OWN_PIPELINE:
+        if plan.get(slug):
+            if slug in channels.DOCUMENTARY_CHANNELS:
+                log(f"{slug}: allocated {plan[slug]} (own documentary pipeline, not batch: "
+                    f"python3 -m tools.ytbot documentary init|collect|audit|narrate|render|qc --channel {slug})")
+            else:
+                log(f"{slug}: allocated {plan[slug]} (own episode pipeline, not batch: "
+                    "docs/channels/story-and-prayer-pipeline.md)")
+    jobs = [(slug, plan[slug]) for slug in channels.CHANNELS
+            if plan.get(slug) and slug not in _OWN_PIPELINE]
     if concurrency <= 1 or len(jobs) <= 1:
         for slug, amount in jobs:
             log(f"{slug}: generating {amount}")

@@ -10,7 +10,9 @@ where a block of new videos should be produced. The owner never has to pick the 
 3. Advances that channel's end date using its own slot hours and `interval_days`.
 4. Repeats until the requested count is allocated, so the channels that would run out first
    are extended before a channel with a long queue receives anything.
-5. Runs one batch per channel under the concurrency limit, each with its own upload profile.
+5. Runs one batch per batch channel under the concurrency limit, each with its own upload profile.
+   Channels with their own long-form pipeline (documentary, Story & Prayer) are allocated like
+   the others and logged with their pipeline command; they are never batch-run (see Audit).
 
 The allocation is a water fill by queue end date, not just by count: two channels with the
 same number of videos can end weeks apart, and the earlier one is served first. A channel with
@@ -36,10 +38,16 @@ latest slot whose `scheduled` flag is true and whose date is still in the future
 `distribute.allocate_by_date` water-fills by that date. The audit is cheap and runs before any
 browser opens.
 
-Channels with their own long-form pipeline never enter the audit: the documentary channels
-(`channels.DOCUMENTARY_CHANNELS`) and the storyboard channels (`channels.STORYBOARD_CHANNELS`,
-Story & Prayer, registry slug `nine-dollar-popcorn`). `batch` refuses them and `distribute-shorts` also skips the storyboard
-channels, whose Shorts are cut from each long video.
+Every registered channel enters the audit and the allocation (owner decision 2026-12-09:
+"distribui" covers **all** channels), including the documentary channels
+(`channels.DOCUMENTARY_CHANNELS`, Sepia Atlas and Bathylora) and Story & Prayer
+(`channels.STORYBOARD_CHANNELS`, registry slug `nine-dollar-popcorn`). Production stays
+separate for those: `batch` refuses them, so distribute logs their allocation and the exact
+own-pipeline command instead of batch-running them — the documentary pipeline
+(`documentary init|collect|audit|narrate|render|qc`, real archival/oceanographic photos,
+human-audited scenes) and the [Story & Prayer episode pipeline](channels/story-and-prayer-pipeline.md)
+(Scripture ledger first). `distribute-shorts` still skips the storyboard channels, whose
+Shorts are cut from each long video.
 
 The plan is printed before the first batch:
 

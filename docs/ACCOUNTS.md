@@ -56,6 +56,24 @@ An upload-only check can report `chatgpt_authenticated: false` and
 `extension_ready: false`; that is expected. `channel_verified: true` is the required
 condition for that profile.
 
+### Channel upload profiles
+
+Upload profile per channel (the `--upload-account` values `distribute` passes; fallem-prince
+has none and uploads in the selected generation account, which shares its Google account with
+zanata — switch the brand channel in Studio, never sign out):
+
+| Upload profile | Channels |
+| --- | --- |
+| `infinite` | Infinite Random Worlds, Story & Prayer (`@StoryAndPrayerDaily`) |
+| `zanata` | zanata (fallem prince shares the Google account) |
+| `youtube-2` | Whispers From Heaven (Bathylora shares the Google account; own `bathylora` profile) |
+| `zaflas` | Zaflas |
+| `vocal` | Vocal Pages (the word of reflection shares the Google account; own `reflection` profile) |
+| `reflection` | the word of reflection |
+| `midnight` | Midnight Tales |
+| `sepia` | Sepia Atlas |
+| `bathylora` | Bathylora |
+
 ## Expired sessions
 
 The bot never stores passwords and never tries to bypass a login. When a session really
