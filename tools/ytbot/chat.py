@@ -1,15 +1,13 @@
-"""ChatGPT article generation and Read aloud audio capture."""
+"""ChatGPT article/script generation only; narration audio is local ZONOS3-Mini."""
 
 from __future__ import annotations
 
 import re
-import shutil
 import threading
 import time
-from datetime import datetime, timezone
 from pathlib import Path
 
-from . import config, logic
+from . import config
 
 INPUT_LOCK = threading.Lock()
 
@@ -181,99 +179,6 @@ def generate_article(page, topic: str, run_dir: Path, extra_header: str = "") ->
     return text
 
 
-def _same_tab(item, tab_url: str) -> bool:
-    if not tab_url:
-        return True
-    key = tab_url.split("?")[0].rstrip("/")
-    return str(item.get("tabUrl", "")).split("?")[0].rstrip("/") == key
-
-
-def _audio_entry(context, start: str, tab_url: str = ""):
-    workers = [w for w in context.service_workers if config.EXT_ID in (w.url or "")]
-    if not workers:
-        return None
-    history = workers[0].evaluate("chrome.storage.local.get('captureHistory')").get("captureHistory", [])
-    fresh = [item for item in history
-             if str(item.get("capturedAt", "")) >= start and _same_tab(item, tab_url)]
-    if not fresh:
-        return None
-    entry = fresh[0]
-    items = workers[0].evaluate(f"chrome.downloads.search({{id:{entry['downloadId']}}})")
-    return entry, items[0] if items else {}
-
-
-def _save_audio(entry, item, run_dir: Path) -> Path | None:
-    if entry.get("status") != "complete" or item.get("state") != "complete":
-        return None
-    source = Path(item["filename"])
-    suffix = ".aac" if "aac" in (item.get("mime") or "") else ".webm"
-    destination = run_dir / f"narration{suffix}"
-    shutil.copy2(source, destination)
-    return destination
-
-
-def _click_read_aloud(page, wait_seconds: int = 60) -> bool:
-    deadline = time.time() + wait_seconds
-    while time.time() < deadline:
-        buttons = page.locator('button[aria-label="Read aloud"]')
-        if buttons.count():
-            buttons.last.click()
-            return True
-        page.wait_for_timeout(2000)
-    return False
-
-
-def _extension_status(context, tab_url: str) -> dict:
-    workers = [w for w in context.service_workers if config.EXT_ID in (w.url or "")]
-    if not workers:
-        return {"worker": False}
-    worker = workers[0]
-    try:
-        history = worker.evaluate("chrome.storage.local.get('captureHistory')").get("captureHistory", [])
-        session = worker.evaluate("chrome.storage.session.get({completeRecording: {}, sessionCaptureCount: 0})")
-        badge = worker.evaluate("chrome.action.getBadgeText({})")
-    except Exception as error:
-        return {"worker": True, "error": str(error)[:120]}
-    latest = next((item for item in history if _same_tab(item, tab_url)), None)
-    return {"worker": True, "badge": badge, "count": session.get("sessionCaptureCount", 0),
-            "recording": session.get("completeRecording", {}).get("state", "idle"),
-            "capture": latest}
-
-
-def _capture_once(page, context, run_dir: Path, tab_url: str, start: str,
-                  deadline: float) -> Path | None:
-    last_status = None
-    while time.time() < deadline:
-        logic.require_free_space(run_dir, 0.25, "audio capture")
-        page.wait_for_timeout(5000)
-        found = _audio_entry(context, start, tab_url)
-        status = _extension_status(context, tab_url)
-        page_state = page.evaluate("""() => ({
-            read: document.querySelectorAll('button[aria-label="Read aloud"]').length,
-            stop: document.querySelectorAll('button[aria-label="Stop reading"]').length,
-            audio: document.querySelectorAll('audio').length,
-        })""")
-        capture = status.get("capture") or {}
-        state = (status.get("badge"), status.get("count"), status.get("recording"),
-                 bool(found), capture.get("downloadId") if found else None,
-                 page_state.get("read"), page_state.get("stop"), page_state.get("audio"))
-        if state != last_status:
-            log(f"extension status: badge={status.get('badge')} count={status.get('count')} "
-                f"recording={status.get('recording')} download={capture.get('downloadId')} "
-                f"capture={capture.get('status', 'none')} page={page_state}")
-            last_status = state
-        if not found:
-            continue
-        entry, item = found
-        log(f"audio {entry.get('status')} / {item.get('state')} / {item.get('fileSize')} bytes")
-        destination = _save_audio(entry, item, run_dir)
-        if destination:
-            log(f"audio saved: {destination.name} ({destination.stat().st_size} bytes)")
-            return destination
-        if item.get("state") == "interrupted":
-            raise RuntimeError("audio download was interrupted")
-    return None
-
 
 PORTUGUESE_ACCENTS = "ãõçáéíóúâêôà"
 
@@ -314,32 +219,6 @@ def generate_short(page, topic: str, run_dir: Path) -> str:
     (run_dir / "short.txt").write_text(text, encoding="utf-8")
     log(f"short saved: {len(text)} chars, {words} words")
     return text
-
-
-def capture_audio(page, context, run_dir: Path, timeout: int = 1800) -> Path:
-    logic.require_free_space(run_dir, 0.5, "audio capture")
-    overall = time.time() + timeout
-    for attempt in range(2):
-        if not _click_read_aloud(page):
-            if attempt:
-                raise RuntimeError("Read aloud button was not available after waiting")
-            log("Read aloud button was not available; reloading the conversation")
-        else:
-            start = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
-            tab_url = page.url
-            log(f"read aloud: clicked ({tab_url})")
-            start_deadline = min(overall, time.time() + 600)
-            destination = _capture_once(page, context, run_dir, tab_url, start, start_deadline)
-            if destination:
-                return destination
-            if attempt:
-                break
-            log("no capture after 10 minutes; reloading and retrying Read aloud once")
-        if time.time() >= overall:
-            break
-        page.reload(wait_until="domcontentloaded", timeout=90000)
-        page.wait_for_timeout(8000)
-    raise TimeoutError("audio capture timed out after bounded Read aloud retries")
 
 
 TOPIC_UI = (

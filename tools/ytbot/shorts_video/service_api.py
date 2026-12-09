@@ -302,7 +302,8 @@ def generate_shorts_batch(
                 text = chat.generate_short(page, topic, run_dir)
             else:
                 text = faith_shorts.generate_script(page, topic, run_dir)
-            chat.capture_audio(page, context, run_dir)
+            from .. import zonos
+            zonos.narrate(text, run_dir / "narration.aac", channel_slug=channel_slug, kind="short")
         finally:
             page.close()
 

@@ -190,14 +190,6 @@ class VideoIdTests(unittest.TestCase):
         self.assertEqual(youtube.video_id_from(page), "blAcpdN9bVg")
 
 
-class CaptureStatusTests(unittest.TestCase):
-    def test_missing_extension_worker_is_reported_without_waiting(self):
-        class Context:
-            service_workers = []
-        self.assertEqual(chat._extension_status(Context(), "https://chatgpt.com/x"),
-                         {"worker": False})
-
-
 class DiskSpaceTests(unittest.TestCase):
     def test_low_space_is_rejected_before_media_starts(self):
         usage = type("Usage", (), {"free": int(1.5 * 1024 ** 3)})
