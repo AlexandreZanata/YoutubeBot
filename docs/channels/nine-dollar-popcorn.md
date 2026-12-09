@@ -4,7 +4,7 @@
 > [Story & Prayer](story-and-prayer.md). No pricing video is produced or uploaded any more;
 > this page stays as the reference for the storyboard kit.
 
-`@NineDollarPopcorn` · `UC66uwKFxDZX6iSTHucYW0QQ` · slug `nine-dollar-popcorn` · English only
+`@NineDollarPopcorn` · `UC66uwKFxDZX6iSTHucYW0QQ` · slug `story-and-prayer` · English only
 (American English). Slogan: **"Everything has a price. Here's who sets it."**
 
 One everyday thing per video, and the hidden economics behind its price: who sets it, who keeps
@@ -66,7 +66,7 @@ The lock is `tools/ytbot/prompts/nine_dollar_popcorn/identity.txt`. In short:
   style when the library lacks one; it never draws a number, a label, a chart or a receipt.
 
 The published channel art (banner, photo, watermark) is built by
-`.local/ytbot/branding/nine-dollar-popcorn/build.py`.
+`.local/ytbot/branding/story-and-prayer/build.py`.
 
 ## Thumbnails and titles
 
@@ -98,7 +98,7 @@ Sentence by sentence with Gemini read-aloud, in parallel tabs
 same approved voice on both. Each sentence is its own take with its own
 delivery and pause, and the scene timing is taken from those takes. The owner approved this
 voice and format on 2026-11-30 after the first test
-([measurements](nine-dollar-popcorn-pipeline.md#narration-notes)); keep the same voice until the
+([measurements](story-and-prayer-pipeline.md#narration-notes)); keep the same voice until the
 owner asks. The voice is never time-stretched, pitch-shifted, compressed or limited.
 
 ## Shorts
@@ -106,7 +106,7 @@ owner asks. The voice is never time-stretched, pitch-shifted, compressed or limi
 A Short is a cut of the long video's strongest 35 to 50 seconds, rendered with `--tall`, and it
 points to that long video in Studio's Related video field. `distribute-shorts` skips this
 channel on purpose: an automatically written fact Short would carry unsourced numbers.
-`faith-shorts --channel nine-dollar-popcorn` still works when called explicitly.
+`faith-shorts --channel story-and-prayer` still works when called explicitly.
 
 ## Accounts
 

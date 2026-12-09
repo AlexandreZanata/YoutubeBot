@@ -14,10 +14,10 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parents[2]
-LIBRARY = ROOT / ".local" / "ytbot" / "library" / "nine-dollar-popcorn"
+LIBRARY = ROOT / ".local" / "ytbot" / "library" / "story-and-prayer"
 FONT_DIR = Path("/usr/share/fonts/opentype/fira")
 
-# --- Palette (meanings: docs/channels/nine-dollar-popcorn-storyboard.md) ---
+# --- Palette (meanings: docs/channels/story-and-prayer-storyboard.md) ---
 INK = "#0F1113"
 SOFT = "#1C2026"
 SLATE = "#2B313A"

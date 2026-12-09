@@ -5,7 +5,7 @@ format is [STORY-AND-PRAYER-FORMAT.md](../STORY-AND-PRAYER-FORMAT.md); this page
 run and what must be true before the next step. Every command runs from the repository root.
 
 ```bash
-RUN=.local/ytbot/channels/nine-dollar-popcorn/story-prayer/<season>/<day>-<person>
+RUN=.local/ytbot/channels/story-and-prayer/story-prayer/<season>/<day>-<person>
 KIT=scripts/nine_dollar_popcorn        # build_episode.py and narrate_gemini.py
 SP=scripts/story_and_prayer            # this kit
 ```

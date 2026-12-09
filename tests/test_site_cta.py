@@ -6,7 +6,7 @@ from unittest import mock
 from tools.ytbot import channels, site_cta
 
 HASHTAGGED = "Opening paragraph.\n\nMore text.\n\n#shorts #faith #bible\n\nTAGS: a, b"
-RELIGION = ("reflection", "whispers-from-heaven", "nine-dollar-popcorn")
+RELIGION = ("reflection", "whispers-from-heaven", "story-and-prayer")
 
 
 class SiteCtaScopeTests(unittest.TestCase):
@@ -89,7 +89,7 @@ class DescriptionTests(unittest.TestCase):
         self.assertIn("src=yt-reflection-short", site_cta.stamp_meta(meta, "reflection", run)["description"])
         long_run = Path("/x/channels/reflection/runs/a-lamp")
         self.assertIn("src=yt-reflection-long", site_cta.stamp_meta(meta, "reflection", long_run)["description"])
-        self.assertIn("src=yt-sap-short", site_cta.stamp_meta(meta, "nine-dollar-popcorn", kind="short")["description"])
+        self.assertIn("src=yt-sap-short", site_cta.stamp_meta(meta, "story-and-prayer", kind="short")["description"])
 
     def test_stamp_meta_does_not_mutate_its_input(self):
         meta = {"title": "T", "description": "Story."}
@@ -133,6 +133,41 @@ class OwnershipTests(unittest.TestCase):
         self.assertTrue(site_cta._is_ours(self.thread("@thewordofreflection", f"x {link}"), self.handle))
         self.assertFalse(site_cta._is_ours(self.thread("@someone", f"x {link}"), self.handle))
         self.assertFalse(site_cta._is_ours(self.thread("@thewordofreflection", "no link"), self.handle))
+
+
+class PinMenuLabelTests(unittest.TestCase):
+    def test_the_pin_item_is_found_in_english_and_in_the_portuguese_youtube_2_profile(self):
+        for label in ("Pin", "Pin comment", "Fixar", "Fixar no topo", "Fixar comentário", "  Fixar no topo "):
+            self.assertTrue(site_cta.PIN_ITEM.match(label), label)
+
+    def test_other_menu_items_are_never_taken_for_the_pin_item(self):
+        for label in ("Editar", "Excluir", "Edit", "Delete", "Report", "Unpin", "Desafixar", "Fixar no topo e excluir"):
+            self.assertIsNone(site_cta.PIN_ITEM.match(label), label)
+
+
+class CatalogRetryTests(unittest.TestCase):
+    def test_a_catalog_read_that_stalls_once_is_tried_again(self):
+        calls = []
+
+        def fetch(context, **kwargs):
+            calls.append(kwargs)
+            if len(calls) == 1:
+                raise RuntimeError("Studio did not return the next Shorts catalog page")
+            return {"videos": [{"videoId": "abc", "privacy": "VIDEO_PRIVACY_PUBLIC"}]}
+
+        with mock.patch.object(site_cta.catalog, "fetch_creator_videos", side_effect=fetch), \
+                mock.patch.object(site_cta.time, "sleep"), mock.patch.object(site_cta, "log"):
+            payload = site_cta._fetch_complete(object(), True)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(payload["videos"][0]["videoId"], "abc")
+
+    def test_a_catalog_read_that_keeps_stalling_stops_after_three_attempts(self):
+        fetch = mock.Mock(side_effect=RuntimeError("Studio did not return the next Shorts catalog page"))
+        with mock.patch.object(site_cta.catalog, "fetch_creator_videos", fetch), \
+                mock.patch.object(site_cta.time, "sleep"), mock.patch.object(site_cta, "log"):
+            with self.assertRaises(RuntimeError):
+                site_cta._fetch_complete(object(), False)
+        self.assertEqual(fetch.call_count, site_cta.CATALOG_ATTEMPTS)
 
 
 if __name__ == "__main__":

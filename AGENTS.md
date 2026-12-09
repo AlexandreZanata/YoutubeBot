@@ -23,7 +23,7 @@ English in code, comments, documentation and commits; user-facing UI may use Por
 - `tools/ytbot` keeps channel prompts, deduplication, resumable stage records and sequential
   upload/scheduling. Existing profiles are `fallem-prince`, `whispers-from-heaven`, `zaflas`,
   `infinite-random-worlds`, `vocal-pages`, `zanata`, `reflection`, `midnight-tales`,
-  `sepia-atlas`, `bathylora` and `nine-dollar-popcorn` (Story & Prayer since 2026-12-07; the slug
+  `sepia-atlas`, `bathylora` and `story-and-prayer` (Story & Prayer since 2026-12-07; the slug
   is historical).
   Whispers uses 2,400 to 2,800 words (15 to 17 minutes), Sacred Brown Engraving thumbnails,
   brown stippling background and the metadata/tag patterns in
@@ -76,7 +76,7 @@ English in code, comments, documentation and commits; user-facing UI may use Por
   (32 to 43 minutes) with a unique world each. See
   [its channel profile](docs/channels/infinite-random-worlds.md).
 - Story & Prayer (`@StoryAndPrayerDaily`, `UC66uwKFxDZX6iSTHucYW0QQ`, registry slug
-  `nine-dollar-popcorn` for historical reasons) is English-only, American English: one Bible story
+  `story-and-prayer` for historical reasons) is English-only, American English: one Bible story
   and one prayer per video, the channel of the `storyandprayer.com` product. The owner converted
   it from Nine Dollar Popcorn on 2026-12-07; never upload a pricing video to it. **Lamplight**
   identity (Night Blue `#101E3C`, Indigo Ink `#0A1326`, Lamp Gold `#E2AE4A`, Candle Glow `#F6DFA4`,

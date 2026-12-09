@@ -151,7 +151,7 @@ def run_batch(count: int, parallel: int = 0, upload_cdp: int | None = None,
         raise RuntimeError(
             f"{config.CHANNEL.slug} is a storyboard channel: its long videos are built "
             "scene by scene with scripts/nine_dollar_popcorn/render_storyboard.py "
-            "(see docs/channels/nine-dollar-popcorn-pipeline.md). The batch path would "
+            "(see docs/channels/story-and-prayer-pipeline.md). The batch path would "
             "publish a still image with subtitles, which this channel forbids.")
     if not (config.PROFILE / "Default" / "Cookies").is_file():
         runtime.setup_profile()

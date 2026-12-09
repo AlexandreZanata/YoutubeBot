@@ -26,7 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-SLUG = "nine-dollar-popcorn"
+SLUG = "story-and-prayer"
 ACCOUNT = "infinite"
 CHANNEL_ID = "UC66uwKFxDZX6iSTHucYW0QQ"
 PUBLIC = "VIDEO_PRIVACY_PUBLIC"

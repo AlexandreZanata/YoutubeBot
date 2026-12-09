@@ -60,7 +60,7 @@ VOICE = {
         "en": "Vocal Pages is made for quiet listening and long stories 📖🎧",
         "pt-BR": "Vocal Pages é feito para ouvir com calma e acompanhar longas histórias 📖🎧",
     },
-    "nine-dollar-popcorn": {
+    "story-and-prayer": {
         "en": "Story & Prayer brings one Bible story and one prayer to your evening 🕯️🙏",
         "pt-BR": "O Story & Prayer traz uma história da Bíblia e uma oração para a sua noite 🕯️🙏",
     },

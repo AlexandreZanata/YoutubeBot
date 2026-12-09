@@ -6,7 +6,7 @@
     python3 scripts/nine_dollar_popcorn/render_storyboard.py thumbnail --prop popcorn_plain --price '$9' \
         --words "WHY SO MUCH" --out thumbnail.png
 
-The storyboard contract is docs/channels/nine-dollar-popcorn-storyboard.md. Text and numbers
+The storyboard contract is docs/channels/story-and-prayer-storyboard.md. Text and numbers
 are always drawn here by code, never by an image model. The narration is muxed with one static
 gain: it is never time-stretched, compressed or otherwise processed.
 """

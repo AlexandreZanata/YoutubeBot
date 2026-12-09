@@ -6,7 +6,7 @@
 
 The file formats an agent writes for an episode, the scene types the renderer understands and
 the catalogue of the art and sound library. The kit is `scripts/nine_dollar_popcorn/`; the built
-library is private, reproducible state under `.local/ytbot/library/nine-dollar-popcorn/`.
+library is private, reproducible state under `.local/ytbot/library/story-and-prayer/`.
 
 | File | Written by | Purpose |
 | --- | --- | --- |

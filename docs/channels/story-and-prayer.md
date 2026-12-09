@@ -1,6 +1,6 @@
 # Story & Prayer
 
-`@StoryAndPrayerDaily` · `UC66uwKFxDZX6iSTHucYW0QQ` · slug `nine-dollar-popcorn` (historical) ·
+`@StoryAndPrayerDaily` · `UC66uwKFxDZX6iSTHucYW0QQ` · slug `story-and-prayer` (historical) ·
 English only (American English). Line: **"A story from Scripture. A prayer for today."**
 
 The channel of the `storyandprayer.com` product: one Bible story and one prayer per video. The
@@ -36,7 +36,7 @@ picture, banner and watermark were replaced that day.
   line that sends to `https://storyandprayer.com/start/?src=yt-sap-about` (the free 7-day journal
   and the monthly devotional). Added 2026-12-07 at the owner's request after verifying the channel
   ID; the profile Links field is a separate channel setting and was not touched.
-- **The slug is historical.** `nine-dollar-popcorn` remains the registry key and the private
+- **The slug is historical.** `story-and-prayer` remains the registry key and the private
   folder name until the channel has its own kit; then it moves to `story-and-prayer`.
 - YouTube allows two name changes and two handle changes in 14 days. One of each was used on
   2026-12-07. `@storyandprayer` and `@storyprayer` belong to other channels.
@@ -70,7 +70,7 @@ Cuiaba is one hour ahead of US Eastern time in December.
   field accepts a published long video only. Once the long video is public, link the Short's
   Related video and pin the comments (see the [pipeline](story-and-prayer-pipeline.md), step 12).
 - Tuning the hour never changes the frequency. `python3 -m tools.ytbot reschedule --channel
-  nine-dollar-popcorn` moves already-scheduled future videos to the current slots, and a Short does
+  story-and-prayer` moves already-scheduled future videos to the current slots, and a Short does
   not sit on a channel slot: while a Short is scheduled at 12:00, move videos with
   `upload_run.py RUN --slot ...` instead, which moves one video and verifies it in Studio.
 

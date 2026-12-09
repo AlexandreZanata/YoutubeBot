@@ -33,8 +33,8 @@ algorithms are preserved; new account/adapter modules compose them.
   shared between two profiles, with a timeline), `render_storyboard.py` (validated scene
   storyboard to video, thumbnail, Shorts frame) and `upload_run.py` (owner-approved upload and
   schedule through the bot's own path). Its built library is private state under
-  `.local/ytbot/library/nine-dollar-popcorn/`. See
-  [its pipeline](channels/nine-dollar-popcorn-pipeline.md).
+  `.local/ytbot/library/story-and-prayer/`. See
+  [its pipeline](channels/story-and-prayer-pipeline.md).
 - `tools/ytbot/distribute.py`: audits the future scheduled uploads per channel and spreads a
   block of new videos toward the emptiest channels. See [distribution](DISTRIBUTE.md).
 - `tools/paper_film/`: Paper Diorama film maker for cut-paper Bible mini-films and Shorts. `direction.py`

@@ -25,7 +25,7 @@ UPLOAD_ACCOUNTS = {
     "midnight-tales": "midnight",
     "sepia-atlas": "sepia",
     "bathylora": "bathylora",
-    "nine-dollar-popcorn": "infinite",
+    "story-and-prayer": "infinite",
 }
 
 # Channels whose long videos never come from the still-background batch. They enter

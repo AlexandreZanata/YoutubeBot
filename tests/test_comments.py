@@ -79,7 +79,7 @@ class ReligionReplyTests(unittest.TestCase):
         self.assertNotIn("pray for you", text.lower())      # never a claim that anyone prays over comments
 
     def test_without_a_link_the_reply_still_thanks_and_keeps_the_channel_voice(self):
-        text = comments.reply_text("Beautiful story", "@ana", "nine-dollar-popcorn", "en", "en")
+        text = comments.reply_text("Beautiful story", "@ana", "story-and-prayer", "en", "en")
         self.assertIn("Thank you so much, @ana.", text)
         self.assertIn("Story & Prayer brings one Bible story", text)
         self.assertNotIn("http", text)

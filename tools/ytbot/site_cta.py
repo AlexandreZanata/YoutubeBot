@@ -33,7 +33,7 @@ LANDING = f"https://{SITE_HOST}/start/"
 SOURCES = {
     "reflection": "yt-reflection",
     "whispers-from-heaven": "yt-whispers",
-    "nine-dollar-popcorn": "yt-sap",
+    "story-and-prayer": "yt-sap",
 }
 # The one earlier upload of the converted channel is a private pricing video that stays private.
 EXCLUDED = frozenset({"STP5N04RJI8"})
@@ -132,7 +132,7 @@ def stamp_meta(meta: dict, slug: str | None = None, run_dir: Path | None = None,
 def _packaged_comment(slug: str, video_id: str) -> str:
     """Story & Prayer episodes are packaged with their own pinned comment (the episode's `for you`
     prayer line and its story page link): when that run exists, it is the comment, not the generic one."""
-    if slug != "nine-dollar-popcorn":
+    if slug != "story-and-prayer":
         return ""
     root = config.ROOT / ".local/ytbot/channels" / slug
     for upload in root.rglob("upload.json"):
@@ -179,11 +179,28 @@ def _record(slug: str, video_id: str, **fields) -> None:
 
 # ---- the channel's videos ---------------------------------------------------------------------
 
+CATALOG_ATTEMPTS = 3
+CATALOG_RETRY_WAIT = 20
+
+
+def _fetch_complete(context, shorts: bool) -> dict:
+    """One complete catalog read; Studio now and then answers a page click with nothing, so retry a few times."""
+    for attempt in range(1, CATALOG_ATTEMPTS + 1):
+        try:
+            return catalog.fetch_creator_videos(context, shorts=shorts, complete=True)
+        except RuntimeError as error:
+            if attempt == CATALOG_ATTEMPTS:
+                raise
+            log(f"catalog read {attempt} of {CATALOG_ATTEMPTS} failed ({error}); trying again")
+            time.sleep(CATALOG_RETRY_WAIT)
+    raise AssertionError("unreachable")
+
+
 def collect(context) -> list[dict]:
     """Every video of the active channel, Shorts first so a Short is never taken for a long video."""
     found: dict[str, dict] = {}
     for shorts in (True, False):
-        payload = catalog.fetch_creator_videos(context, shorts=shorts, complete=True)
+        payload = _fetch_complete(context, shorts)
         for video in payload.get("videos", []):
             video_id = video.get("videoId")
             if not video_id or video_id in found or video_id in EXCLUDED:
@@ -319,6 +336,11 @@ def _post(page, text: str) -> None:
     page.locator("ytd-comment-simplebox-renderer #submit-button").first.click()
 
 
+# The comment menu speaks the browser's interface language: the youtube-2 profile (Whispers From Heaven)
+# is Portuguese and words the item "Fixar no topo", the other profiles word it "Pin".
+PIN_ITEM = re.compile(r"^\s*(Pin|Fixar)(\s+(comment|no topo|coment\w+))?\s*$", re.IGNORECASE)
+
+
 def _pin(page, thread: dict) -> bool:
     node = page.locator("ytd-comment-thread-renderer").nth(thread["index"])
     node.scroll_into_view_if_needed()
@@ -326,7 +348,7 @@ def _pin(page, thread: dict) -> bool:
     node.locator("#action-menu button").first.click()
     page.wait_for_timeout(1200)
     item = page.locator("ytd-menu-popup-renderer tp-yt-paper-item").filter(
-        has_text=re.compile(r"^\s*(Pin|Fixar)\s*$"))
+        has_text=PIN_ITEM)
     if not item.count():
         page.keyboard.press("Escape")
         return False

@@ -41,7 +41,7 @@ browser opens.
 Every registered channel enters the audit and the allocation (owner decision 2026-12-09:
 "distribui" covers **all** channels), including the documentary channels
 (`channels.DOCUMENTARY_CHANNELS`, Sepia Atlas and Bathylora) and Story & Prayer
-(`channels.STORYBOARD_CHANNELS`, registry slug `nine-dollar-popcorn`). Production stays
+(`channels.STORYBOARD_CHANNELS`, registry slug `story-and-prayer`). Production stays
 separate for those: `batch` refuses them, so distribute logs their allocation and the exact
 own-pipeline command instead of batch-running them — the documentary pipeline
 (`documentary init|collect|audit|narrate|render|qc`, real archival/oceanographic photos,
