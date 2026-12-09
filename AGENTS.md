@@ -154,7 +154,8 @@ link in English replies only, never on criticism, once per commenter per 30 days
 
 The channel created as Nine Dollar Popcorn is now **Story & Prayer** (owner decision 2026-12-07).
 It stays in `channels.STORYBOARD_CHANNELS`: `batch` and `run` refuse it and `distribute` and
-`distribute-shorts` skip it; never publish a still image with subtitles as its long video. Its
+`distribute` includes it in planning/allocation since 2026-12-09 (production stays in its
+ episode pipeline) and `distribute-shorts` skips it; never publish a still image with subtitles as its long video. Its
 long videos follow the [Story and Prayer format](docs/STORY-AND-PRAYER-FORMAT.md) and its
 [episode pipeline](docs/channels/story-and-prayer-pipeline.md). The owner approved the pilot format
 on 2026-12-07 and episode 1 (*Hannah*) and its Short are scheduled: produce further episodes and
@@ -181,7 +182,8 @@ init|collect|audit|narrate|render|qc`. Researched archival photographs carry the
 cover, which is a real photograph with the editorial title burned over it, exactly like the first
 two episodes of each channel. Never generate an AI thumbnail and use it as the video background,
 never run these channels through the normal batch/distribution path, and never cut narration to
-hide a missing photo. `batch` refuses them, `distribute` skips them, and the renderer refuses a
+hide a missing photo. `batch` refuses them; `distribute` includes them in planning/allocation
+ since 2026-12-09 but production stays in this pipeline, and the renderer refuses a
 generated cover. See [documentary format](docs/DOCUMENTARY-FORMAT.md).
 
 ## Autonomous operation (owner decision 2026-11-20)

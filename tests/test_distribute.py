@@ -30,12 +30,14 @@ class AllocationTests(unittest.TestCase):
 
 
 class DocumentaryChannelTests(unittest.TestCase):
-    def test_documentary_channels_never_enter_the_water_fill(self):
+    def test_documentary_channels_enter_the_water_fill_planning(self):
+        # Planning includes them (owner decision 2026-12-09); production stays in the
+        # documentary pipeline — the batch refusal below is unchanged.
         from tools.ytbot import channels
 
         audited = distribute.audit()
         for slug in channels.DOCUMENTARY_CHANNELS:
-            self.assertNotIn(slug, audited)
+            self.assertIn(slug, audited)
 
     def test_batch_refuses_documentary_channels(self):
         from types import SimpleNamespace
@@ -95,13 +97,15 @@ class BrowserImageOptionsTests(unittest.TestCase):
 
 
 class StoryboardChannelTests(unittest.TestCase):
-    def test_storyboard_channels_never_enter_the_water_fill(self):
+    def test_own_pipeline_channels_enter_the_water_fill_planning(self):
+        # Owner decision 2026-12-09: "distribui" covers ALL channels. Documentary and
+        # storyboard channels are audited/allocated like the rest; only their
+        # production path stays out of the batch (see the refusal test below).
         from tools.ytbot import channels
 
-        self.assertIn("nine-dollar-popcorn", channels.STORYBOARD_CHANNELS)
-        for slug in channels.STORYBOARD_CHANNELS:
-            self.assertNotIn(slug, distribute.audit())
-            self.assertNotIn(slug, distribute.audit_dates())
+        for slug in channels.STORYBOARD_CHANNELS + channels.DOCUMENTARY_CHANNELS:
+            self.assertIn(slug, distribute.audit())
+            self.assertIn(slug, distribute.audit_dates())
 
     def test_batch_refuses_storyboard_channels(self):
         from types import SimpleNamespace

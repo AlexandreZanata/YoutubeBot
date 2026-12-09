@@ -50,9 +50,9 @@ and `article.txt`. Never edit those by hand.
 
 ## 4. Narration
 
-ChatGPT web Read aloud is the default narrator (owner decision 2026-12-07): the whole text goes in one
-message through the legacy profile (ChatGPT login and the capture extension), Read aloud plays it in
-the voice the owner selected (Cove), the extension records it and faster-whisper times every sentence.
+Local ZONOS3-Mini is the narrator (owner decision 2026-12-09, replacing ChatGPT Read aloud):
+`narrate_chatgpt.py` (file name historical) sends the whole text to the local server's approved
+English voice (Thaddeus, `tools.ytbot.zonos`) and faster-whisper times every sentence.
 
 ```bash
 PYTHONPATH=. python3 $SP/narrate_chatgpt.py $RUN/narration.json > $RUN/narrate-chatgpt.log 2>&1   # about 2 minutes

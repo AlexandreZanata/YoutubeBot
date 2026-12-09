@@ -16,9 +16,13 @@ picture, banner and watermark were replaced that day.
   2026-12-07 and asked for *Hannah*, day one of The Waiting Season, to be scheduled with its Short:
   the episode is `DQIXNkrC_qE` (2026-12-07 21:00 Cuiaba, moved up from 12-09 at the owner's request)
   and the Short `IvFkkgcpEzI` (2026-12-08 12:00 Cuiaba). Both follow the [Story and Prayer format](../STORY-AND-PRAYER-FORMAT.md) and the
-  [episode pipeline](story-and-prayer-pipeline.md). Produce further episodes only when the owner
-  asks for them, and upload each one only when they ask to schedule it.
-  `batch` and `run` refuse the channel and `distribute` and `distribute-shorts` skip it.
+  [episode pipeline](story-and-prayer-pipeline.md). Further episodes are produced through that
+  pipeline when `distribute` allocates them (owner decision 2026-12-09: "distribui" covers all
+  channels) or when the owner asks directly, and uploaded only through the pipeline's own
+  packager/upload steps.
+  `batch` and `run` refuse the channel (never a still image as the long video); `distribute`
+  includes it in the audit/allocation and logs the episode-pipeline command, and
+  `distribute-shorts` skips it (Shorts are cut from the long videos).
 - **Upload profile:** `infinite`, shared with Infinite Random Worlds. Switch the brand channel,
   never sign out.
 - **The site is live, so every description and a pinned comment carry the link.** The owner
@@ -140,12 +144,13 @@ by the image tool; the name and the line on the banner are drawn by `build.py`.
 `scripts/story_and_prayer/` (tests in `tests/test_story_and_prayer_kit.py`) holds the Scripture
 ledger and checker, the episode validator, the Codex scene art with contact sheets and shot boxes,
 the stills renderer (camera moves, dissolves, code-drawn verse and prayer lines, end card) and the
-packager (subtitles, chapters, description, pinned comment), the vertical Short renderer and the
-one-pass ChatGPT narrator. The exact commands are in the [episode pipeline](story-and-prayer-pipeline.md).
-Narration is ChatGPT web Read aloud (Cove) in one pass, `narrate_chatgpt.py`, the default since the owner's
-2026-12-07 decision; the alternative is `scripts/nine_dollar_popcorn/narrate_gemini.py`, whose voice-check
-sentence names the old channel on purpose, because it is the fixed line the approved voice was measured
-on. Never change it, and never mix the two voices inside one video.
+packager (subtitles, chapters, description, pinned comment) and the vertical Short renderer.
+The exact commands are in the [episode pipeline](story-and-prayer-pipeline.md).
+Narration is local ZONOS3-Mini (Thaddeus, English profile) in one pass via
+`narrate_chatgpt.py` (file name historical) since the owner's 2026-12-09 decision that replaced
+ChatGPT/Gemini web audio on every channel; see [ZONOS narration](../ZONOS-NARRATION.md). The
+storyboard kit's sentence-by-sentence Gemini narrator (`scripts/nine_dollar_popcorn/narrate_gemini.py`)
+remains reference material only and is not mixed into episodes.
 
 ## Not built yet
 
