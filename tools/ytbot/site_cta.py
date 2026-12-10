@@ -500,8 +500,8 @@ def run_channel(slug: str, actions: tuple[str, ...], limit: int | None, dry_run:
         channels.apply(slug)
         runtime.start_hidden_chrome()
         with sync_playwright() as playwright:
-            browser = playwright.chromium.connect_over_cdp(
-                f"http://127.0.0.1:{store.account(identifier)['cdp_port']}", timeout=60000)
+            browser = runtime.connect_cdp(
+                playwright, f"http://127.0.0.1:{store.account(identifier)['cdp_port']}")
             context = browser.contexts[0]
             account.ensure_channel(context)
             videos = collect(context)

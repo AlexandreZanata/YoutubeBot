@@ -209,7 +209,7 @@ def run_shorts(channel_slug: str, count: int = 12, per_day: int = 2,
     failures = []
     with sync_playwright() as playwright:
         gen_browser, gen = runtime.connect_hidden(playwright)
-        upload_browser = playwright.chromium.connect_over_cdp(f"http://127.0.0.1:{upload_cdp}")
+        upload_browser = runtime.connect_cdp(playwright, f"http://127.0.0.1:{upload_cdp}")
         up = upload_browser.contexts[0]
         account.ensure_channel(up)
         runtime.configure_downloads(gen_browser)

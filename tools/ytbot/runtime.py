@@ -13,6 +13,7 @@ import sqlite3
 import subprocess
 import time
 import urllib.request
+from urllib.parse import urlparse
 from contextvars import ContextVar
 from datetime import datetime
 from pathlib import Path
@@ -353,11 +354,106 @@ def setup_profile() -> None:
     log("profile configured")
 
 
+# Pages the bot itself opens, by escalation level. A hung Studio upload tab is the usual reason a debug port
+# stops answering; the second level adds the generation tabs. Anything else (a Google sign-in page, a window
+# the owner is using) is never touched.
+STALE_TAB_HOSTS = (
+    ("studio.youtube.com",),
+    ("studio.youtube.com", "chatgpt.com", "gemini.google.com", "labs.google"),
+)
+CDP_CONNECT_ATTEMPTS = 3
+CDP_CONNECT_TIMEOUT_MS = 60000
+
+
+def _cdp_request(port: int, path: str, method: str = "GET", timeout: float = 8) -> bytes:
+    request = urllib.request.Request(f"http://127.0.0.1:{port}{path}", method=method)
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return response.read()
+
+
+def attached_clients(port: int, tables: tuple[str, ...] = ("/proc/net/tcp", "/proc/net/tcp6")) -> int:
+    """Established connections to a local debug port, that is, automation currently attached."""
+    count = 0
+    for table in tables:
+        try:
+            lines = Path(table).read_text().splitlines()[1:]
+        except OSError:
+            continue
+        for line in lines:
+            fields = line.split()
+            if len(fields) < 4 or fields[3] != "01":
+                continue
+            try:
+                if int(fields[1].rsplit(":", 1)[1], 16) == port:
+                    count += 1
+            except (IndexError, ValueError):
+                continue
+    return count
+
+
+def close_stale_tabs(port: int, level: int = 0) -> list[str]:
+    """Close the bot's own idle tabs in a browser that stopped answering the debug protocol.
+
+    Only tabs, never the browser: cookies, local storage and every signed-in account stay as they are. It does
+    nothing while any automation is attached to the port (a tab may be in use), keeps at least one page open so
+    Chrome never quits with its last window, and leaves pages outside the bot's own hosts alone.
+    """
+    if attached_clients(port):
+        return []
+    try:
+        targets = json.loads(_cdp_request(port, "/json/list"))
+    except (OSError, ValueError):
+        return []
+    pages = [target for target in targets if target.get("type") == "page"]
+    hosts = STALE_TAB_HOSTS[min(level, len(STALE_TAB_HOSTS) - 1)]
+    stale = [page for page in pages if urlparse(page.get("url", "")).hostname in hosts]
+    if not stale:
+        return []
+    try:
+        if len(stale) == len(pages):
+            _cdp_request(port, "/json/new?about:blank", "PUT")
+    except OSError:
+        return []
+    closed = []
+    for page in stale:
+        try:
+            _cdp_request(port, f"/json/close/{page['id']}")
+            closed.append(urlparse(page.get("url", "")).hostname or "page")
+        except (OSError, KeyError):
+            continue
+    return closed
+
+
+def connect_cdp(playwright, url: str, *, timeout: int = CDP_CONNECT_TIMEOUT_MS,
+                attempts: int = CDP_CONNECT_ATTEMPTS, **options):
+    """Attach to a bot browser, recovering from stale tabs that keep it from answering.
+
+    A browser whose crashed run left a frozen Studio tab accepts the connection and then never finishes the
+    attach, so every later run timed out for minutes. After each timeout this closes the leftover tabs of the
+    bot's own hosts (when no other automation is attached) and tries again. The browser itself is never
+    restarted and no session is signed out.
+    """
+    port = urlparse(url).port
+    last_error: Exception | None = None
+    for attempt in range(attempts):
+        try:
+            return playwright.chromium.connect_over_cdp(url, timeout=timeout, **options)
+        except Exception as error:
+            last_error = error
+            if attempt == attempts - 1:
+                break
+            time.sleep(1)
+            closed = close_stale_tabs(port, attempt) if port else []
+            summary = str(error).splitlines()[0][:100]
+            log(f"debug port {port} did not answer ({summary}); "
+                f"closed {len(closed)} stale tab(s); retrying")
+            time.sleep(2)
+    raise last_error
+
+
 def connect_hidden(playwright):
     _assert_cdp_owner()
-    browser = playwright.chromium.connect_over_cdp(
-        f"http://127.0.0.1:{config.CDP_PORT}"
-    )
+    browser = connect_cdp(playwright, f"http://127.0.0.1:{config.CDP_PORT}")
     context = browser.contexts[0]
     try:
         context.grant_permissions(

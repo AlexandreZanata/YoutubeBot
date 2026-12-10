@@ -11,7 +11,7 @@ import contextlib
 import time
 from pathlib import Path
 
-from . import config
+from . import config, runtime
 from .shorts_video import flow_browser
 
 GEMINI_URL = "https://gemini.google.com/app"
@@ -52,8 +52,7 @@ def _session(playwright=None):
         flow_browser.ensure_configured_flow_browser(GEMINI_URL)
     except (OSError, RuntimeError, ValueError) as error:
         raise GeminiProfileUnavailableError(str(error)) from error
-    browser = playwright.chromium.connect_over_cdp(
-        f"http://127.0.0.1:{CDP_PORT}", timeout=60000)
+    browser = runtime.connect_cdp(playwright, f"http://127.0.0.1:{CDP_PORT}")
     try:
         yield browser
     finally:

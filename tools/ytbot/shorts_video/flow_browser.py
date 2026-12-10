@@ -465,7 +465,7 @@ def check_flow_readiness(
 
         ensure_hidden_flow_browser(store)
         with sync_playwright() as playwright:
-            browser = playwright.chromium.connect_over_cdp(f"http://127.0.0.1:{FLOW_CDP_PORT}")
+            browser = runtime.connect_cdp(playwright, f"http://127.0.0.1:{FLOW_CDP_PORT}")
             context = browser.contexts[0]
             page = context.new_page()
             try:

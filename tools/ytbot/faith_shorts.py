@@ -908,7 +908,7 @@ def queued_topics(channel_slug: str, root: Path, start_index: int = 0) -> list[s
 def _open_studio(cdp_port):
     playwright = sync_playwright().start()
     try:
-        browser = playwright.chromium.connect_over_cdp(f"http://127.0.0.1:{cdp_port}")
+        browser = runtime.connect_cdp(playwright, f"http://127.0.0.1:{cdp_port}")
         context = browser.contexts[0]
         with runtime.defer_login_requests():
             account.ensure_channel(context)

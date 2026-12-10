@@ -88,8 +88,7 @@ def _upload_worker(upload_cdp: int | None, topic: str, slot, failures: list) -> 
     """One upload in its own thread with its own CDP connection (sync API rule)."""
     with sync_playwright() as playwright:
         if upload_cdp:
-            browser = playwright.chromium.connect_over_cdp(
-                f"http://127.0.0.1:{upload_cdp}", timeout=60000)
+            browser = runtime.connect_cdp(playwright, f"http://127.0.0.1:{upload_cdp}")
             upload_context = browser.contexts[0]
         else:
             _browser, upload_context = runtime.connect_hidden(playwright)
@@ -150,7 +149,7 @@ def _refresh_catalog(context) -> None:
 def _upload_context(playwright, context, upload_cdp):
     if not upload_cdp:
         return context
-    browser = playwright.chromium.connect_over_cdp(f"http://127.0.0.1:{upload_cdp}")
+    browser = runtime.connect_cdp(playwright, f"http://127.0.0.1:{upload_cdp}")
     upload_context = browser.contexts[0]
     account.ensure_channel(upload_context)
     return upload_context
