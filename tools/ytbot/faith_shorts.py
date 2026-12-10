@@ -477,6 +477,80 @@ for _slug, _topics in QUEUE_EXTENSION_4.items():
     CHANNELS[_slug]["topics"] = CHANNELS[_slug]["topics"] + _topics
 
 
+# Owner request 2026-12-10: 60 Shorts across the channels. The water-fill by queue end needs these fresh topics
+# (Reflection 21, Infinite 10, Zaflas 8, Sepia Atlas 5, Zanata 3, Vocal Pages 2, Story & Prayer 1). Zaflas stays
+# Brazilian Portuguese; every other channel is English. Scripture is never invented: the biblical topics name a
+# story and the Short is written from it.
+QUEUE_EXTENSION_5 = {
+    "reflection": (
+        "Naomi: When Grief Rewrites Your Name",
+        "Ruth in the Field: When Loyalty Finds a Harvest",
+        "Joseph in the Pit: When Family Becomes the Wound",
+        "Hagar in the Desert: When You Feel Unseen",
+        "Jacob at the Ford: When You Wrestle Until Dawn",
+        "Moses at the Bush: When You Say Send Someone Else",
+        "Rahab at the Window: When Faith Hangs by a Scarlet Cord",
+        "Gideon in the Winepress: When You Hide From Your Calling",
+        "Samuel in the Night: When You Hear Your Name Called",
+        "David in the Cave: When You Choose Mercy Over Revenge",
+        "Abigail on the Road: When Wisdom Steps Between Two Fires",
+        "Elisha's Servant: When Your Eyes Are Opened to Help",
+        "The Widow's Oil: When You Have Only a Little Left",
+        "Daniel in the Lions' Den: When Prayer Is a Habit, Not a Crisis",
+        "Esther at the Gate: When Courage Costs Everything",
+        "Nehemiah on the Wall: When Rebuilding Starts With a Prayer",
+        "Martha at the Table: When Busyness Crowds Out Presence",
+        "Zacchaeus in the Tree: When Curiosity Becomes Repentance",
+        "Bartimaeus by the Road: When You Refuse to Stay Quiet",
+        "Thomas in the Room: When Doubt Asks for Proof",
+        "Paul in the Prison: When Chains Cannot Silence Praise",
+    ),
+    "infinite-random-worlds": (
+        "A City Built Inside a Sleeping Giant's Dream",
+        "The Moon That Lends Its Gravity",
+        "A Desert Where Every Footstep Plants a Star",
+        "The Train That Visits Only Forgotten Stations",
+        "A World Where Shadows Keep the Memories",
+        "The Island That Drifts Toward Lonely Sailors",
+        "A Forest Where the Seasons Argue",
+        "The Clockmaker of the Last Tomorrow",
+        "A Planet Where Rain Falls as Music",
+        "The Bridge Between Two Different Skies",
+    ),
+    "zaflas": (
+        "Por que a regulagem do bico muda o tamanho da gota?",
+        "Como a compactação do solo reduz a produtividade da soja?",
+        "O que o pH da água faz na calda de pulverização?",
+        "Rotação de pastagem: como evitar o sobrepastejo?",
+        "Silagem de milho: qual é o ponto certo de colheita?",
+        "Como o sal mineral muda o ganho do gado a pasto?",
+        "Terraceamento: como segurar a enxurrada na lavoura?",
+        "Por que a análise de solo vem antes da adubação?",
+    ),
+    "sepia-atlas": (
+        "The Milkman's Morning Route in 1907",
+        "A Parlor Piano and the Evening Sing-Along",
+        "The Day the Telephone Came to Town",
+        "A Country Fair Quilt Competition, 1903",
+        "The Ferry Crossing Before the Bridge",
+    ),
+    "zanata": (
+        "The Prince by Machiavelli: Power and the Price of Being Feared",
+        "Man's Search for Meaning by Viktor Frankl: Finding Purpose in Suffering",
+        "Thinking, Fast and Slow by Daniel Kahneman: The Two Systems of the Mind",
+    ),
+    "vocal-pages": (
+        "The Message You Typed and Never Sent",
+        "The Comfort of a Familiar Footstep",
+    ),
+    "story-and-prayer": (
+        "The Widow's Two Coins: A Prayer for Small Offerings",
+    ),
+}
+for _slug, _topics in QUEUE_EXTENSION_5.items():
+    CHANNELS[_slug]["topics"] = CHANNELS[_slug]["topics"] + _topics
+
+
 
 def log(message: str) -> None:
     print(f"[faith-shorts] {message}", flush=True)
