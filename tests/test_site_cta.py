@@ -198,5 +198,46 @@ class CatalogRetryTests(unittest.TestCase):
         self.assertEqual(fetch.call_count, site_cta.CATALOG_ATTEMPTS)
 
 
+class PinSweepTests(unittest.TestCase):
+    """The pin task every channel visit carries, like the daily Community post."""
+
+    def test_a_religion_channel_visit_pins_the_videos_that_went_public_since_the_last_one(self):
+        videos = [{"id": "abc"}]
+        with mock.patch.object(site_cta.config, "CHANNEL", channels.CHANNELS["reflection"]), \
+                mock.patch.object(site_cta, "collect", return_value=videos) as collect, \
+                mock.patch.object(site_cta, "run_pins", return_value={"pinned": 1}) as pins:
+            result = site_cta.pin_sweep("context")
+        collect.assert_called_once_with("context")
+        pins.assert_called_once_with("context", "reflection", videos, limit=site_cta.SWEEP_LIMIT)
+        self.assertEqual(result, {"pinned": 1})
+
+    def test_a_sweep_stays_short_enough_to_run_before_every_action(self):
+        self.assertLessEqual(site_cta.SWEEP_LIMIT, 3)
+
+    def test_other_channels_are_never_visited_for_the_call_to_action(self):
+        for slug in set(channels.CHANNELS) - set(RELIGION):
+            with mock.patch.object(site_cta.config, "CHANNEL", channels.CHANNELS[slug]), \
+                    mock.patch.object(site_cta, "collect") as collect, \
+                    mock.patch.object(site_cta, "run_pins") as pins:
+                self.assertEqual(site_cta.pin_sweep("context"), {}, slug)
+            collect.assert_not_called()
+            pins.assert_not_called()
+
+    def test_a_failed_sweep_is_logged_and_never_stops_the_action_that_called_it(self):
+        with mock.patch.object(site_cta.config, "CHANNEL", channels.CHANNELS["whispers-from-heaven"]), \
+                mock.patch.object(site_cta, "collect", side_effect=RuntimeError("Studio is slow")), \
+                mock.patch.object(site_cta, "log") as log:
+            self.assertEqual(site_cta.pin_sweep("context"), {})
+        self.assertIn("pin sweep warning", log.call_args.args[0])
+        self.assertIn("Studio is slow", log.call_args.args[0])
+
+    def test_a_login_request_still_reaches_the_caller_that_owns_it(self):
+        expired = site_cta.runtime.DeferredLogin("https://accounts.google.com", "session expired")
+        with mock.patch.object(site_cta.config, "CHANNEL", channels.CHANNELS["story-and-prayer"]), \
+                mock.patch.object(site_cta, "collect", side_effect=expired):
+            with self.assertRaises(site_cta.runtime.DeferredLogin):
+                site_cta.pin_sweep("context")
+
+
 if __name__ == "__main__":
     unittest.main()

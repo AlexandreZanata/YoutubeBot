@@ -136,5 +136,51 @@ class ReligionReplyTests(unittest.TestCase):
         self.assertEqual(journal["c2"]["state"], "replied")
 
 
+def _playwright_over(context):
+    """A stand-in for sync_playwright() whose only browser holds `context`."""
+    browser = mock.Mock()
+    browser.contexts = [context]
+    playwright = mock.Mock()
+    playwright.chromium.connect_over_cdp.return_value = browser
+    manager = mock.MagicMock()
+    manager.__enter__.return_value = playwright
+    return manager
+
+
+class PinSweepAfterInboxTests(unittest.TestCase):
+    """Every pre-run inbox visit also pins the call to action on new religion videos."""
+
+    def visit(self, slugs, dry_run, sweep_error=None):
+        context = mock.Mock(name="context")
+        store = mock.MagicMock()
+        store.account.return_value = {"cdp_port": 9999}
+        with mock.patch.object(comments, "AccountStore", return_value=store), \
+                mock.patch.object(comments, "account_for", return_value="reflection"), \
+                mock.patch.object(comments.channels, "apply"), \
+                mock.patch.object(comments.runtime, "start_hidden_chrome"), \
+                mock.patch.object(comments.account, "ensure_channel"), \
+                mock.patch.object(comments, "answer", return_value={"replied": 0}), \
+                mock.patch.object(comments, "log"), \
+                mock.patch("playwright.sync_api.sync_playwright", return_value=_playwright_over(context)), \
+                mock.patch("tools.ytbot.site_cta.pin_sweep", side_effect=sweep_error) as sweep:
+            results = comments.answer_all(slugs=slugs, dry_run=dry_run)
+        return results, sweep, context
+
+    def test_each_channel_visit_runs_the_pin_sweep_in_the_channel_browser(self):
+        results, sweep, context = self.visit(["reflection", "whispers-from-heaven"], dry_run=False)
+        self.assertEqual(set(results), {"reflection", "whispers-from-heaven"})
+        self.assertEqual(sweep.call_count, 2)
+        sweep.assert_called_with(context)
+
+    def test_a_dry_run_never_pins(self):
+        _results, sweep, _context = self.visit(["reflection"], dry_run=True)
+        sweep.assert_not_called()
+
+    def test_a_failing_sweep_keeps_the_inbox_result(self):
+        results, sweep, _context = self.visit(["reflection"], dry_run=False, sweep_error=RuntimeError("boom"))
+        sweep.assert_called_once()
+        self.assertEqual(results["reflection"], {"replied": 0})
+
+
 if __name__ == "__main__":
     unittest.main()

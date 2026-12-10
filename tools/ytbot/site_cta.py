@@ -70,6 +70,7 @@ JOURNAL_DIR = config.ROOT / ".local/ytbot/site-cta"
 COMMENT_GAP = (200, 380)  # seconds between two comments of one channel
 EDIT_GAP = (3, 7)
 FAILURES_BEFORE_STOP = 5
+SWEEP_LIMIT = 3  # videos a sweep pins per channel visit: about ten minutes at the comment gap
 
 
 def log(message: str) -> None:
@@ -485,6 +486,25 @@ def pin_published(context, limit: int = 6) -> dict:
     if not enabled(slug):
         return {}
     return run_pins(context, slug, collect(context), limit=limit)
+
+
+def pin_sweep(context, limit: int = SWEEP_LIMIT) -> dict:
+    """The pin task of every channel visit, next to the daily Community post.
+
+    Whenever the bot opens a religion channel for any action, it first pins the call to action on the
+    videos that went public since the last visit. The journal makes it idempotent and it never posts a
+    comment twice. A failure is logged and never stops the action that called it; only a login request
+    passes through, because the caller owns that decision."""
+    slug = config.CHANNEL.slug if config.CHANNEL else ""
+    if not enabled(slug):
+        return {}
+    try:
+        return pin_published(context, limit=limit)
+    except runtime.DeferredLogin:
+        raise
+    except Exception as error:
+        log(f"{slug}: pin sweep warning: {error}")
+        return {}
 
 
 def run_channel(slug: str, actions: tuple[str, ...], limit: int | None, dry_run: bool) -> dict:

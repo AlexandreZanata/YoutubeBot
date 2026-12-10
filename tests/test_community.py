@@ -121,5 +121,63 @@ class ThumbnailStyleTests(unittest.TestCase):
         self.assertEqual(styles[:2], ["dense", "classic"])
 
 
+def _playwright_over(context):
+    """A stand-in for sync_playwright() whose only browser holds `context`."""
+    browser = mock.Mock()
+    browser.contexts = [context]
+    playwright = mock.Mock()
+    playwright.chromium.connect_over_cdp.return_value = browser
+    manager = mock.MagicMock()
+    manager.__enter__.return_value = playwright
+    return manager
+
+
+class PinSweepAfterPostTests(unittest.TestCase):
+    """The daily Community post and the pin sweep travel together on every channel visit."""
+
+    def publish_all(self, dry_run):
+        context = mock.Mock(name="context")
+        store = mock.MagicMock()
+        store.load.return_value = {"bindings": {"reflection": {"account_id": "reflection"}}}
+        store.account.return_value = {"cdp_port": 9999}
+        with mock.patch("tools.ytbot.accounts_store.AccountStore", return_value=store), \
+                mock.patch("tools.ytbot.channels.apply"), \
+                mock.patch("tools.ytbot.runtime.start_hidden_chrome"), \
+                mock.patch("tools.ytbot.account.ensure_channel"), \
+                mock.patch.object(community, "related_video", return_value={"title": "Hannah"}), \
+                mock.patch.object(community, "ensure_post", return_value={"state": "posted"}) as post, \
+                mock.patch("playwright.sync_api.sync_playwright", return_value=_playwright_over(context)), \
+                mock.patch("tools.ytbot.site_cta.pin_sweep") as sweep:
+            results = community.publish_all(slugs=["reflection"], dry_run=dry_run)
+        return results, post, sweep, context
+
+    def test_the_daily_post_task_is_followed_by_the_pin_sweep(self):
+        results, post, sweep, context = self.publish_all(dry_run=False)
+        self.assertEqual(results["reflection"], {"state": "posted"})
+        post.assert_called_once()
+        sweep.assert_called_once_with(context)
+
+    def test_a_dry_run_posts_and_pins_nothing_new(self):
+        _results, _post, sweep, _context = self.publish_all(dry_run=True)
+        sweep.assert_not_called()
+
+    def test_the_single_channel_command_pins_after_its_post(self):
+        from types import SimpleNamespace
+
+        from tools.ytbot import cli
+
+        context = mock.Mock(name="context")
+        for dry_run in (False, True):
+            with mock.patch.object(cli.channels, "apply"), \
+                    mock.patch.object(cli.runtime, "start_hidden_chrome"), \
+                    mock.patch.object(cli.runtime, "connect_hidden", return_value=(mock.Mock(), context)), \
+                    mock.patch.object(cli.account, "ensure_channel"), \
+                    mock.patch.object(cli.community, "ensure_post"), \
+                    mock.patch("playwright.sync_api.sync_playwright", return_value=mock.MagicMock()), \
+                    mock.patch("tools.ytbot.site_cta.pin_sweep") as sweep:
+                cli.command_community(SimpleNamespace(channel="reflection", topic=["Hannah"], dry_run=dry_run))
+            self.assertEqual(sweep.call_count, 0 if dry_run else 1, dry_run)
+
+
 if __name__ == "__main__":
     unittest.main()

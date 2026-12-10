@@ -342,6 +342,8 @@ def advance(item: dict) -> None:
     """Continue one frozen topic through a Studio-confirmed schedule."""
     from playwright.sync_api import sync_playwright
 
+    from . import site_cta
+
     slug, topic = item["channel"], item["topic"]
     if item["kind"] != "long" or slug in channels.DOCUMENTARY_CHANNELS:
         raise ValueError("production long worker requires a long-form channel item")
@@ -384,6 +386,11 @@ def advance(item: dict) -> None:
             if "channel identity mismatch" in str(error):
                 raise ProductionBlocked("identity_mismatch", str(error)) from error
             raise
+        try:
+            with runtime.defer_login_requests():
+                site_cta.pin_sweep(upload_context)  # religion channels: pin comments on new public videos
+        except runtime.DeferredLogin as error:
+            _request_login(error)
         try:
             if not receipt:
                 _assets(playwright, store, upload_context, upload_profile, topic, run_dir, item)
