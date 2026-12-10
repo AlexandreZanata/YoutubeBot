@@ -2,8 +2,11 @@ import io
 import shutil
 import tempfile
 import unittest
+import unittest.mock
+import urllib.error
 import wave
 from pathlib import Path
+from unittest.mock import patch
 
 from tools.ytbot import zonos
 
@@ -54,7 +57,7 @@ class ZonosNarrationTests(unittest.TestCase):
             zonos.narrate("  ", Path(directory) / "narration.aac", generate_wav=lambda payload: _wav_bytes())
 
     def test_unreachable_server_fails_loud_without_web_fallback(self):
-        with tempfile.TemporaryDirectory() as directory:
+        with tempfile.TemporaryDirectory() as directory, patch.object(zonos, "RETRY_WAITS", ()):
             with self.assertRaises(zonos.ZonosUnavailable):
                 zonos.narrate("Hello world.", Path(directory) / "narration.aac",
                               channel_slug="zaflas", base_url="http://127.0.0.1:9")
@@ -85,3 +88,42 @@ class ZonosNarrationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ZonosRestartTests(unittest.TestCase):
+    """A supervised restart of the server must not fail the narration in flight."""
+
+    def test_post_retries_until_the_restarted_server_answers(self):
+        calls = []
+
+        def flaky(request, timeout=0):
+            calls.append(request.full_url)
+            if len(calls) < 3:
+                raise urllib.error.URLError(ConnectionRefusedError(111, "refused"))
+            response = unittest.mock.MagicMock()
+            response.__enter__.return_value.read.return_value = b"RIFFwav"
+            return response
+
+        with patch.object(zonos, "RETRY_WAITS", (0, 0, 0)), patch.object(zonos.urllib.request, "urlopen", flaky):
+            self.assertEqual(zonos._http_post_wav("http://127.0.0.1:1919", {"text": "Hi"}), b"RIFFwav")
+        self.assertEqual(len(calls), 3)
+
+    def test_post_gives_up_with_zonos_unavailable_after_the_last_wait(self):
+        def down(request, timeout=0):
+            raise urllib.error.URLError(ConnectionRefusedError(111, "refused"))
+
+        with patch.object(zonos, "RETRY_WAITS", (0, 0)), patch.object(zonos.urllib.request, "urlopen", down):
+            with self.assertRaises(zonos.ZonosUnavailable):
+                zonos._http_post_wav("http://127.0.0.1:1919", {"text": "Hi"})
+
+    def test_a_server_error_is_not_retried_as_a_crash(self):
+        calls = []
+
+        def rejects(request, timeout=0):
+            calls.append(1)
+            raise urllib.error.HTTPError(request.full_url, 400, "bad", {}, io.BytesIO(b"bad text"))
+
+        with patch.object(zonos, "RETRY_WAITS", (0, 0)), patch.object(zonos.urllib.request, "urlopen", rejects):
+            with self.assertRaisesRegex(RuntimeError, "failed .400."):
+                zonos._http_post_wav("http://127.0.0.1:1919", {"text": "Hi"})
+        self.assertEqual(len(calls), 1)

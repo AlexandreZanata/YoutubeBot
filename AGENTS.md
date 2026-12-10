@@ -509,7 +509,7 @@ screen. The tags field is behind "Mostrar mais" in YouTube Studio.
 An end-screen verification warning does not block scheduling; the final audit fixes it.
 
 Never re-upload a video that already has an `upload.json` video ID: schedule the existing
-draft. If checks do not finish, leave the draft, record the video ID and slot, and report;
+draft. An unconfirmed `upload-attempt.json` is settled from Studio's drafts view by `upload_reconcile` (complete draft: resume by ID; only incomplete rows or none: set the attempt aside and upload again; anything unclear keeps the fence). If checks do not finish, leave the draft, record the video ID and slot, and report;
 never retry an uncertain upload or wait 30 minutes silently. Use
 [Upload recovery](docs/UPLOAD-RECOVERY.md) for the full catalog and manual fallbacks.
 

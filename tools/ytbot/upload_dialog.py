@@ -122,7 +122,44 @@ def _click_done(page) -> None:
     else:
         raise RuntimeError("schedule button did not become ready")
     page.evaluate("()=>{const b=document.querySelector('#done-button'); if(b)b.click()}")
-    page.wait_for_timeout(10000)
+    _wait_for_schedule_ack(page)
+
+
+_ACK_JS = """()=>{const t=(document.body.innerText||'').replace(/\\s+/g,' ');
+    return {scheduled: /(Video programado|Video scheduled|Vídeo programado|Programado para|Scheduled for)/i.test(t),
+            dialog: !!document.querySelector('#step-badge-3') || !!document.querySelector('#done-button')}}"""
+ACK_TIMEOUT = 120
+ACK_RECLICK_AFTER = 25
+
+
+def schedule_acknowledged(state: dict) -> bool:
+    """Studio acknowledged the save when the dialog shows the schedule summary or has closed."""
+    return bool(state.get("scheduled")) or not state.get("dialog")
+
+
+def _wait_for_schedule_ack(page, timeout: int = ACK_TIMEOUT, reclick_after: int = ACK_RECLICK_AFTER) -> bool:
+    """Keep the dialog open until Studio acknowledges the schedule save.
+
+    The caller closes the page right after this returns, which aborts a save still in flight. A fixed 10 s
+    pause lost the save under load (two upload tabs, render and narration running); on 2026-12-10 it left six
+    drafts unscheduled. If nothing is acknowledged after `reclick_after` seconds, one real mouse click is
+    sent (programmatic clicks on the footer buttons can be swallowed). The caller still verifies the result.
+    """
+    started = time.time()
+    reclicked = False
+    while time.time() - started < timeout:
+        page.wait_for_timeout(2000)
+        if schedule_acknowledged(page.evaluate(_ACK_JS)):
+            return True
+        if not reclicked and time.time() - started >= reclick_after:
+            reclicked = True
+            log("no acknowledgement yet; sending one real click")
+            try:
+                _mouse_click_center(page, "#done-button")
+            except RuntimeError:
+                pass
+    log("Studio did not acknowledge the schedule save in time")
+    return False
 
 
 def _mouse_click_center(page, selector: str) -> None:

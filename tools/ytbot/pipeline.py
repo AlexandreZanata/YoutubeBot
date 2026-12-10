@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from . import assets, audio_tools, chat, config, logic, render, youtube
+from . import assets, audio_tools, chat, config, logic, render, upload_reconcile, video_details, youtube
 
 
 def log(message: str) -> None:
@@ -134,6 +134,20 @@ def asset_stage(context, topic: str, *, visual_mode: str = "static") -> Path:
     return run_dir
 
 
+def _repair_details(context, run_dir: Path, data: dict) -> None:
+    """Apply title, description, tags and thumbnail to a draft that was found, not uploaded, by this run."""
+    meta = json.loads((run_dir / "metadata.json").read_text(encoding="utf-8"))
+    page = youtube.open_edit(context, data["videoId"])
+    try:
+        video_details.apply_details(page, run_dir, meta, custom_thumbnail=True)
+        data["detailsApplied"] = True
+        youtube.write_result(run_dir, data)
+    except Exception as error:
+        log(f"details repair deferred for {data['videoId']}: {error}")
+    finally:
+        page.close()
+
+
 def _finish_end_screen(context, run_dir: Path, data: dict) -> None:
     page = youtube.open_edit(context, data["videoId"])
     try:
@@ -148,8 +162,14 @@ def _finish_end_screen(context, run_dir: Path, data: dict) -> None:
 def upload_stage(context, topic: str, slot) -> None:
     run_dir = logic.run_path(topic)
     upload_path = run_dir / "upload.json"
+    if not upload_path.is_file() and (run_dir / "upload-attempt.json").is_file():
+        meta = json.loads((run_dir / "metadata.json").read_text(encoding="utf-8"))
+        if upload_reconcile.reconcile_attempt(context, run_dir, topic, meta) == "found":
+            return upload_stage(context, topic, slot)
     if upload_path.is_file():
         data = json.loads(upload_path.read_text(encoding="utf-8"))
+        if data.get("detailsApplied") is False:
+            _repair_details(context, run_dir, data)
         if not data.get("endScreen"):
             _finish_end_screen(context, run_dir, data)
         if not data.get("scheduled"):

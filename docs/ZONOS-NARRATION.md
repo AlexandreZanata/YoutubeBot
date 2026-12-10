@@ -35,6 +35,21 @@ for raw-space controls), a stable per-chunk seed, and sentence-based chunks
 No post-speedup is applied in the narration step; documentary channels keep their
 mandatory downstream `0.9x` render.
 
+### Keep the server alive (owner batches, 2026-12-10)
+
+The server aborted once with `GGML_ASSERT(stat == cudaSuccess)` in the middle of a 30-video distribution and
+every narration after that failed with `ZonosUnavailable`. Run it under a user service that restarts it, and the
+client waits for the restart (10, 20, 40, 60 and 90 seconds, `zonos.RETRY_WAITS`) before it gives up:
+
+```bash
+systemd-run --user --collect --unit=sap-zonos -p Restart=on-failure -p RestartSec=5 -p StartLimitIntervalSec=0 \
+  -p StandardOutput=append:$HOME/zonos3-mini-lab/server.log -p StandardError=append:$HOME/zonos3-mini-lab/server.log \
+  <script that runs ./build-cuda/zonos3-server in the foreground with the arguments of start-server.sh>
+```
+
+Never start a second server on the same port, and never stop this one while another project (for example the TBG
+game's NPC voices) is generating audio from it. One request at a time per client keeps the 8 GB card stable.
+
 Measured on this machine (RTX 4060 Laptop, 8 GB): ~30 min of narration in ~6 min
 of GPU time (RTF ≈ 0.19×), server RSS ≈ 0.8–1.0 GB; one 7.1 GB total-VRAM spike
 was observed, so close other GPU apps during large batches.

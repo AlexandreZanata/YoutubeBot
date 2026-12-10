@@ -23,6 +23,7 @@ import os
 import re
 import subprocess
 import tempfile
+import time
 import urllib.error
 import urllib.request
 import wave
@@ -93,31 +94,46 @@ def chunk_text(text: str, max_chars: int = CHUNK_CHARS) -> list[str]:
     return chunks
 
 
+# Seconds to wait before each new attempt after the server stops answering. A supervised restart
+# (systemd Restart=on-failure, see docs/ZONOS-NARRATION.md) is back within about 15 s; the CUDA abort of
+# 2026-12-10 otherwise failed every narration in flight.
+RETRY_WAITS = (10, 20, 40, 60, 90)
+
+
 def _http_post_wav(base_url: str, payload: dict) -> bytes:
-    request = urllib.request.Request(base_url.rstrip("/") + "/v2/generate",
-                                     data=json.dumps(payload).encode("utf-8"),
-                                     headers={"Content-Type": "application/json"})
-    try:
-        with urllib.request.urlopen(request, timeout=3600) as response:
-            return response.read()
-    except (urllib.error.URLError, TimeoutError) as error:
-        raise ZonosUnavailable(
-            f"ZONOS3 server unreachable at {base_url} ({error}); start it with "
-            "~/zonos3-mini-lab/start-server.sh or set ZONOS3_BASE_URL") from error
-    except urllib.error.HTTPError as error:
-        detail = error.read().decode("utf-8", "replace")[:500]
-        raise RuntimeError(f"ZONOS3 /v2/generate failed ({error.code}): {detail}") from error
+    for wait in (*RETRY_WAITS, None):
+        request = urllib.request.Request(base_url.rstrip("/") + "/v2/generate",
+                                         data=json.dumps(payload).encode("utf-8"),
+                                         headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(request, timeout=3600) as response:
+                return response.read()
+        except urllib.error.HTTPError as error:  # the server answered: not a crash, never retried
+            detail = error.read().decode("utf-8", "replace")[:500]
+            raise RuntimeError(f"ZONOS3 /v2/generate failed ({error.code}): {detail}") from error
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as error:
+            if wait is None:
+                raise ZonosUnavailable(
+                    f"ZONOS3 server unreachable at {base_url} ({error}); start it with "
+                    "~/zonos3-mini-lab/start-server.sh or set ZONOS3_BASE_URL") from error
+            print(f"[zonos] server not answering ({error}); retrying in {wait}s", flush=True)
+            time.sleep(wait)
 
 
 def _check_server(base_url: str) -> None:
-    try:
-        with urllib.request.urlopen(base_url.rstrip("/") + "/v2/health", timeout=10) as response:
-            if response.status != 200:
-                raise ZonosUnavailable(f"ZONOS3 health check at {base_url} returned {response.status}")
-    except (urllib.error.URLError, TimeoutError) as error:
-        raise ZonosUnavailable(
-            f"ZONOS3 server unreachable at {base_url} ({error}); start it with "
-            "~/zonos3-mini-lab/start-server.sh or set ZONOS3_BASE_URL") from error
+    for wait in (*RETRY_WAITS, None):
+        try:
+            with urllib.request.urlopen(base_url.rstrip("/") + "/v2/health", timeout=10) as response:
+                if response.status != 200:
+                    raise ZonosUnavailable(f"ZONOS3 health check at {base_url} returned {response.status}")
+                return
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as error:
+            if wait is None:
+                raise ZonosUnavailable(
+                    f"ZONOS3 server unreachable at {base_url} ({error}); start it with "
+                    "~/zonos3-mini-lab/start-server.sh or set ZONOS3_BASE_URL") from error
+            print(f"[zonos] server not answering ({error}); retrying in {wait}s", flush=True)
+            time.sleep(wait)
 
 
 def narrate(text: str, destination: Path, *, channel_slug: str | None = None,
