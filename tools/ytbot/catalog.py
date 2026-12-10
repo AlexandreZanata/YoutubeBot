@@ -48,7 +48,7 @@ def scrape_public_catalog(context) -> list[dict]:
     return data
 
 
-def fetch_creator_videos(context) -> dict:
+def fetch_creator_videos(context, *, shorts: bool = False, complete: bool = False) -> dict:
     page = context.new_page()
     pages: list[dict] = []
     def on_response(response):
@@ -59,22 +59,37 @@ def fetch_creator_videos(context) -> dict:
                 pass
     page.on("response", on_response)
     try:
-        page.goto(config.STUDIO_UPLOAD, timeout=90000)
+        path = (f"https://studio.youtube.com/channel/{config.CHANNEL_ID}/videos/short"
+                if shorts else config.STUDIO_UPLOAD)
+        page.goto(path, timeout=90000)
         page.wait_for_timeout(10000)
         from . import runtime
         runtime.select_channel(page)
         page.wait_for_timeout(8000)
+        if complete:
+            from . import account, upload_guard
+            upload_guard.page_blocked(page)
+            account.verify_channel_identity(page.url, config.CHANNEL_ID)
+            if not pages or (shorts and "/videos/short" not in page.url):
+                raise RuntimeError("Studio did not confirm the complete Shorts catalog")
         page.mouse.wheel(0, 100000)
         page.wait_for_timeout(1500)
-        if page.locator("#navigate-after").count():
-            next_page = page.locator("#navigate-after").first
-            if next_page.get_attribute("aria-disabled") != "true":
-                before = len(pages)
-                next_page.click()
-                for _ in range(15):
-                    if len(pages) > before:
-                        break
-                    page.wait_for_timeout(1000)
+        next_page = page.locator("#navigate-after").first
+        for _ in range(30 if complete else 1):
+            if (not next_page.count() or next_page.get_attribute("aria-disabled") == "true"
+                    or (complete and next_page.is_disabled())):
+                break
+            before = len(pages)
+            next_page.click()
+            for _ in range(15):
+                if len(pages) > before:
+                    break
+                page.wait_for_timeout(1000)
+            if complete and len(pages) == before:
+                raise RuntimeError("Studio did not return the next Shorts catalog page")
+        else:
+            if complete:
+                raise RuntimeError("Studio Shorts catalog exceeded the bounded page count")
     finally:
         page.close()
     if not pages:
