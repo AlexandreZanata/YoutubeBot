@@ -137,6 +137,32 @@ def recognise(audio: Path) -> list[dict]:
     return _transcribe(audio, "cpu", "int8")
 
 
+MISSING_TAIL_SECONDS = 8.0   # audio left after the last recognised word that cannot be the padding
+
+
+def recover_tail(audio: Path, words: list[dict], total: float) -> list[dict]:
+    """Recognise the closing lines separately when the first pass stopped early.
+
+    Whisper sometimes ends the transcription after a long pause (for example after "Amen.") and skips the blessing that
+    follows, although the audio holds it; those sentences then get no timing. Transcribe what remains on its own."""
+    if not words or total - words[-1]["end"] < TAIL + MISSING_TAIL_SECONDS:
+        return words
+    last = words[-1]["end"]
+    cut = max(0.0, last - 0.5)
+    tail = audio.with_name("narration-tail.wav")
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", f"{cut:.2f}", "-i", str(audio),
+                    "-ar", "16000", "-ac", "1", str(tail)], check=True)
+    try:
+        more = recognise(tail)
+    finally:
+        tail.unlink(missing_ok=True)
+    extra = [{**w, "start": round(w["start"] + cut, 2), "end": round(w["end"] + cut, 2)} for w in more
+             if w["start"] + cut >= last - 0.01]
+    print(f"[narrate-chatgpt] the recognition stopped at {last:.1f} s of {total:.1f} s; recovered {len(extra)} more words",
+          flush=True)
+    return words + extra
+
+
 def record(text: str, folder: Path, timings: dict) -> Path:
     """Local ZONOS3-Mini narration (tools.ytbot.zonos); fails loud if the server is down."""
     from tools.ytbot import zonos
@@ -173,7 +199,7 @@ def main(argv: list[str] | None = None) -> int:
                     f"adelay={int(LEAD_IN * 1000)}:all=1,apad=pad_dur={TAIL}", "-ar", "48000", "-ac", "1", str(padded)],
                    check=True)
     began = time.time()
-    words = recognise(padded)
+    words = recover_tail(padded, recognise(padded), duration(padded))
     timings["alignment_seconds"] = round(time.time() - began, 1)
     (folder / "narration-words.json").write_text(json.dumps(words), encoding="utf-8")   # what was really spoken
     rows, report = align(script["sentences"], words)

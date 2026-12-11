@@ -60,3 +60,8 @@ was observed, so close other GPU apps during large batches.
 shared with ZONOS and the render, so a CUDA out-of-memory error during that step is retried once on the CPU (slower,
 never fatal); any other error still stops the script. If the alignment fails anyway, the recording is already on disk:
 rerun the script with `--align-only` instead of recording the narration again.
+
+Whisper sometimes stops after a long pause (for example after the prayer's "Amen.") and skips the closing blessing,
+which then gets no timing (`weak sentences` at the end of `narrate-chatgpt.json`). When the audio left after the last
+recognised word is longer than the tail padding plus 8 seconds, the script now transcribes that remainder on its own and
+adds the words before aligning.
