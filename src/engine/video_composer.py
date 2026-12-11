@@ -105,8 +105,11 @@ def render_single_pass_video(
         return execute_ffmpeg(command, progress_callback, total_duration)
 
     ok, errors = execute(cmd)
+    # The GPU is shared with the narration model and other work: running out of memory while opening the
+    # NVENC session is as good as no GPU for this render, so it takes the same CPU path.
     unavailable = ("cannot load libcuda", "no nvenc capable devices", "unsupported device",
-                   "openencodesessionex failed", "unknown encoder 'h264_nvenc'")
+                   "openencodesessionex failed", "unknown encoder 'h264_nvenc'",
+                   "cuda_error_out_of_memory", "out of memory", "error while opening encoder")
     if not ok and any(message in errors.lower() for message in unavailable):
         # Keep resolution, frame rate, filters, audio and output timing intact.
         # CRF 18 provides a high-quality CPU path on PCs without NVIDIA hardware.
