@@ -104,21 +104,37 @@ def duration(path: Path) -> float:
     return float(out.strip())
 
 
-def recognise(audio: Path) -> list[dict]:
-    """Every spoken word with its time, through the model the bot already uses for subtitles."""
+CUDA_FAILURE_MARKERS = ("cuda", "out of memory", "cublas", "cudnn")
+
+
+def _transcribe(audio: Path, device: str, compute_type: str) -> list[dict]:
     from faster_whisper import WhisperModel
-    try:
-        import torch
-        cuda = torch.cuda.is_available()
-    except ImportError:
-        cuda = False
-    model = WhisperModel("large-v3-turbo", device="cuda" if cuda else "cpu",
-                         compute_type="int8_float16" if cuda else "int8")
+    model = WhisperModel("large-v3-turbo", device=device, compute_type=compute_type)
     # no carry-over between segments: one hallucinated or skipped stretch must not swallow the next ones
     segments, _ = model.transcribe(str(audio), language="en", beam_size=5, vad_filter=False, word_timestamps=True,
                                    condition_on_previous_text=False, no_speech_threshold=0.95,
                                    log_prob_threshold=None, compression_ratio_threshold=None)
     return [{"word": w.word, "start": w.start, "end": w.end} for s in segments for w in (s.words or [])]
+
+
+def recognise(audio: Path) -> list[dict]:
+    """Every spoken word with its time, through the model the bot already uses for subtitles.
+
+    The 8 GB GPU is shared with the ZONOS server and other programs, so a CUDA out-of-memory error is retried once on
+    the CPU (slower, never fatal): the recording itself is already on disk and must not be lost to the alignment."""
+    try:
+        import torch
+        cuda = torch.cuda.is_available()
+    except ImportError:
+        cuda = False
+    if cuda:
+        try:
+            return _transcribe(audio, "cuda", "int8_float16")
+        except RuntimeError as error:
+            if not any(marker in str(error).lower() for marker in CUDA_FAILURE_MARKERS):
+                raise
+            print(f"[narrate-chatgpt] the GPU failed for the alignment ({str(error)[:80]}); retrying on the CPU", flush=True)
+    return _transcribe(audio, "cpu", "int8")
 
 
 def record(text: str, folder: Path, timings: dict) -> Path:
