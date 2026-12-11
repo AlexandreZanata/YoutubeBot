@@ -551,6 +551,22 @@ for _slug, _topics in QUEUE_EXTENSION_5.items():
     CHANNELS[_slug]["topics"] = CHANNELS[_slug]["topics"] + _topics
 
 
+# 2026-12-10 night: two Zaflas topics failed to get their own image three times in a row, so the shortfall needs
+# fresh Brazilian Portuguese topics to draw from.
+QUEUE_EXTENSION_6 = {
+    "zaflas": (
+        "Como a densidade de plantio muda a produtividade do milho?",
+        "Por que o manejo de plantas daninhas começa antes do plantio?",
+        "Ureia ou nitrato: qual perde menos nitrogênio no campo?",
+        "O que o escore corporal diz sobre a vaca em lactação?",
+        "Quando vale a pena fazer calagem em plantio direto?",
+        "Por que a tríplice lavagem das embalagens de defensivos importa?",
+    ),
+}
+for _slug, _topics in QUEUE_EXTENSION_6.items():
+    CHANNELS[_slug]["topics"] = CHANNELS[_slug]["topics"] + _topics
+
+
 
 def log(message: str) -> None:
     print(f"[faith-shorts] {message}", flush=True)
