@@ -104,21 +104,63 @@ def duration(path: Path) -> float:
     return float(out.strip())
 
 
-def recognise(audio: Path) -> list[dict]:
-    """Every spoken word with its time, through the model the bot already uses for subtitles."""
+CUDA_FAILURE_MARKERS = ("cuda", "out of memory", "cublas", "cudnn")
+
+
+def _transcribe(audio: Path, device: str, compute_type: str) -> list[dict]:
     from faster_whisper import WhisperModel
-    try:
-        import torch
-        cuda = torch.cuda.is_available()
-    except ImportError:
-        cuda = False
-    model = WhisperModel("large-v3-turbo", device="cuda" if cuda else "cpu",
-                         compute_type="int8_float16" if cuda else "int8")
+    model = WhisperModel("large-v3-turbo", device=device, compute_type=compute_type)
     # no carry-over between segments: one hallucinated or skipped stretch must not swallow the next ones
     segments, _ = model.transcribe(str(audio), language="en", beam_size=5, vad_filter=False, word_timestamps=True,
                                    condition_on_previous_text=False, no_speech_threshold=0.95,
                                    log_prob_threshold=None, compression_ratio_threshold=None)
     return [{"word": w.word, "start": w.start, "end": w.end} for s in segments for w in (s.words or [])]
+
+
+def recognise(audio: Path) -> list[dict]:
+    """Every spoken word with its time, through the model the bot already uses for subtitles.
+
+    The 8 GB GPU is shared with the ZONOS server and other programs, so a CUDA out-of-memory error is retried once on
+    the CPU (slower, never fatal): the recording itself is already on disk and must not be lost to the alignment."""
+    try:
+        import torch
+        cuda = torch.cuda.is_available()
+    except ImportError:
+        cuda = False
+    if cuda:
+        try:
+            return _transcribe(audio, "cuda", "int8_float16")
+        except RuntimeError as error:
+            if not any(marker in str(error).lower() for marker in CUDA_FAILURE_MARKERS):
+                raise
+            print(f"[narrate-chatgpt] the GPU failed for the alignment ({str(error)[:80]}); retrying on the CPU", flush=True)
+    return _transcribe(audio, "cpu", "int8")
+
+
+MISSING_TAIL_SECONDS = 8.0   # audio left after the last recognised word that cannot be the padding
+
+
+def recover_tail(audio: Path, words: list[dict], total: float) -> list[dict]:
+    """Recognise the closing lines separately when the first pass stopped early.
+
+    Whisper sometimes ends the transcription after a long pause (for example after "Amen.") and skips the blessing that
+    follows, although the audio holds it; those sentences then get no timing. Transcribe what remains on its own."""
+    if not words or total - words[-1]["end"] < TAIL + MISSING_TAIL_SECONDS:
+        return words
+    last = words[-1]["end"]
+    cut = max(0.0, last - 0.5)
+    tail = audio.with_name("narration-tail.wav")
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", f"{cut:.2f}", "-i", str(audio),
+                    "-ar", "16000", "-ac", "1", str(tail)], check=True)
+    try:
+        more = recognise(tail)
+    finally:
+        tail.unlink(missing_ok=True)
+    extra = [{**w, "start": round(w["start"] + cut, 2), "end": round(w["end"] + cut, 2)} for w in more
+             if w["start"] + cut >= last - 0.01]
+    print(f"[narrate-chatgpt] the recognition stopped at {last:.1f} s of {total:.1f} s; recovered {len(extra)} more words",
+          flush=True)
+    return words + extra
 
 
 def record(text: str, folder: Path, timings: dict) -> Path:
@@ -157,7 +199,7 @@ def main(argv: list[str] | None = None) -> int:
                     f"adelay={int(LEAD_IN * 1000)}:all=1,apad=pad_dur={TAIL}", "-ar", "48000", "-ac", "1", str(padded)],
                    check=True)
     began = time.time()
-    words = recognise(padded)
+    words = recover_tail(padded, recognise(padded), duration(padded))
     timings["alignment_seconds"] = round(time.time() - began, 1)
     (folder / "narration-words.json").write_text(json.dumps(words), encoding="utf-8")   # what was really spoken
     rows, report = align(script["sentences"], words)
