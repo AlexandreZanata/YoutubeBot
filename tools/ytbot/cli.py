@@ -61,6 +61,9 @@ def command_community(args) -> None:
         if not topics and config.TOPICS.is_file():
             topics = [config.TOPICS.read_text(encoding="utf-8").splitlines()[0].strip()]
         community.ensure_post(context, topics or ["What do you think?"], args.dry_run)
+        if not args.dry_run:
+            from . import site_cta
+            site_cta.pin_sweep(context)  # religion channels: pin comments on new public videos
 
 
 def command_comments(args) -> None:

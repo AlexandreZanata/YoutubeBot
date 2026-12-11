@@ -29,6 +29,9 @@ neither provider produces art, nothing is published.
 The channel must be explicit. The same check runs automatically inside
 `python3 -m tools.ytbot run`.
 
+On the three religion channels the same visit also pins the landing-page comment on newly public videos
+(the [pin sweep](SITE-CTA.md#pin-sweep)), so a Community post and a pin never need two separate runs.
+
 ## Comment answers
 
 Before creating a video, the bot visits every channel's Studio comments inbox and answers the
