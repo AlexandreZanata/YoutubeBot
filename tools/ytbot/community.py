@@ -430,8 +430,8 @@ def publish_all(slugs=None, dry_run: bool = False) -> dict:
     store.activate("legacy")
     runtime.start_hidden_chrome()
     with sync_playwright() as playwright:
-        art_browser = playwright.chromium.connect_over_cdp(
-            f"http://127.0.0.1:{store.account('legacy')['cdp_port']}", timeout=60000)
+        art_browser = runtime.connect_cdp(
+            playwright, f"http://127.0.0.1:{store.account('legacy')['cdp_port']}")
         art_context = art_browser.contexts[0]
         for slug in slugs or list(channels.CHANNELS):
             identifier = (bindings.get(slug) or {}).get("account_id", "legacy")
@@ -442,9 +442,8 @@ def publish_all(slugs=None, dry_run: bool = False) -> dict:
                     video = related_video()
                     topic = video.get("title") or "What do you think?"
                     runtime.start_hidden_chrome()
-                    browser = playwright.chromium.connect_over_cdp(
-                        f"http://127.0.0.1:{store.account(identifier)['cdp_port']}",
-                        timeout=60000)
+                    browser = runtime.connect_cdp(
+                        playwright, f"http://127.0.0.1:{store.account(identifier)['cdp_port']}")
                     context = browser.contexts[0]
                     account.ensure_channel(context)
                     results[slug] = ensure_post(context, [topic], dry_run, art_context)

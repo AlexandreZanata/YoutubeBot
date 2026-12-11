@@ -84,8 +84,10 @@ def _command(executable: str, directory: Path, schema: Path, output: Path, *, im
             "--disable", "plugins", "--disable", "hooks", "--disable", "multi_agent_v2",
             "--enable" if images else "--disable", "image_generation",
             "--model", model, "-c", 'model_reasoning_effort="low"',
-            "-c", 'approval_policy="never"', "--skip-git-repo-check", "--cd", str(directory),
-            "--output-schema", str(schema), "--output-last-message", str(output)]
+            # Codex 0.175 refuses a path that goes through a symbolic link ("Failed to open last message file ...
+            # Not a directory"), and `.local/ytbot/runs` is a link to /data: always hand it the real paths.
+            "-c", 'approval_policy="never"', "--skip-git-repo-check", "--cd", str(directory.resolve()),
+            "--output-schema", str(schema.resolve()), "--output-last-message", str(output.resolve())]
     return command + ["-"]
 
 

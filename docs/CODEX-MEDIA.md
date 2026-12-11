@@ -93,3 +93,7 @@ Fallem prince alternates the dense prompt with
 six dense and six classic for a twelve-video run. This replaces the earlier large-white-void,
 strict two-color-poster interpretation. Reference assets contain pixels only, with source
 file names and embedded metadata removed.
+
+## Symbolic links
+
+Codex 0.175 refuses any path that goes through a symbolic link (`Failed to open last message file ... Not a directory (os error 20)`). `.local/ytbot/runs` is a link to `/data/ytbot-runs`, so every media task failed and fell back to the slower ChatGPT browser. `_command` now passes the resolved real paths for `--cd`, `--output-schema` and `--output-last-message`.

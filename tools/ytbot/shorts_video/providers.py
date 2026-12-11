@@ -11,7 +11,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-from .. import config
+from .. import config, runtime
 from ..accounts_store import read_private
 from . import credits, flow_browser
 from .models import (
@@ -195,8 +195,8 @@ class GoogleFlowProvider(VideoGenerationProvider):
         dest = clips_dir / f"{scene.scene_id}.mp4"
 
         with sync_playwright() as playwright:
-            browser = playwright.chromium.connect_over_cdp(
-                f"http://127.0.0.1:{flow_browser.FLOW_CDP_PORT}"
+            browser = runtime.connect_cdp(
+                playwright, f"http://127.0.0.1:{flow_browser.FLOW_CDP_PORT}"
             )
             context = browser.contexts[0]
             page = context.new_page()

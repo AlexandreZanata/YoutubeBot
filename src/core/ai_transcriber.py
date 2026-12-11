@@ -66,57 +66,94 @@ def transcribe_audio_in_language(
                                 _transcribe_uncached)
 
 
-def _transcribe_uncached(audio_path, model_name, language, word_timestamps, *,
-                         cpu_threads=0, batch_size=0, vad_filter=True, progress_callback=None):
-    """Transcribe audio file into timestamped segments using faster-whisper on GPU."""
+_GPU_FAILURE_MARKERS = ("cuda", "out of memory", "cublas", "cudnn")
+
+
+def _is_gpu_failure(err) -> bool:
+    text = str(err).lower()
+    return any(marker in text for marker in _GPU_FAILURE_MARKERS)
+
+
+def _free_gpu_memory() -> None:
+    gc.collect()
     try:
-        from faster_whisper import WhisperModel
         import torch
 
-        compute_type = "int8_float16" if torch.cuda.is_available() else "int8"
-        device = "cuda" if torch.cuda.is_available() else "cpu"
-
-        options = {"cpu_threads": cpu_threads} if cpu_threads else {}
-        model = WhisperModel(model_name, device=device, compute_type=compute_type, **options)
-        transcriber = model
-        options = {}
-        if batch_size:
-            from faster_whisper import BatchedInferencePipeline
-
-            transcriber = BatchedInferencePipeline(model=model)
-            options["batch_size"] = batch_size
-            options["without_timestamps"] = False
-        segments, info = transcriber.transcribe(
-            audio_path,
-            language=language,
-            beam_size=1,
-            vad_filter=vad_filter,
-            word_timestamps=word_timestamps,
-            **options,
-        )
-
-        formatted = []
-        for s in segments:
-            formatted.append({
-                "id": s.id,
-                "start": round(s.start, 2),
-                "end": round(s.end, 2),
-                "text": s.text.strip(),
-                "avg_logprob": round(s.avg_logprob, 3)
-            })
-            if progress_callback:
-                progress_callback(s.end)
-
-        # Explicit unload to free VRAM immediately for the image diffusion phase
-        del transcriber, segments, model
-        gc.collect()
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
+    except Exception:
+        pass
 
-        return formatted
+
+def _decode(audio_path, model_name, language, word_timestamps, device, compute_type, *,
+            cpu_threads=0, batch_size=0, vad_filter=True, progress_callback=None):
+    from faster_whisper import WhisperModel
+
+    options = {"cpu_threads": cpu_threads} if cpu_threads else {}
+    model = WhisperModel(model_name, device=device, compute_type=compute_type, **options)
+    transcriber = model
+    options = {}
+    if batch_size:
+        from faster_whisper import BatchedInferencePipeline
+
+        transcriber = BatchedInferencePipeline(model=model)
+        options["batch_size"] = batch_size
+        options["without_timestamps"] = False
+    segments, info = transcriber.transcribe(
+        audio_path,
+        language=language,
+        beam_size=1,
+        vad_filter=vad_filter,
+        word_timestamps=word_timestamps,
+        **options,
+    )
+
+    formatted = []
+    for s in segments:
+        formatted.append({
+            "id": s.id,
+            "start": round(s.start, 2),
+            "end": round(s.end, 2),
+            "text": s.text.strip(),
+            "avg_logprob": round(s.avg_logprob, 3)
+        })
+        if progress_callback:
+            progress_callback(s.end)
+
+    # Explicit unload to free VRAM immediately for the image diffusion phase
+    del transcriber, segments, model
+    _free_gpu_memory()
+    return formatted
+
+
+def _transcribe_uncached(audio_path, model_name, language, word_timestamps, *,
+                         cpu_threads=0, batch_size=0, vad_filter=True, progress_callback=None):
+    """Transcribe audio file into timestamped segments using faster-whisper, GPU first.
+
+    The GPU is shared with the local narration model and, on the owner's workstation, with other work.
+    A CUDA failure (typically out of memory) retries once on the CPU, which is slower but finishes, instead
+    of returning no text and failing the video.
+    """
+    try:
+        import torch
+
+        attempts = [("cuda", "int8_float16"), ("cpu", "int8")] if torch.cuda.is_available() else [("cpu", "int8")]
     except Exception as err:
         print(f"[WARN] faster-whisper transcription error: {err}")
         return []
+    for index, (device, compute_type) in enumerate(attempts):
+        try:
+            return _decode(audio_path, model_name, language, word_timestamps, device, compute_type,
+                           cpu_threads=cpu_threads, batch_size=batch_size, vad_filter=vad_filter,
+                           progress_callback=progress_callback)
+        except Exception as err:
+            print(f"[WARN] faster-whisper transcription error: {err}")
+            _free_gpu_memory()
+            if index + 1 < len(attempts) and _is_gpu_failure(err):
+                print("[WARN] faster-whisper: retrying on the CPU")
+                continue
+            return []
+    return []
 
 
 def generate_srt_subtitles(

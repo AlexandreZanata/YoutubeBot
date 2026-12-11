@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
@@ -87,12 +88,34 @@ def _upload_worker(upload_cdp: int | None, topic: str, slot, failures: list) -> 
     """One upload in its own thread with its own CDP connection (sync API rule)."""
     with sync_playwright() as playwright:
         if upload_cdp:
-            browser = playwright.chromium.connect_over_cdp(
-                f"http://127.0.0.1:{upload_cdp}", timeout=60000)
+            browser = runtime.connect_cdp(playwright, f"http://127.0.0.1:{upload_cdp}")
             upload_context = browser.contexts[0]
         else:
             _browser, upload_context = runtime.connect_hidden(playwright)
         _upload_stage_safe(upload_context, topic, slot, failures)
+
+
+HEAL_DELAY_SECONDS = 90
+
+
+def _unscheduled_draft(topic: str) -> bool:
+    receipt = logic.run_path(topic) / "upload.json"
+    return receipt.is_file() and not json.loads(receipt.read_text(encoding="utf-8")).get("scheduled")
+
+
+def _heal_drafts(upload_context, upload_cdp: int | None, jobs: list, failures: list) -> list:
+    """One quiet, sequential schedule-only pass over drafts the first pass left unscheduled.
+
+    Studio checks and saves are slow while two upload tabs, a render and a narration share the machine; the
+    draft already exists (upload.json), so this never uploads again. Returns the updated failure list."""
+    pending = [(topic, slot) for topic, slot in jobs if _unscheduled_draft(topic)]
+    if not pending:
+        return failures
+    log(f"schedule-only pass for {len(pending)} draft(s) after {HEAL_DELAY_SECONDS}s")
+    time.sleep(HEAL_DELAY_SECONDS)
+    retried = _upload_phase(upload_context, upload_cdp, pending, 1)
+    names = {topic for topic, _slot in pending}
+    return [item for item in failures if item[0] not in names] + retried
 
 
 def _upload_phase(upload_context, upload_cdp: int | None, jobs: list,
@@ -126,7 +149,7 @@ def _refresh_catalog(context) -> None:
 def _upload_context(playwright, context, upload_cdp):
     if not upload_cdp:
         return context
-    browser = playwright.chromium.connect_over_cdp(f"http://127.0.0.1:{upload_cdp}")
+    browser = runtime.connect_cdp(playwright, f"http://127.0.0.1:{upload_cdp}")
     upload_context = browser.contexts[0]
     account.ensure_channel(upload_context)
     return upload_context
@@ -207,6 +230,7 @@ def run_batch(count: int, parallel: int = 0, upload_cdp: int | None = None,
         jobs = [(topic, slot) for topic, slot in zip(topics, slots)
                 if topic not in failed_topics]
         failures += _upload_phase(upload_context, upload_cdp, jobs, upload_parallel)
+        failures = _heal_drafts(upload_context, upload_cdp, jobs, failures)
     logic.write_records_markdown()
     _summary(topics)
     if failures:

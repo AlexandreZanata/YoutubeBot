@@ -53,6 +53,21 @@ class CodexMediaContracts(TestCase):
             codex_media.configure('more-expensive-unapproved-model')
         self.assertEqual(codex_media.settings()['model'], 'gpt-6-luna')
 
+    def test_paths_that_go_through_a_symlink_are_resolved_before_codex_sees_them(self):
+        # Codex 0.175 fails with "Not a directory" on `.local/ytbot/runs/...` because runs is a link to /data.
+        real = private_directory(self.root / 'data-runs')
+        link = self.root / 'runs-link'
+        link.symlink_to(real, target_is_directory=True)
+        directory = private_directory(real / 'topic' / '.codex-media' / 'thumbnail')
+        through_link = link / 'topic' / '.codex-media' / 'thumbnail'
+        command = codex_media._command('/safe/codex', through_link, through_link / 'schema.json',
+                                       through_link / 'result.json', images=True, model='gpt-6-luna')
+        for flag in ('--cd', '--output-schema', '--output-last-message'):
+            value = command[command.index(flag) + 1]
+            self.assertNotIn('runs-link', value)
+            self.assertTrue(value.startswith(str(real.resolve())), value)
+        self.assertTrue(directory.is_dir())
+
     def test_completed_media_request_is_reused_without_another_model_call(self):
         def complete(command, **kwargs):
             output = Path(command[command.index('--output-last-message')+1])

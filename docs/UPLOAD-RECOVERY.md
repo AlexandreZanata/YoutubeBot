@@ -95,12 +95,26 @@ retry the Codex thumbnail.
 | Codex login/model unavailable | Codex exits or no image tool | Stop; sign in/configure | Do not switch providers |
 | Read aloud unavailable/audio timeout | article/audio stage error; often low disk or no capture entry | Wait up to 60 s for the button, retry once after 10 min without a capture, then fail the asset; no upload | Free disk, inspect the conversation, rerun the audio stage |
 | Wrong account/channel | channel ID mismatch | `ensure_channel` stops | Sign in/select the channel |
+| Schedule click not saved | after the click the dialog never shows the schedule summary; the draft stays `draft` | `_wait_for_schedule_ack` keeps the dialog open up to 120 s, sends one real mouse click after 25 s, and only then lets the caller close the page | The batch's schedule-only pass retries the draft once; then `schedule_manual`-style recovery by video ID |
+| Drafts left unscheduled by the first pass | `upload.json` with `scheduled: false` after `_upload_phase` | `_heal_drafts`: one sequential schedule-only pass after 90 s; never uploads again | Report the video IDs; schedule the existing drafts |
+| Unconfirmed attempt (`upload-attempt.json`, no `upload.json`) | Studio drafts view rows classified by `upload_reconcile.classify` | One complete draft with the title (or the staged `upload <topic>` name) becomes the receipt and the run resumes by video ID; only incomplete rows (`Resume upload`/`Cancel upload`, failed or abandoned processing) or no row sets the attempt aside as `upload-attempt.stale-*.json` and uploads again | Ambiguous rows, an unreadable page or an attempt younger than ten minutes keep the fence; report it |
+| Browser accepts the debug connection but never answers (frozen Studio tab left by a crashed run) | `connect_over_cdp` timeout after 60 s | `runtime.connect_cdp` closes the bot's own leftover tabs (Studio first, then ChatGPT/Gemini/Flow tabs) when no other automation is attached, keeps one page open, and retries up to three times; the browser is never restarted and no account is signed out | Stop the jobs that use the profile; close the frozen tab by hand; never kill the browser |
+| Subtitle recognition runs out of GPU memory (`faster-whisper ... CUDA failed ... out of memory`, then `short transcription produced no text`) | the narration model and other work share the 8 GB GPU | `ai_transcriber` retries once on the CPU (int8), slower but it finishes; other errors return no text as before | Free GPU memory or wait; the run resumes from the saved art and narration |
+| Video render runs out of GPU memory (`CUDA_ERROR_OUT_OF_MEMORY`, `Error while opening encoder`, then `short render failed`) | the narration model and other work share the 8 GB GPU | `render_single_pass_video` renders again on the CPU (`libx264`, CRF 18) with the same filters, audio and timing | Free GPU memory; the run resumes from the saved art and narration |
+| ZONOS server restarts or aborts | `urlopen` refused/reset on `/v2/generate` or `/v2/health` | Client waits 10, 20, 40, 60 and 90 s before `ZonosUnavailable`; a supervised unit restarts the server | Start the server; the asset stage resumes from the saved article |
 
 ## Rules
 
 - Every wait is bounded; the bot never sleeps 30 minutes without a log.
 - Verify before retrying; never retry an uncertain upload or schedule twice.
 - If a video ID exists, schedule the existing draft; do not upload another file.
+- An unconfirmed attempt is never cleared by guessing: `upload_reconcile` reads Studio's drafts view and only a
+  clear answer (one complete draft, or no playable video) changes the fence. Stale or incomplete uploads that Studio
+  leaves behind (`Resume upload` rows) are never deleted by the bot; deleting them is the owner's choice.
+- A frozen tab never justifies restarting a bot browser or touching its profile data: `runtime.connect_cdp` only closes
+  tabs, only the bot's own hosts, only while nothing else is attached to the debug port, and it never closes a
+  sign-in page. Cookies and every signed-in account stay as they are. An attached job that hangs its own tab is
+  left alone and reported.
 - If checks are pending, leave the draft, record the video ID and slot, and report.
 - The description carries the hashtags and `TAGS:` line; the SEO tags field may need a
   separate manual pass.
