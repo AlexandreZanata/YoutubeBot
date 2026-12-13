@@ -142,6 +142,7 @@ def recognise(audio: Path, vad: bool = False) -> list[dict]:
 
 
 MISSING_SPEECH_SECONDS = 6.0   # a stretch with no recognised word that is longer than any pause of the narration
+MIN_WORDS_PER_SECOND = 1.5      # a recovered stretch with fewer words than this is tried again from another start
 
 
 def _fill(audio: Path, words: list[dict], begin: float, end: float) -> list[dict]:
@@ -169,12 +170,19 @@ def recover_gaps(audio: Path, words: list[dict], total: float) -> list[dict]:
     for left, right in edges:
         if right - left < MISSING_SPEECH_SECONDS:
             continue
-        begin = max(0.0, left - 0.3)
-        extra = [w for w in _fill(audio, words, begin, min(total, right + 0.3))
-                 if left - 0.01 <= w["start"] and w["end"] <= right + 0.3]
-        print(f"[narrate-chatgpt] no word between {left:.1f} s and {right:.1f} s; recovered {len(extra)} more words",
+        # Whisper's fallback sampling makes this pass vary with the exact start of the cut: try a few starts and keep the
+        # fullest transcript (narration runs at about 2.5 words a second), stopping at the first one that is plausible.
+        best: list[dict] = []
+        for lead in (0.3, 0.5, 1.0, 0.2, 1.5):
+            found = [w for w in _fill(audio, words, max(0.0, left - lead), min(total, right + 0.3))
+                     if left - 0.01 <= w["start"] and w["end"] <= right + 0.3]
+            if len(found) > len(best):
+                best = found
+            if len(best) >= MIN_WORDS_PER_SECOND * (right - left):
+                break
+        print(f"[narrate-chatgpt] no word between {left:.1f} s and {right:.1f} s; recovered {len(best)} more words",
               flush=True)
-        result.extend(extra)
+        result.extend(best)
     return sorted(result, key=lambda w: w["start"])
 
 

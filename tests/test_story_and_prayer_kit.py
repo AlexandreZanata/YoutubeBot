@@ -495,6 +495,16 @@ class OnePassNarrationTests(unittest.TestCase):
             words = narrate_chatgpt.recover_gaps(Path("narration.wav"), first, 906.1)
         self.assertEqual([w["word"] for w in words], [" Amen.", " May", " Tomorrow", " yourself"])
 
+    def test_recover_gaps_tries_another_start_when_the_first_cut_is_nearly_empty(self):
+        first = [{"word": " Amen.", "start": 880.0, "end": 880.6}, {"word": " yourself", "start": 904.7, "end": 905.2}]
+        thin = [{"word": " Amen.", "start": 0.5, "end": 1.4}]
+        full = [{"word": f" w{i}", "start": 1.0 + i * 0.4, "end": 1.3 + i * 0.4} for i in range(55)]
+        with patch.object(narrate_chatgpt.subprocess, "run"), \
+                patch.object(narrate_chatgpt, "recognise", side_effect=[thin, full]) as recognise:
+            words = narrate_chatgpt.recover_gaps(Path("narration.wav"), first, 906.1)
+        self.assertEqual(recognise.call_count, 2)
+        self.assertEqual(len(words), 2 + 55)
+
     def test_recover_gaps_leaves_a_complete_recognition_alone(self):
         first = [{"word": " Amen.", "start": 881.64, "end": 882.08}, {"word": " Peace.", "start": 884.0, "end": 884.4}]
         with patch.object(narrate_chatgpt, "recognise", side_effect=AssertionError("must not run")):
