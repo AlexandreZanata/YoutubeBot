@@ -9,6 +9,7 @@ import re
 import shutil
 import sys
 import tempfile
+import types
 import unittest
 from datetime import datetime
 from itertools import pairwise
@@ -452,6 +453,73 @@ class OnePassNarrationTests(unittest.TestCase):
         script = {"pause": 0.5, "sentences": [{"id": "a", "text": "One."}, {"id": "b", "text": "Two.", "pause_after": 1.2},
                                               {"id": "c", "text": "Three.", "say": "Three!"}]}
         self.assertEqual(narrate_chatgpt.script_text(script), "One. Two.\n\nThree!")
+
+    def test_alignment_retries_on_the_cpu_when_cuda_runs_out_of_memory(self):
+        devices = []
+
+        class Word:
+            word, start, end = "Hello", 0.0, 0.4
+
+        class Segment:
+            words = [Word()]
+
+        class FakeModel:
+            def __init__(self, name, device, compute_type):
+                devices.append(device)
+                if device == "cuda":
+                    raise RuntimeError("CUDA failed with error out of memory")
+
+            def transcribe(self, *args, **kwargs):
+                return [Segment()], None
+
+        fake_whisper = types.SimpleNamespace(WhisperModel=FakeModel)
+        fake_torch = types.SimpleNamespace(cuda=types.SimpleNamespace(is_available=lambda: True))
+        with patch.dict(sys.modules, {"faster_whisper": fake_whisper, "torch": fake_torch}):
+            words = narrate_chatgpt.recognise(Path("narration.wav"))
+        self.assertEqual(devices, ["cuda", "cpu"])
+        self.assertEqual(words, [{"word": "Hello", "start": 0.0, "end": 0.4}])
+
+    def test_recover_gaps_adds_the_closing_lines_the_first_pass_skipped(self):
+        first = [{"word": " Amen.", "start": 881.64, "end": 882.08}]
+        spoken = [{"word": " Amen.", "start": 0.0, "end": 0.4}, {"word": " May", "start": 1.0, "end": 1.2},
+                  {"word": " the", "start": 1.2, "end": 1.3}]
+        with patch.object(narrate_chatgpt.subprocess, "run"), patch.object(narrate_chatgpt, "recognise", return_value=spoken):
+            words = narrate_chatgpt.recover_gaps(Path("narration.wav"), first, 908.8)
+        self.assertEqual([w["word"] for w in words], [" Amen.", " May", " the"])
+        self.assertAlmostEqual(words[1]["start"], 882.08 - 0.3 + 1.0, places=1)
+
+    def test_recover_gaps_fills_a_stretch_skipped_in_the_middle(self):
+        first = [{"word": " Amen.", "start": 880.0, "end": 880.4}, {"word": " yourself", "start": 905.0, "end": 905.5}]
+        spoken = [{"word": " May", "start": 1.0, "end": 1.2}, {"word": " Tomorrow", "start": 12.0, "end": 12.5}]
+        with patch.object(narrate_chatgpt.subprocess, "run"), patch.object(narrate_chatgpt, "recognise", return_value=spoken):
+            words = narrate_chatgpt.recover_gaps(Path("narration.wav"), first, 906.1)
+        self.assertEqual([w["word"] for w in words], [" Amen.", " May", " Tomorrow", " yourself"])
+
+    def test_recover_gaps_tries_another_start_when_the_first_cut_is_nearly_empty(self):
+        first = [{"word": " Amen.", "start": 880.0, "end": 880.6}, {"word": " yourself", "start": 904.7, "end": 905.2}]
+        thin = [{"word": " Amen.", "start": 0.5, "end": 1.4}]
+        full = [{"word": f" w{i}", "start": 1.0 + i * 0.4, "end": 1.3 + i * 0.4} for i in range(55)]
+        with patch.object(narrate_chatgpt.subprocess, "run"), \
+                patch.object(narrate_chatgpt, "recognise", side_effect=[thin, full]) as recognise:
+            words = narrate_chatgpt.recover_gaps(Path("narration.wav"), first, 906.1)
+        self.assertEqual(recognise.call_count, 2)
+        self.assertEqual(len(words), 2 + 55)
+
+    def test_recover_gaps_leaves_a_complete_recognition_alone(self):
+        first = [{"word": " Amen.", "start": 881.64, "end": 882.08}, {"word": " Peace.", "start": 884.0, "end": 884.4}]
+        with patch.object(narrate_chatgpt, "recognise", side_effect=AssertionError("must not run")):
+            self.assertEqual(narrate_chatgpt.recover_gaps(Path("narration.wav"), first, 885.5), first)
+
+    def test_alignment_does_not_hide_an_unrelated_error(self):
+        class FakeModel:
+            def __init__(self, name, device, compute_type):
+                raise RuntimeError("the model file is corrupt")
+
+        fake_whisper = types.SimpleNamespace(WhisperModel=FakeModel)
+        fake_torch = types.SimpleNamespace(cuda=types.SimpleNamespace(is_available=lambda: True))
+        with patch.dict(sys.modules, {"faster_whisper": fake_whisper, "torch": fake_torch}):
+            with self.assertRaises(RuntimeError):
+                narrate_chatgpt.recognise(Path("narration.wav"))
 
 
 class UploadRunTests(unittest.TestCase):
