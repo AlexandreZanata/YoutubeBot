@@ -143,6 +143,10 @@ caches.
 ## Performance and reliability changes
 
 - Articles and Read aloud use one tab per video; `--parallel N` caps the tabs.
+- ChatGPT turned the custom GPT used for articles and scripts into a plugin on 2026-12-11: its URL
+  now opens a plugin page with no message box, and every generation failed with "ChatGPT editor did
+  not become visible". `chat.open_gpt` clicks the page's "Try in chat" button to reach a normal chat;
+  every request already carries the complete channel prompt, so the plugin itself is not needed.
 - Batch, audio, render and capture check free disk before writing; uploads use hard links.
 - Zaflas articles outside 26,000 to 34,000 characters are rewritten once; a still-long
   article fails before audio/render. This targets 4,000 to 4,800 words and prevents the
