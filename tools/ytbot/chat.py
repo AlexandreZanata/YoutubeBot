@@ -23,6 +23,42 @@ def dismiss_notice(page) -> None:
         page.wait_for_timeout(1200)
 
 
+def _visible_textbox(page) -> bool:
+    candidate = page.get_by_role("textbox")
+    return bool(candidate.count() and candidate.first.is_visible())
+
+
+TRY_IN_CHAT_LABELS = ("Try in chat", "Experimentar no chat")
+
+
+def start_chat_from_plugin_page(page) -> bool:
+    """Leave a plugin page for a normal chat. Returns True when its button was clicked.
+
+    On 2026-12-11 ChatGPT migrated the custom GPT to a plugin: its old URL now lands on the plugin page, which
+    has no message box, so every article and script failed with "ChatGPT editor did not become visible". The
+    page's "Try in chat" button opens a normal chat whose box holds a sample prompt; `send_text` replaces it,
+    and every request carries the complete channel prompt, so the chat does not depend on the plugin."""
+    if _visible_textbox(page):
+        return False
+    for label in TRY_IN_CHAT_LABELS:
+        for role in ("button", "link"):
+            button = page.get_by_role(role, name=label)
+            if button.count() and button.first.is_visible():
+                log("the GPT page is a plugin page; opening a chat with its button")
+                button.first.click()
+                page.wait_for_timeout(6000)
+                return True
+    return False
+
+
+def open_gpt(page) -> None:
+    """Open the chat that generates articles and scripts, whether the GPT URL is a chat or a plugin page."""
+    page.goto(config.GPT_URL, timeout=90000)
+    page.wait_for_timeout(7000)
+    dismiss_notice(page)
+    start_chat_from_plugin_page(page)
+
+
 def send_text(page, text: str) -> None:
     # Input focus is shared by the dedicated browser, even across CDP clients.
     with INPUT_LOCK:
@@ -129,9 +165,7 @@ def ensure_logged_in(page) -> None:
 
 
 def generate_article(page, topic: str, run_dir: Path, extra_header: str = "") -> str:
-    page.goto(config.GPT_URL, timeout=90000)
-    page.wait_for_timeout(7000)
-    dismiss_notice(page)
+    open_gpt(page)
     ensure_logged_in(page)
     header = config.prompt("article_header.txt")
     context = run_dir / "context.txt"
@@ -192,9 +226,7 @@ def is_brazilian_portuguese(text: str) -> bool:
 
 
 def generate_short(page, topic: str, run_dir: Path) -> str:
-    page.goto(config.GPT_URL, timeout=90000)
-    page.wait_for_timeout(7000)
-    dismiss_notice(page)
+    open_gpt(page)
     ensure_logged_in(page)
     header = config.prompt("shorts.txt")
     header += ("\n\nIDIOMA OBRIGATÓRIO: português do Brasil. Escreva todo o texto falado nesse "

@@ -812,9 +812,7 @@ def _validate_script(text: str, language: str) -> str:
 def generate_script(page, topic: str, run_dir: Path) -> str:
     if config.CHANNEL and config.CHANNEL.language == "pt-BR":
         return chat.generate_short(page, topic, run_dir)
-    page.goto(config.GPT_URL, timeout=90000)
-    page.wait_for_timeout(7000)
-    chat.dismiss_notice(page)
+    chat.open_gpt(page)
     chat.ensure_logged_in(page)
     header = config.prompt("shorts.txt")
     header += ("\n\nMANDATORY NARRATION LANGUAGE: English. Write the entire spoken short in "
