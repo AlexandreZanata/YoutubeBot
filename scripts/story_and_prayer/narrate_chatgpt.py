@@ -111,9 +111,13 @@ def _transcribe(audio: Path, device: str, compute_type: str, vad: bool = False) 
     from faster_whisper import WhisperModel
     model = WhisperModel("large-v3-turbo", device=device, compute_type=compute_type)
     # no carry-over between segments: one hallucinated or skipped stretch must not swallow the next ones
-    segments, _ = model.transcribe(str(audio), language="en", beam_size=5, vad_filter=vad, word_timestamps=True,
-                                   condition_on_previous_text=False, no_speech_threshold=0.95,
-                                   log_prob_threshold=None, compression_ratio_threshold=None)
+    options = dict(language="en", beam_size=5, word_timestamps=True, condition_on_previous_text=False)
+    if vad:
+        # the stretch the first pass skipped: Whisper's own thresholds and the voice-activity filter are what hear it
+        segments, _ = model.transcribe(str(audio), vad_filter=True, **options)
+    else:
+        segments, _ = model.transcribe(str(audio), vad_filter=False, no_speech_threshold=0.95, log_prob_threshold=None,
+                                       compression_ratio_threshold=None, **options)
     return [{"word": w.word, "start": w.start, "end": w.end} for s in segments for w in (s.words or [])]
 
 
