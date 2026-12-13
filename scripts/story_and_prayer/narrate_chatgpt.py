@@ -107,17 +107,17 @@ def duration(path: Path) -> float:
 CUDA_FAILURE_MARKERS = ("cuda", "out of memory", "cublas", "cudnn")
 
 
-def _transcribe(audio: Path, device: str, compute_type: str) -> list[dict]:
+def _transcribe(audio: Path, device: str, compute_type: str, vad: bool = False) -> list[dict]:
     from faster_whisper import WhisperModel
     model = WhisperModel("large-v3-turbo", device=device, compute_type=compute_type)
     # no carry-over between segments: one hallucinated or skipped stretch must not swallow the next ones
-    segments, _ = model.transcribe(str(audio), language="en", beam_size=5, vad_filter=False, word_timestamps=True,
+    segments, _ = model.transcribe(str(audio), language="en", beam_size=5, vad_filter=vad, word_timestamps=True,
                                    condition_on_previous_text=False, no_speech_threshold=0.95,
                                    log_prob_threshold=None, compression_ratio_threshold=None)
     return [{"word": w.word, "start": w.start, "end": w.end} for s in segments for w in (s.words or [])]
 
 
-def recognise(audio: Path) -> list[dict]:
+def recognise(audio: Path, vad: bool = False) -> list[dict]:
     """Every spoken word with its time, through the model the bot already uses for subtitles.
 
     The 8 GB GPU is shared with the ZONOS server and other programs, so a CUDA out-of-memory error is retried once on
@@ -129,12 +129,12 @@ def recognise(audio: Path) -> list[dict]:
         cuda = False
     if cuda:
         try:
-            return _transcribe(audio, "cuda", "int8_float16")
+            return _transcribe(audio, "cuda", "int8_float16", vad)
         except RuntimeError as error:
             if not any(marker in str(error).lower() for marker in CUDA_FAILURE_MARKERS):
                 raise
             print(f"[narrate-chatgpt] the GPU failed for the alignment ({str(error)[:80]}); retrying on the CPU", flush=True)
-    return _transcribe(audio, "cpu", "int8")
+    return _transcribe(audio, "cpu", "int8", vad)
 
 
 MISSING_SPEECH_SECONDS = 6.0   # a stretch with no recognised word that is longer than any pause of the narration
@@ -146,7 +146,7 @@ def _fill(audio: Path, words: list[dict], begin: float, end: float) -> list[dict
     subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", f"{begin:.2f}", "-t", f"{end - begin:.2f}",
                     "-i", str(audio), "-ar", "16000", "-ac", "1", str(piece)], check=True)
     try:
-        more = recognise(piece)
+        more = recognise(piece, vad=True)   # the voice-activity filter is what makes it hear a stretch it skipped
     finally:
         piece.unlink(missing_ok=True)
     return [{**w, "start": round(w["start"] + begin, 2), "end": round(w["end"] + begin, 2)} for w in more]
