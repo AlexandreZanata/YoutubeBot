@@ -53,3 +53,15 @@ game's NPC voices) is generating audio from it. One request at a time per client
 Measured on this machine (RTX 4060 Laptop, 8 GB): ~30 min of narration in ~6 min
 of GPU time (RTF ≈ 0.19×), server RSS ≈ 0.8–1.0 GB; one 7.1 GB total-VRAM spike
 was observed, so close other GPU apps during large batches.
+
+## Alignment after the recording
+
+`scripts/story_and_prayer/narrate_chatgpt.py` aligns the sentences to the recording with faster-whisper. The card is
+shared with ZONOS and the render, so a CUDA out-of-memory error during that step is retried once on the CPU (slower,
+never fatal); any other error still stops the script. If the alignment fails anyway, the recording is already on disk:
+rerun the script with `--align-only` instead of recording the narration again.
+
+Whisper sometimes skips a stretch after a long pause (for example after the prayer's "Amen.") and drops the closing
+blessing, which then gets no real timing (`weak sentences` at the end of `narrate-chatgpt.json`). A stretch with no
+recognised word that is longer than 6 seconds (beyond the tail padding) cannot be a pause, so the script transcribes it on
+its own and adds the words before aligning, whether it is at the end or in the middle.

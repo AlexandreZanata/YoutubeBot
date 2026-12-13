@@ -104,21 +104,86 @@ def duration(path: Path) -> float:
     return float(out.strip())
 
 
-def recognise(audio: Path) -> list[dict]:
-    """Every spoken word with its time, through the model the bot already uses for subtitles."""
+CUDA_FAILURE_MARKERS = ("cuda", "out of memory", "cublas", "cudnn")
+
+
+def _transcribe(audio: Path, device: str, compute_type: str, vad: bool = False) -> list[dict]:
     from faster_whisper import WhisperModel
+    model = WhisperModel("large-v3-turbo", device=device, compute_type=compute_type)
+    # no carry-over between segments: one hallucinated or skipped stretch must not swallow the next ones
+    options = dict(language="en", beam_size=5, word_timestamps=True, condition_on_previous_text=False)
+    if vad:
+        # the stretch the first pass skipped: Whisper's own thresholds and the voice-activity filter are what hear it
+        segments, _ = model.transcribe(str(audio), vad_filter=True, **options)
+    else:
+        segments, _ = model.transcribe(str(audio), vad_filter=False, no_speech_threshold=0.95, log_prob_threshold=None,
+                                       compression_ratio_threshold=None, **options)
+    return [{"word": w.word, "start": w.start, "end": w.end} for s in segments for w in (s.words or [])]
+
+
+def recognise(audio: Path, vad: bool = False) -> list[dict]:
+    """Every spoken word with its time, through the model the bot already uses for subtitles.
+
+    The 8 GB GPU is shared with the ZONOS server and other programs, so a CUDA out-of-memory error is retried once on
+    the CPU (slower, never fatal): the recording itself is already on disk and must not be lost to the alignment."""
     try:
         import torch
         cuda = torch.cuda.is_available()
     except ImportError:
         cuda = False
-    model = WhisperModel("large-v3-turbo", device="cuda" if cuda else "cpu",
-                         compute_type="int8_float16" if cuda else "int8")
-    # no carry-over between segments: one hallucinated or skipped stretch must not swallow the next ones
-    segments, _ = model.transcribe(str(audio), language="en", beam_size=5, vad_filter=False, word_timestamps=True,
-                                   condition_on_previous_text=False, no_speech_threshold=0.95,
-                                   log_prob_threshold=None, compression_ratio_threshold=None)
-    return [{"word": w.word, "start": w.start, "end": w.end} for s in segments for w in (s.words or [])]
+    if cuda:
+        try:
+            return _transcribe(audio, "cuda", "int8_float16", vad)
+        except RuntimeError as error:
+            if not any(marker in str(error).lower() for marker in CUDA_FAILURE_MARKERS):
+                raise
+            print(f"[narrate-chatgpt] the GPU failed for the alignment ({str(error)[:80]}); retrying on the CPU", flush=True)
+    return _transcribe(audio, "cpu", "int8", vad)
+
+
+MISSING_SPEECH_SECONDS = 6.0   # a stretch with no recognised word that is longer than any pause of the narration
+MIN_WORDS_PER_SECOND = 1.5      # a recovered stretch with fewer words than this is tried again from another start
+
+
+def _fill(audio: Path, words: list[dict], begin: float, end: float) -> list[dict]:
+    """Recognise one stretch of the recording on its own; the words come back with times from the start of `audio`."""
+    piece = audio.with_name("narration-gap.wav")
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", f"{begin:.2f}", "-t", f"{end - begin:.2f}",
+                    "-i", str(audio), "-ar", "16000", "-ac", "1", str(piece)], check=True)
+    try:
+        more = recognise(piece, vad=True)   # the voice-activity filter is what makes it hear a stretch it skipped
+    finally:
+        piece.unlink(missing_ok=True)
+    return [{**w, "start": round(w["start"] + begin, 2), "end": round(w["end"] + begin, 2)} for w in more]
+
+
+def recover_gaps(audio: Path, words: list[dict], total: float) -> list[dict]:
+    """Recognise again every long stretch the first pass left without words, at the end or in the middle.
+
+    Whisper sometimes ends or skips a stretch after a long pause (for example after the prayer's "Amen.") and drops the
+    blessing that follows, although the audio holds it; those sentences then get no timing. A stretch with no word that is
+    longer than the tail padding plus 6 seconds cannot be a pause, so transcribe it on its own and add its words."""
+    if not words:
+        return words
+    result = list(words)
+    edges = [(a["end"], b["start"]) for a, b in zip(words, words[1:])] + [(words[-1]["end"], total - TAIL)]
+    for left, right in edges:
+        if right - left < MISSING_SPEECH_SECONDS:
+            continue
+        # Whisper's fallback sampling makes this pass vary with the exact start of the cut: try a few starts and keep the
+        # fullest transcript (narration runs at about 2.5 words a second), stopping at the first one that is plausible.
+        best: list[dict] = []
+        for lead in (0.3, 0.5, 1.0, 0.2, 1.5):
+            found = [w for w in _fill(audio, words, max(0.0, left - lead), min(total, right + 0.3))
+                     if left - 0.01 <= w["start"] and w["end"] <= right + 0.3]
+            if len(found) > len(best):
+                best = found
+            if len(best) >= MIN_WORDS_PER_SECOND * (right - left):
+                break
+        print(f"[narrate-chatgpt] no word between {left:.1f} s and {right:.1f} s; recovered {len(best)} more words",
+              flush=True)
+        result.extend(best)
+    return sorted(result, key=lambda w: w["start"])
 
 
 def record(text: str, folder: Path, timings: dict) -> Path:
@@ -157,7 +222,7 @@ def main(argv: list[str] | None = None) -> int:
                     f"adelay={int(LEAD_IN * 1000)}:all=1,apad=pad_dur={TAIL}", "-ar", "48000", "-ac", "1", str(padded)],
                    check=True)
     began = time.time()
-    words = recognise(padded)
+    words = recover_gaps(padded, recognise(padded), duration(padded))
     timings["alignment_seconds"] = round(time.time() - began, 1)
     (folder / "narration-words.json").write_text(json.dumps(words), encoding="utf-8")   # what was really spoken
     rows, report = align(script["sentences"], words)
