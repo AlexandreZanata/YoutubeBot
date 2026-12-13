@@ -479,19 +479,26 @@ class OnePassNarrationTests(unittest.TestCase):
         self.assertEqual(devices, ["cuda", "cpu"])
         self.assertEqual(words, [{"word": "Hello", "start": 0.0, "end": 0.4}])
 
-    def test_recover_tail_adds_the_closing_lines_the_first_pass_skipped(self):
+    def test_recover_gaps_adds_the_closing_lines_the_first_pass_skipped(self):
         first = [{"word": " Amen.", "start": 881.64, "end": 882.08}]
         spoken = [{"word": " Amen.", "start": 0.0, "end": 0.4}, {"word": " May", "start": 1.0, "end": 1.2},
                   {"word": " the", "start": 1.2, "end": 1.3}]
         with patch.object(narrate_chatgpt.subprocess, "run"), patch.object(narrate_chatgpt, "recognise", return_value=spoken):
-            words = narrate_chatgpt.recover_tail(Path("narration.wav"), first, 908.8)
+            words = narrate_chatgpt.recover_gaps(Path("narration.wav"), first, 908.8)
         self.assertEqual([w["word"] for w in words], [" Amen.", " May", " the"])
-        self.assertAlmostEqual(words[1]["start"], 882.08 - 0.5 + 1.0, places=1)
+        self.assertAlmostEqual(words[1]["start"], 882.08 - 0.3 + 1.0, places=1)
 
-    def test_recover_tail_leaves_a_complete_recognition_alone(self):
-        first = [{"word": " Amen.", "start": 881.64, "end": 882.08}]
+    def test_recover_gaps_fills_a_stretch_skipped_in_the_middle(self):
+        first = [{"word": " Amen.", "start": 880.0, "end": 880.4}, {"word": " yourself", "start": 905.0, "end": 905.5}]
+        spoken = [{"word": " May", "start": 1.0, "end": 1.2}, {"word": " Tomorrow", "start": 12.0, "end": 12.5}]
+        with patch.object(narrate_chatgpt.subprocess, "run"), patch.object(narrate_chatgpt, "recognise", return_value=spoken):
+            words = narrate_chatgpt.recover_gaps(Path("narration.wav"), first, 906.1)
+        self.assertEqual([w["word"] for w in words], [" Amen.", " May", " Tomorrow", " yourself"])
+
+    def test_recover_gaps_leaves_a_complete_recognition_alone(self):
+        first = [{"word": " Amen.", "start": 881.64, "end": 882.08}, {"word": " Peace.", "start": 884.0, "end": 884.4}]
         with patch.object(narrate_chatgpt, "recognise", side_effect=AssertionError("must not run")):
-            self.assertEqual(narrate_chatgpt.recover_tail(Path("narration.wav"), first, 883.0), first)
+            self.assertEqual(narrate_chatgpt.recover_gaps(Path("narration.wav"), first, 885.5), first)
 
     def test_alignment_does_not_hide_an_unrelated_error(self):
         class FakeModel:

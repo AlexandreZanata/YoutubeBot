@@ -137,30 +137,41 @@ def recognise(audio: Path) -> list[dict]:
     return _transcribe(audio, "cpu", "int8")
 
 
-MISSING_TAIL_SECONDS = 8.0   # audio left after the last recognised word that cannot be the padding
+MISSING_SPEECH_SECONDS = 6.0   # a stretch with no recognised word that is longer than any pause of the narration
 
 
-def recover_tail(audio: Path, words: list[dict], total: float) -> list[dict]:
-    """Recognise the closing lines separately when the first pass stopped early.
-
-    Whisper sometimes ends the transcription after a long pause (for example after "Amen.") and skips the blessing that
-    follows, although the audio holds it; those sentences then get no timing. Transcribe what remains on its own."""
-    if not words or total - words[-1]["end"] < TAIL + MISSING_TAIL_SECONDS:
-        return words
-    last = words[-1]["end"]
-    cut = max(0.0, last - 0.5)
-    tail = audio.with_name("narration-tail.wav")
-    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", f"{cut:.2f}", "-i", str(audio),
-                    "-ar", "16000", "-ac", "1", str(tail)], check=True)
+def _fill(audio: Path, words: list[dict], begin: float, end: float) -> list[dict]:
+    """Recognise one stretch of the recording on its own; the words come back with times from the start of `audio`."""
+    piece = audio.with_name("narration-gap.wav")
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", f"{begin:.2f}", "-t", f"{end - begin:.2f}",
+                    "-i", str(audio), "-ar", "16000", "-ac", "1", str(piece)], check=True)
     try:
-        more = recognise(tail)
+        more = recognise(piece)
     finally:
-        tail.unlink(missing_ok=True)
-    extra = [{**w, "start": round(w["start"] + cut, 2), "end": round(w["end"] + cut, 2)} for w in more
-             if w["start"] + cut >= last - 0.01]
-    print(f"[narrate-chatgpt] the recognition stopped at {last:.1f} s of {total:.1f} s; recovered {len(extra)} more words",
-          flush=True)
-    return words + extra
+        piece.unlink(missing_ok=True)
+    return [{**w, "start": round(w["start"] + begin, 2), "end": round(w["end"] + begin, 2)} for w in more]
+
+
+def recover_gaps(audio: Path, words: list[dict], total: float) -> list[dict]:
+    """Recognise again every long stretch the first pass left without words, at the end or in the middle.
+
+    Whisper sometimes ends or skips a stretch after a long pause (for example after the prayer's "Amen.") and drops the
+    blessing that follows, although the audio holds it; those sentences then get no timing. A stretch with no word that is
+    longer than the tail padding plus 6 seconds cannot be a pause, so transcribe it on its own and add its words."""
+    if not words:
+        return words
+    result = list(words)
+    edges = [(a["end"], b["start"]) for a, b in zip(words, words[1:])] + [(words[-1]["end"], total - TAIL)]
+    for left, right in edges:
+        if right - left < MISSING_SPEECH_SECONDS:
+            continue
+        begin = max(0.0, left - 0.3)
+        extra = [w for w in _fill(audio, words, begin, min(total, right + 0.3))
+                 if left - 0.01 <= w["start"] and w["end"] <= right + 0.3]
+        print(f"[narrate-chatgpt] no word between {left:.1f} s and {right:.1f} s; recovered {len(extra)} more words",
+              flush=True)
+        result.extend(extra)
+    return sorted(result, key=lambda w: w["start"])
 
 
 def record(text: str, folder: Path, timings: dict) -> Path:
@@ -199,7 +210,7 @@ def main(argv: list[str] | None = None) -> int:
                     f"adelay={int(LEAD_IN * 1000)}:all=1,apad=pad_dur={TAIL}", "-ar", "48000", "-ac", "1", str(padded)],
                    check=True)
     began = time.time()
-    words = recover_tail(padded, recognise(padded), duration(padded))
+    words = recover_gaps(padded, recognise(padded), duration(padded))
     timings["alignment_seconds"] = round(time.time() - began, 1)
     (folder / "narration-words.json").write_text(json.dumps(words), encoding="utf-8")   # what was really spoken
     rows, report = align(script["sentences"], words)
