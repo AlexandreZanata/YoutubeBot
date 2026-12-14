@@ -71,14 +71,19 @@ def allocate_by_date(count: int, queue_ends: dict[str, datetime | None],
 
 
 def plan_distribution(count: int, now: datetime | None = None) -> dict[str, int]:
-    from .faith_shorts import queued_topics
+    from .faith_shorts import PAPER_ONLY_CHANNELS, queued_topics
 
     now = now or datetime.now()
     # Every Shorts channel auto-generates, Story & Prayer included (owner decision
     # 2026-12-09: the religion channel takes Shorts like reflection/whispers do).
     automatic = list(SHORTS_CHANNELS)
     queue_ends = {slug: last_scheduled(slug, now) for slug in automatic}
-    capacity = {slug: len(queued_topics(slug, shorts_root(slug))) for slug in automatic}
+    capacity = {slug: len(queued_topics(slug, shorts_root(slug))) for slug in automatic if slug not in PAPER_ONLY_CHANNELS}
+    for slug in PAPER_ONLY_CHANNELS:      # owner rule 2026-12-14: Paper Diorama Shorts only; capacity is the specs written
+        if slug in automatic:
+            from . import paper_shorts
+
+            capacity[slug] = paper_shorts.capacity(slug)
     log("shorts queue ends: " + ", ".join(
         f"{slug}={logic.slot_label(slot) if slot else 'empty'}" for slug, slot in queue_ends.items()))
     return allocate_by_date(count, queue_ends, capacity, now)

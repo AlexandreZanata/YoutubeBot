@@ -54,7 +54,7 @@ and slot hours, and no Short receives a custom thumbnail:
 | Channel | Protocol | Cadence |
 | --- | --- | --- |
 | Zaflas | `faith-shorts` | 2 per day at 09:00/18:00 |
-| the word of reflection | `faith-shorts` | 2 per day at 08:00/20:00 |
+| the word of reflection | `faith-shorts`, Paper Diorama only (`paper_shorts`; locked rule 2026-12-14) | 4 per day at 08:00/12:00/17:00/21:00 |
 | Whispers From Heaven | `faith-shorts` | 2 per day at 09:00/21:00 |
 | zanata | `faith-shorts` | 1 per day at 09:00 |
 | fallem prince | `faith-shorts` | 1 per day at 21:00 |
@@ -64,6 +64,15 @@ and slot hours, and no Short receives a custom thumbnail:
 | Sepia Atlas | `faith-shorts` | 1 every 2 days at 09:00 |
 | Bathylora | `faith-shorts` | 1 every 2 days at 21:00 |
 | Story & Prayer (slug `story-and-prayer`) | cut from the long video once its format is in production; `faith-shorts` only when called explicitly | 1 per day at 12:00, skipped by `distribute-shorts` |
+
+### Reflection Shorts are always Paper Diorama
+
+Since 2026-12-14 the word of reflection makes its Shorts only with the Paper Diorama library (`tools/paper_film`),
+the library of the Whispers From Heaven Shorts, never with the procedural stained-glass mosaic or a still image
+(owner rule, never to be changed). `faith_shorts.PAPER_ONLY_CHANNELS` routes the channel to
+`tools/ytbot/paper_shorts.py`, which builds each Short from a written spec in
+`tools/ytbot/paper_specs/reflection.py`. Write more specs when `distribute-shorts` reports that Reflection has no
+capacity left. See [the channel profile](channels/the-word-of-reflection.md).
 
 ## Intelligent Shorts distribution
 
