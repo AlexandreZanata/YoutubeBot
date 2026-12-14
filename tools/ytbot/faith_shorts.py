@@ -1206,6 +1206,9 @@ def _finish_upload(pending, failures):
 
 
 RELIGION_CHANNELS = ("reflection", "whispers-from-heaven", "story-and-prayer")
+# Owner rule 2026-12-14 (never to be changed): the word of reflection Shorts use the same library as the Whispers From
+# Heaven Shorts, the Paper Diorama library (tools/paper_film). Never the procedural "illuminated glass" mosaic.
+PAPER_ONLY_CHANNELS = ("reflection",)
 
 
 def _topic_mode(channel_slug: str, index: int, visual_mode: str | None) -> str:
@@ -1230,6 +1233,11 @@ def run(channel_slug: str, count: int = 5, start: date | None = None,
         max_scenes: int | None = None,
         fallback_to_static: bool | None = None,
         dry_run: bool = False) -> list:
+    if channel_slug in PAPER_ONLY_CHANNELS:
+        # Owner rule 2026-12-14, never to be changed: these channels' Shorts are made only with the Paper Diorama
+        # library (tools/paper_film), like Whispers From Heaven. No procedural/stained-glass, no still image.
+        from . import paper_shorts
+        return paper_shorts.run(channel_slug, count, start=start, skip_slots=skip_slots, dry_run=dry_run)
     from .shorts_video import assert_channel_policy, assert_shorts_scope
     from .shorts_video.pipeline import render_ai_short
     from .shorts_video.settings import resolve_runtime_settings

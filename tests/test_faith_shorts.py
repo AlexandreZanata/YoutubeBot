@@ -162,10 +162,10 @@ class FaithShortsTests(unittest.TestCase):
              patch.object(faith_shorts.account, "ensure_channel"), \
              patch.object(faith_shorts, "published_longs", return_value=[]), \
              patch.object(faith_shorts, "generate_script", side_effect=RuntimeError("test asset error")):
-            failures = faith_shorts.run("reflection", count=1)
+            failures = faith_shorts.run("whispers-from-heaven", count=1)
         self.assertEqual([error for _topic, error in failures], ["test asset error"])
         self.assertEqual(launch.call_count, 2)
-        store.profile_lock.assert_called_once_with("reflection")
+        store.profile_lock.assert_called_once_with(faith_shorts.CHANNELS["whispers-from-heaven"]["upload"])
         stop.assert_not_called()
         self.assertEqual(held, set())
 

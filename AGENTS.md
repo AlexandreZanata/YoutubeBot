@@ -65,7 +65,11 @@ English in code, comments, documentation and commits; user-facing UI may use Por
   background. See [its channel profile](docs/channels/midnight-tales.md).
 - the word of reflection is English-only biblical stories at 08:00 and 21:00 daily, 14 to 16
   minutes, full-bleed cinematic thumbnails with a two or three word white title; its Shorts run
-  four per day at 08:00, 12:00, 17:00 and 21:00 America/Cuiaba (owner decision 2026-12-09). It shares the
+  four per day at 08:00, 12:00, 17:00 and 21:00 America/Cuiaba (owner decision 2026-12-09). **Every
+  Reflection Short is a Paper Diorama film made with `tools/paper_film`, the same library as the
+  Whispers From Heaven Shorts. This is a locked rule (owner decision 2026-12-14): never the
+  procedural `illuminated_glass` stained-glass mosaic with its generic animation, never a still
+  image with subtitles, never changed without the owner asking for it by name.** It shares the
   Google account with Vocal Pages. See
   [its channel profile](docs/channels/the-word-of-reflection.md).
 - zanata is English-only book summaries at 10:00 daily, 50 to 55 minutes, with the yellow
@@ -286,10 +290,17 @@ Every channel now publishes Vertical Shorts through the `faith-shorts` protocol:
 35 to 55 seconds, one generated image per Short as its background, burned-in subtitles and no
 custom thumbnail. Every Short must have its own image tied to its story; never reuse a scene from
 another Short, and a near-duplicate background is replaced once. The religion channels
-(the word of reflection, Whispers From Heaven, Story & Prayer) **interleave** formats
+(Whispers From Heaven, Story & Prayer) **interleave** formats
 (owner decision 2026-12-09): animated biblical-story Shorts rendered locally from the
 procedural biblical-assets library (sacred looks; never a generic stock image) alternate
-with static-image Shorts with burned-in subtitles. Each Short also links to a
+with static-image Shorts with burned-in subtitles. **The word of reflection is the exception and
+is locked (owner decision 2026-12-14): its Shorts are only Paper Diorama films, made by
+`faith_shorts.PAPER_ONLY_CHANNELS` -> `tools/ytbot/paper_shorts.py` from the specs in
+`tools/ytbot/paper_specs/reflection.py` and `tools/paper_film/shorts_gen.py`, the library that
+makes the Whispers From Heaven Shorts. `faith-shorts --channel reflection` never falls back to
+the procedural mosaic or a still image: with no spec left it stops and asks for more specs, and
+`tests/test_paper_shorts.py` fails if the routing changes. New Reflection Shorts need a written
+spec (eight paragraphs faithful to Scripture, one plan row each), never a generic topic.** Each Short also links to a
 different, already-published long video of the same channel in Studio's Related video field
 (never another Short and never an unpublished draft). Each channel keeps its own art
 style, topic queue and slot hours: Zaflas

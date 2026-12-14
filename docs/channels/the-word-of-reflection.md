@@ -31,11 +31,25 @@ The two slots are 13 hours apart and the daily count stays two. Before 2026-11-2
 published at 05:00 and 17:00 America/Cuiaba (04:00/16:00 US Eastern), hours that miss both
 devotional peaks.
 
-**Shorts (owner decision 2026-12-09):** four Shorts per day at 08:00, 12:00, 17:00 and 21:00
-America/Cuiaba. Religion channels interleave formats: animated biblical-story Shorts rendered
-from the local procedural biblical-assets library (`illuminated_glass` sacred look, narration
-timed to the animation) alternate with static-image Shorts with burned-in subtitles. See
-[ZONOS narration](../ZONOS-NARRATION.md) and the procedural integration guide.
+**Shorts (owner decisions 2026-12-09 and 2026-12-14):** four Shorts per day at 08:00, 12:00, 17:00 and
+21:00 America/Cuiaba. **Locked rule (2026-12-14, never to be changed): every Reflection Short is a Paper
+Diorama film made with the same library as the Whispers From Heaven Shorts (`tools/paper_film`): layered
+cut-paper sets, a multiplane camera, ZONOS narration, music and ambience computed by the library.** The
+procedural `illuminated_glass` stained-glass mosaic with its generic animation (a scroll, a lamp, a gate, a
+sun over a grid of coloured panes) and the still-image Short are not used on this channel any more; the
+2026-12-09 interleave of procedural and static Shorts no longer applies to Reflection (it still does for
+Whispers and Story & Prayer). Shorts made before 2026-12-14 in those formats stay as they are.
+
+How a Reflection Short is made: one spec per Short in `tools/ytbot/paper_specs/reflection.py` (title,
+reference, eight paragraphs that follow the passage and close with one reflection, one plan row per
+paragraph); `tools/paper_film/shorts_gen.py` writes the project; `tools/ytbot/paper_shorts.py` narrates it
+with ZONOS, validates it, renders it with Blender, verifies it (clean decode, cuts on frame, voice within
+40 ms), uploads it and schedules it on the next free Shorts slot with a published long video in Related
+video. `faith-shorts --channel reflection` and `distribute-shorts` route here automatically; when no spec is
+left they stop and ask for more specs (the capacity of Reflection is the number of unscheduled specs).
+Follow [the paper film guide](../paper-film/README.md) and [its art direction](../paper-film/ART-DIRECTION.md):
+no faces, no on-screen text, no cruelty shown, narration never sped up or cut. See also
+[ZONOS narration](../ZONOS-NARRATION.md).
 
 ## Catalog snapshot
 
