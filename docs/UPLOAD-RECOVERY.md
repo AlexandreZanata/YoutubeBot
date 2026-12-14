@@ -148,6 +148,11 @@ caches.
   not become visible". `chat.open_gpt` clicks the page's "Try in chat" button to reach a normal chat;
   every request already carries the complete channel prompt, so the plugin itself is not needed.
 - Batch, audio, render and capture check free disk before writing; uploads use hard links.
+- The "every video needs its own thumbnail" guard now needs two things to call a repeat: a matching
+  16x16 brightness hash and an average difference under 12 grey levels at 32x32. The hash alone only
+  records where the picture is lighter or darker, so different golden-hour farm photos (bright sky, dark
+  field) collided and Zaflas Shorts were rejected for "reusing" a thumbnail (2026-12-14). Measured: different
+  scenes differ by 22 to 41, a re-encoded or slightly cropped copy by under 2.
 - Zaflas articles outside 26,000 to 34,000 characters are rewritten once; a still-long
   article fails before audio/render. This targets 4,000 to 4,800 words and prevents the
   observed 70 to 77 minute videos.

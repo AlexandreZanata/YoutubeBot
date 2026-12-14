@@ -58,6 +58,21 @@ def thumbnail_signature(path: Path) -> int:
     return sum(1 << index for index, value in enumerate(pixels) if value > mean)
 
 
+# A 16x16 brightness hash only records where the picture is lighter or darker than its own average, so two different
+# golden-hour farm photos (bright sky on top, dark field below) collide. A real repeat also matches pixel by pixel:
+# measured on Zaflas thumbnails, different scenes differ by 22 to 41 grey levels on average at 32x32, while a
+# re-encoded or slightly cropped copy of the same image differs by under 2.
+DUPLICATE_MEAN_DIFFERENCE = 12.0
+
+
+def thumbnail_mean_difference(first: Path, second: Path, size: int = 32) -> float:
+    """Average absolute grey-level difference (0 to 255) between two images shrunk to size x size."""
+    with Image.open(first) as left, Image.open(second) as right:
+        a = left.convert("L").resize((size, size), Image.Resampling.LANCZOS).tobytes()
+        b = right.convert("L").resize((size, size), Image.Resampling.LANCZOS).tobytes()
+    return sum(abs(x - y) for x, y in zip(a, b)) / len(a)
+
+
 def duplicate_thumbnail(run_dir: Path, limit: int = 6) -> Path | None:
     """Return another run in the same channel whose thumbnail is effectively identical."""
     thumb = run_dir / "thumbnail.png"
@@ -68,7 +83,8 @@ def duplicate_thumbnail(run_dir: Path, limit: int = 6) -> Path | None:
         if other.parent == run_dir:
             continue
         try:
-            if bin(signature ^ thumbnail_signature(other)).count("1") < limit:
+            if (bin(signature ^ thumbnail_signature(other)).count("1") < limit
+                    and thumbnail_mean_difference(thumb, other) < DUPLICATE_MEAN_DIFFERENCE):
                 return other
         except Exception:
             continue
