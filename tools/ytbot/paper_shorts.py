@@ -259,7 +259,10 @@ def publish(channel_slug: str, spec: dict, video: Path, slot, cdp: int, longs_ca
         run_dir.chmod(0o700)
         if saved:                      # a draft of an interrupted run: finish its scheduling, never upload again
             wanted = logic.slot_from_label(saved.get("slot", ""), slot)
-            return studio.submit(youtube.schedule_existing, context, run_dir, saved, wanted).result()
+            result = studio.submit(youtube.schedule_existing, context, run_dir, saved, wanted).result()
+            if saved.get("videoId") and not saved.get("relatedVideoId"):
+                _link_related(studio, context, root, run_dir, saved["videoId"], available)
+            return result
         (run_dir / "topic.txt").write_text(title, encoding="utf-8")
         (run_dir / "short.txt").write_text((project / "script.txt").read_text(encoding="utf-8"), encoding="utf-8")
         if not (run_dir / "video.mp4").is_file():
@@ -281,6 +284,34 @@ def publish(channel_slug: str, spec: dict, video: Path, slot, cdp: int, longs_ca
             result["relatedVideoId"] = linked[-1]
             record.write_text(json.dumps(result, indent=2), encoding="utf-8")
         return result
+
+
+def _link_related(studio, context, root: Path, run_dir: Path, video_id: str, available: list[dict]) -> str | None:
+    """Link a resumed draft to a published long video no other Short uses and record it; None when it did not link."""
+    used = set()
+    for path in root.glob("*/upload.json"):
+        with contextlib.suppress(OSError, ValueError):
+            used.add(json.loads(path.read_text(encoding="utf-8")).get("relatedVideoId"))
+    free = [item for item in available if item["videoId"] not in used] or available
+    if not free:
+        return None
+    target = free[0]
+    try:
+        linked = studio.submit(faith_shorts.link_related_video, context, video_id, target["title"]).result()
+    except runtime.DeferredLogin:
+        raise
+    except Exception as error:
+        log(f"related video warning for {video_id}: {error}")
+        return None
+    if not linked:
+        log(f"related video not linked for {video_id}")
+        return None
+    record = run_dir / "upload.json"
+    data = json.loads(record.read_text(encoding="utf-8"))
+    data["relatedVideoId"] = target["videoId"]
+    record.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    log(f"related {video_id} -> {target['videoId']}")
+    return target["videoId"]
 
 
 def clean(channel_slug: str, spec: dict) -> None:

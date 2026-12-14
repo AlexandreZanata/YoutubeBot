@@ -3,6 +3,7 @@
 import json
 import tempfile
 import unittest
+from concurrent.futures import Future
 from pathlib import Path
 from unittest.mock import patch
 
@@ -142,6 +143,34 @@ class PaperLineTests(unittest.TestCase):
         self.assertNotIn(first["slug"], found)
         self.assertNotIn(second["slug"], found)
         self.assertIn(third["slug"], found)
+
+    def test_a_resumed_draft_gets_a_related_video_no_other_short_uses(self):
+        class Studio:
+            def __init__(self, linked):
+                self.linked, self.calls = linked, []
+
+            def submit(self, function, *args):
+                self.calls.append(args[1:])
+                done = Future()
+                done.set_result(self.linked)
+                return done
+
+        longs = [{"videoId": "L1", "title": "First long"}, {"videoId": "L2", "title": "Second long"}]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            taken = root / "other-short"
+            taken.mkdir()
+            (taken / "upload.json").write_text(json.dumps({"videoId": "S0", "relatedVideoId": "L1"}))
+            run_dir = root / "resumed"
+            run_dir.mkdir()
+            (run_dir / "upload.json").write_text(json.dumps({"videoId": "S1", "scheduled": True}))
+            failed = Studio(False)
+            self.assertIsNone(paper_shorts._link_related(failed, None, root, run_dir, "S1", longs))
+            self.assertNotIn("relatedVideoId", json.loads((run_dir / "upload.json").read_text()))
+            studio = Studio(True)
+            self.assertEqual(paper_shorts._link_related(studio, None, root, run_dir, "S1", longs), "L2")
+            self.assertEqual(studio.calls, [("S1", "Second long")])
+            self.assertEqual(json.loads((run_dir / "upload.json").read_text())["relatedVideoId"], "L2")
 
     def test_run_stops_loudly_when_the_specs_run_out(self):
         with patch.object(paper_shorts, "pending", return_value=[]):

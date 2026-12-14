@@ -72,7 +72,9 @@ the library of the Whispers From Heaven Shorts, never with the procedural staine
 (owner rule, never to be changed). `faith_shorts.PAPER_ONLY_CHANNELS` routes the channel to
 `tools/ytbot/paper_shorts.py`, which builds each Short from a written spec in
 `tools/ytbot/paper_specs/reflection.py`. Write more specs when `distribute-shorts` reports that Reflection has no
-capacity left. See [the channel profile](channels/the-word-of-reflection.md).
+capacity left. A Short whose upload was interrupted is never uploaded twice: the next run only finishes its
+scheduling and, when the draft has no Related video yet, links one no other Short uses and records it in
+`upload.json`. See [the channel profile](channels/the-word-of-reflection.md).
 
 ## Intelligent Shorts distribution
 
