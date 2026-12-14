@@ -77,6 +77,13 @@ def command_site_cta(args) -> None:
     site_cta.run_channel(args.channel, actions, args.limit or None, args.dry_run)
 
 
+def command_repair_details(args) -> None:
+    from . import details_repair
+    report = details_repair.run_channel(args.channel, args.dry_run)
+    if report["failed"] or report["unmatched"]:
+        raise SystemExit(1)
+
+
 def command_distribute_shorts(args) -> None:
     from .shorts_distribute import run_distribution
     failures = run_distribution(
@@ -498,6 +505,12 @@ def build_parser() -> argparse.ArgumentParser:
     cta_parser.add_argument("--limit", type=int, default=0, help="videos to handle per action; 0 is all")
     cta_parser.add_argument("--dry-run", action="store_true")
     cta_parser.set_defaults(func=command_site_cta)
+    repair_parser = sub.add_parser(
+        "repair-details", help="re-apply title, description and tags to existing videos whose Studio title "
+                               "is still the upload file name (docs/UPLOAD-RECOVERY.md); never uploads")
+    repair_parser.add_argument("--channel", required=True, choices=sorted(channels.CHANNELS))
+    repair_parser.add_argument("--dry-run", action="store_true")
+    repair_parser.set_defaults(func=command_repair_details)
     distribute = sub.add_parser("distribute",
                                 help="spread new videos over the channels with fewer scheduled")
     distribute.add_argument("--count", type=int, default=20)

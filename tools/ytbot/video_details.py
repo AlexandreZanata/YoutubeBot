@@ -81,8 +81,8 @@ def apply_thumbnail(page, run_dir: Path) -> None:
     log("thumbnail saved")
 
 
-def _fill_field(page, parent_id: str, text: str) -> bool:
-    """Studio renders hidden duplicate #textbox nodes; fill the visible one."""
+def _visible_field(page, parent_id: str):
+    """Studio renders hidden duplicate #textbox nodes; return the visible one of this field."""
     boxes = page.locator("#textbox")
     for index in range(boxes.count()):
         box = boxes.nth(index)
@@ -90,15 +90,27 @@ def _fill_field(page, parent_id: str, text: str) -> bool:
             continue
         parent = box.evaluate(
             "el => (el.closest('ytcp-social-suggestions-textbox') || {}).id || ''")
-        if parent != parent_id:
-            continue
-        box.click()
-        page.keyboard.press("Control+A")
-        page.keyboard.press("Backspace")
-        page.keyboard.insert_text(text)
-        page.wait_for_timeout(350)
-        return True
-    return False
+        if parent == parent_id:
+            return box
+    return None
+
+
+def field_text(page, parent_id: str) -> str | None:
+    """Text of a visible title/description field, or None when the page does not show that field."""
+    box = _visible_field(page, parent_id)
+    return None if box is None else box.inner_text()
+
+
+def _fill_field(page, parent_id: str, text: str) -> bool:
+    box = _visible_field(page, parent_id)
+    if box is None:
+        return False
+    box.click()
+    page.keyboard.press("Control+A")
+    page.keyboard.press("Backspace")
+    page.keyboard.insert_text(text)
+    page.wait_for_timeout(350)
+    return True
 
 
 def _apply_synthetic_disclosure(page, meta: dict) -> None:
