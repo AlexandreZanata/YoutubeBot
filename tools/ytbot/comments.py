@@ -411,6 +411,10 @@ def answer_all(slugs=None, limit: int = DEFAULT_LIMIT, dry_run: bool = False) ->
                     context = browser.contexts[0]
                     account.ensure_channel(context)
                     results[slug] = answer(context, limit, dry_run)
+                    if not dry_run:
+                        from . import site_cta    # imported late: site_cta imports this module
+
+                        site_cta.pin_sweep(context)  # religion channels: pin comments on new public videos
                     # The legacy profile is the shared generation browser; closing
                     # it here kills the ChatGPT page a batch is about to use.
                     if identifier != "legacy":

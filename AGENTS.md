@@ -144,10 +144,10 @@ Whispers From Heaven, the word of reflection and Story & Prayer send viewers to
 `https://storyandprayer.com/start/?src=<code>`. Every description, long video and Short, past and
 future, carries a link block, and every public video carries one pinned comment with the link
 (`python3 -m tools.ytbot site-cta --channel <slug> descriptions|pins|all`; new uploads are stamped
-by `site_cta.stamp_meta` and `batch`/`faith-shorts` pin on new public videos). It overrides the
-older "no call to action" line of Whispers. Links are not clickable in Shorts descriptions or
-comments (YouTube policy); the related long video is the clickable path. Posts are paced, journaled
-and never repeated. The comment-answer bot thanks commenters on these channels and, politely, adds the
+by `site_cta.stamp_meta` and every bot action that opens the channel pins on new public videos, see
+"Pin sweep" below). It overrides the older "no call to action" line of Whispers. Links are not
+clickable in Shorts descriptions or comments (YouTube policy); the related long video is the
+clickable path. Posts are paced, journaled and never repeated. The comment-answer bot thanks commenters on these channels and, politely, adds the
 link in English replies only, never on criticism, once per commenter per 30 days and at most 12 a day. See [the rule](docs/SITE-CTA.md). The product lives in the private repository
 `AlexandreZanata/storyandprayer`.
 
@@ -480,6 +480,17 @@ post in the channel's visual style (never a plain crop of a video thumbnail), a 
 related video and, on Zaflas, the site https://zaflas.com.br/. Community text follows the
 channel language: English everywhere except Zaflas, which is Brazilian Portuguese. Never
 retry an unconfirmed publish blindly. See [community](docs/COMMUNITY.md).
+
+## Pin sweep (owner decision 2026-12-10)
+
+Whenever the bot opens a religion channel (the word of reflection, Whispers From Heaven, Story &
+Prayer) for any action, it also runs the pin task, like the daily Community post: pin the landing-page
+comment on every video that went public since the last visit, at most three per visit
+(`site_cta.pin_sweep`). It runs before a run's production (`batch`, `faith-shorts`, the long-video
+worker), with the inbox check (`comments`, `distribute`, `distribute-shorts`) and with the Community
+post (`community`). It is idempotent through the journal, never posts a comment twice, never stops the
+action that called it, and a login request still follows the session contract. A backlog is cleared with
+`site-cta --channel <slug> pins`. See [the rule](docs/SITE-CTA.md#pin-sweep).
 
 ## Desktop manager
 

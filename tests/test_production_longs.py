@@ -114,6 +114,7 @@ class LongProductionTests(unittest.TestCase):
         self.fetch = self.enterContext(patch.object(
             production_longs.catalog, "fetch_creator_videos", return_value={"videos": []}))
         self.prepare = self.enterContext(patch.object(production_longs, "_assets"))
+        self.sweep = self.enterContext(patch("tools.ytbot.site_cta.pin_sweep"))
         return store
 
     def item(self, topic="Fixture topic"):
@@ -187,6 +188,40 @@ class LongProductionTests(unittest.TestCase):
         self.verify_channel.assert_called_once_with(self.studio)
         publish.assert_called_once()
         self.assertEqual(self.held, set())
+
+    def test_the_pin_sweep_runs_in_the_channel_browser_before_the_video_is_produced(self):
+        self.worker()
+        item = self.item()
+        run = production_longs.distribute.runs_root("reflection") / item["run"]
+        order = []
+
+        def prepare(*_args):
+            order.append("assets")
+            run.mkdir(parents=True, exist_ok=True)
+            (run / "metadata.json").write_text('{"title":"Fixture"}', encoding="utf-8")
+
+        def upload(_context, _topic, _slot):
+            self.write_receipt(run, scheduled=True)
+            receipt = json.loads((run / "upload.json").read_text())
+            receipt["detailsApplied"] = True
+            production_longs.youtube.write_result(run, receipt)
+
+        self.sweep.side_effect = lambda context: order.append(("sweep", context))
+        self.prepare.side_effect = prepare
+        with patch.object(production_longs.pipeline, "upload_stage", side_effect=upload):
+            production_longs.advance(item)
+        self.assertEqual(order, [("sweep", self.studio), "assets"])
+
+    def test_an_expired_session_found_by_the_sweep_blocks_the_video_for_the_owner(self):
+        self.worker()
+        self.sweep.side_effect = production_longs.runtime.DeferredLogin(
+            "https://accounts.google.com", "session expired")
+        with patch.object(production_longs.runtime, "request_login") as request:
+            with self.assertRaises(ProductionBlocked) as blocked:
+                production_longs.advance(self.item())
+        self.assertEqual(blocked.exception.code, "login_required")
+        request.assert_called_once()
+        self.prepare.assert_not_called()
 
     def test_frozen_slot_conflict_stops_before_scheduling(self):
         self.worker()

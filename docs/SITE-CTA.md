@@ -71,6 +71,25 @@ python3 -m tools.ytbot site-cta --channel whispers-from-heaven all --limit 20
   the first time any later visit finds them public.
 - An expired session follows the [session contract](SESSION-CONTRACT.md) and stops that channel.
 
+## Pin sweep
+
+Owner decision, 2026-12-10: pinning is a standing task of every channel visit, not only of a manual
+`site-cta pins` run. `site_cta.pin_sweep(context)` collects the catalog, finds public videos whose journal
+state is not `pinned` and pins up to `SWEEP_LIMIT` (3) of them, at the usual comment gap. It runs for the
+three religion channels only (it returns at once for any other) and is called from:
+
+| Action | Where |
+| --- | --- |
+| `batch`, `run` | before topics are chosen (`batch.py`) |
+| `faith-shorts` | when Studio is opened (`faith_shorts._open_studio`) |
+| long-video worker (`distribute`, service jobs) | after the channel identity check (`production_longs.advance`) |
+| `comments`, `distribute`, `distribute-shorts` | after each channel's inbox (`comments.answer_all`) |
+| `community` (one channel or all) | after the daily post (`community.publish_all`, `command_community`) |
+
+A dry run never pins. A failed sweep is logged as `pin sweep warning` and the action goes on; an expired
+session is not swallowed by it and follows the [session contract](SESSION-CONTRACT.md). A backlog larger
+than three (for example after a menu label changed) is cleared with `site-cta --channel <slug> pins`.
+
 ## Replies to comments
 
 The comment-answer bot (`tools/ytbot/comments.py`, [Community](COMMUNITY.md#comment-answers)) thanks

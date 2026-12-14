@@ -421,7 +421,7 @@ def publish_all(slugs=None, dry_run: bool = False) -> dict:
     """Publish today's post on every channel before the next production run."""
     from playwright.sync_api import sync_playwright
 
-    from . import account, channels, runtime
+    from . import account, channels, runtime, site_cta
     from .accounts_store import AccountStore
 
     store = AccountStore()
@@ -447,6 +447,8 @@ def publish_all(slugs=None, dry_run: bool = False) -> dict:
                     context = browser.contexts[0]
                     account.ensure_channel(context)
                     results[slug] = ensure_post(context, [topic], dry_run, art_context)
+                    if not dry_run:
+                        site_cta.pin_sweep(context)  # religion channels: pin comments on new public videos
                     browser.close()
             except Exception as error:
                 results[slug] = {"state": "failed", "error": str(error)}
