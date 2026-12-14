@@ -275,6 +275,33 @@ def open_upload_dialog(context, video_id: str, title: str = ""):
     return page
 
 
+def title_before_schedule(page, title: str) -> None:
+    """Put the real title in the open upload dialog, and never schedule a staged file name.
+
+    Studio names a new draft after the uploaded file ("upload <run> <32 hex>") and the schedule click saves
+    whatever the dialog shows. The real title used to arrive only with an edit after the schedule, which a
+    dead browser skipped on 2026-12-09: the Short went public under its file name. A dialog whose title
+    cannot be read is left to that later edit; a file-name title that cannot be replaced stops here and the
+    draft is kept.
+    """
+    if not (title or "").strip():
+        return
+    current = video_details.field_text(page, "title-textarea")
+    if current is None or current.strip() == title.strip():
+        return
+    for _ in range(2):
+        video_details._fill_field(page, "title-textarea", title)
+        page.wait_for_timeout(800)
+        current = video_details.field_text(page, "title-textarea") or ""
+        if current.strip() == title.strip():
+            log("title set in the dialog before scheduling")
+            return
+    if upload_guard.placeholder_title(current):
+        raise upload_guard.UploadBlocked(
+            "the draft still has the upload file name as its title; it was not scheduled")
+    log("the dialog did not keep the title; the edit after the schedule applies it")
+
+
 def upload_and_schedule_short(context, run_dir: Path, meta: dict, slot) -> dict:
     """Upload and schedule in one dialog, without the edit page or custom tags."""
     upload_guard.preflight(run_dir, meta)
@@ -283,6 +310,7 @@ def upload_and_schedule_short(context, run_dir: Path, meta: dict, slot) -> dict:
     try:
         if (run_dir / "thumbnail.png").is_file():
             upload_dialog.set_thumbnail(page, run_dir / "thumbnail.png")
+        title_before_schedule(page, meta["title"])
         upload_dialog.schedule_in_dialog(page, slot)
     except Exception as error:
         schedule_error = error
@@ -318,8 +346,9 @@ def schedule_existing(context, run_dir, result: dict, slot) -> dict:
     for attempt in range(2):
         page = open_upload_dialog(context, result["videoId"], title)
         try:
+            title_before_schedule(page, title)
             upload_dialog.schedule_in_dialog(page, slot)
-        except upload_dialog.ChecksPending:
+        except (upload_dialog.ChecksPending, upload_guard.UploadBlocked):
             raise
         except Exception as error:
             log(f"schedule attempt {attempt + 1} failed: {error}")
@@ -340,29 +369,33 @@ def upload_and_schedule_with_context(context, run_dir: Path, meta: dict, slot, *
                                      custom_thumbnail: bool = True, end_screen: bool = True) -> dict:
     upload_guard.preflight(run_dir, meta)
     video_id = upload_video(context, run_dir, meta)
+    # `detailsApplied` is false on disk until Studio shows the real title, so a run that dies in between
+    # leaves a receipt that `details_repair` (and the long-form resume) finishes instead of a silent file name.
     result = {"videoId": video_id, "url": f"https://youtu.be/{video_id}",
               "slot": logic.slot_label(slot), "visibility": "scheduled",
-              "endScreen": False, "scheduled": False}
+              "endScreen": False, "scheduled": False, "detailsApplied": False}
     write_result(run_dir, result)
     page = open_edit(context, video_id)
-    details_deferred = False
     try:
         try:
             video_details.apply_details(page, run_dir, meta, custom_thumbnail=custom_thumbnail)
+            result["detailsApplied"] = True
+            write_result(run_dir, result)
         except upload_guard.UploadBlocked as error:
-            details_deferred = True
             log(f"details blocked ({error}); scheduling first and editing after")
             page.close()
             result["endScreen"] = end_screen
             write_result(run_dir, result)
             result = schedule_existing(context, run_dir, result, slot)
-            page = open_edit(context, video_id)
             try:
+                page = open_edit(context, video_id)
                 video_details.apply_details(page, run_dir, meta, custom_thumbnail=custom_thumbnail)
                 result["detailsApplied"] = True
+            except runtime.DeferredLogin:
+                raise
             except Exception as error:
                 # The video is already scheduled; a failed detail re-save must not
-                # mark the whole upload as failed. Record it for the repair pass.
+                # mark the whole upload as failed. The receipt keeps it for the repair pass.
                 log(f"details deferred for repair: {error}")
                 result["detailsApplied"] = False
             write_result(run_dir, result)

@@ -77,6 +77,7 @@ retry the Codex thumbnail.
 | Title becomes the filename | edit-page title differs after reload | `video_details` reapplies title/description and verifies | Block; fix in Studio manually |
 | Details or Related video verification stalls after Save | editor navigation reaches the video but a secondary page asset holds the full load event | Reopen through DOM readiness and check the saved fields | Verify the existing ID in Studio |
 | Details do not persist on a draft | title/description revert on the edit page | schedule first, then re-apply the details on the scheduled video | Never edit a draft inline; the wizard is the only editable surface |
+| Scheduled video keeps the upload file name as its title (`upload <run> <32 hex>`) | Studio names a draft after the staged file; the run stopped between the schedule and the edit after it (Story & Prayer `JjCZ1CpHWys`, public on 2026-12-14) | `youtube.title_before_schedule` puts the real title in the dialog before the schedule click and refuses to schedule a file name; the receipt says `detailsApplied: false` from the upload until Studio shows the title; every `faith-shorts` run first finishes pending receipts (`details_repair.repair_pending`) | `python3 -m tools.ytbot repair-details --channel <slug> --dry-run`, then without `--dry-run`: it audits the live catalog and re-applies the run's own metadata to the existing video. Only public or scheduled videos are repaired; an unscheduled draft (often the leftover of an upload that was sent again) and a video with no local run are only listed for the owner |
 | Draft scheduled without a custom thumbnail | a recovery used the upload dialog and skipped the details pass | `video_details.apply_thumbnail` on the edit page and save | Reapply before the slot; never schedule a recovered draft without it |
 | Description empty | edit-page description empty | Same details pass | Block; regenerate metadata |
 | Description starts with hashtags | generated browser output omits the description heading | Preserve the prose between the three title options and hashtags | Verify against the saved `metadata.txt` before uploading |
@@ -116,6 +117,9 @@ retry the Codex thumbnail.
   sign-in page. Cookies and every signed-in account stay as they are. An attached job that hangs its own tab is
   left alone and reported.
 - If checks are pending, leave the draft, record the video ID and slot, and report.
+- A staged upload file name is never a title: `upload_guard.placeholder_title` recognizes it, the schedule
+  dialog refuses it, and `detailsApplied: false` in `upload.json` means the title, description and tags are
+  still owed to that video ID. Repairing them never uploads, schedules or publishes anything.
 - The description carries the hashtags and `TAGS:` line; the SEO tags field may need a
   separate manual pass.
 - A failed end-screen verification immediately after `add_end_screen` is a warning, not a
@@ -142,6 +146,10 @@ caches.
 
 ## Performance and reliability changes
 
+- Details after the schedule (2026-12-14): a Short went public under its staged file name because the
+  browser died between the schedule and the edit that follows it, and nothing recorded the debt. The
+  receipt now carries `detailsApplied`, the dialog gets the real title before the schedule click, a file
+  name is never scheduled, and `repair-details` plus the `faith-shorts` pre-step finish what a crash left.
 - Articles and Read aloud use one tab per video; `--parallel N` caps the tabs.
 - ChatGPT turned the custom GPT used for articles and scripts into a plugin on 2026-12-11: its URL
   now opens a plugin page with no message box, and every generation failed with "ChatGPT editor did

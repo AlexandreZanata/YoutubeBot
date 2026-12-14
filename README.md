@@ -45,6 +45,7 @@ python3 -m tools.ytbot run --channel fallem-prince --count 1
 python3 -m tools.ytbot community --channel fallem-prince
 python3 -m tools.ytbot comments
 python3 -m tools.ytbot site-cta --channel reflection all --dry-run   # storyandprayer.com link, docs/SITE-CTA.md
+python3 -m tools.ytbot repair-details --channel story-and-prayer --dry-run   # file-name titles, docs/UPLOAD-RECOVERY.md
 python3 -m tools.ytbot commercial open --network mercadolivre
 python3 -m tools.ytbot commercial status --network mercadolivre
 python3 -m tools.ytbot commercial maps login

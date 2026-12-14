@@ -518,6 +518,9 @@ video, metadata title/description or a valid thumbnail is missing. After upload,
 `studiothumbnail` 200 and verifies title, description and tags before checks and the end
 screen. The tags field is behind "Mostrar mais" in YouTube Studio.
 An end-screen verification warning does not block scheduling; the final audit fixes it.
+A staged upload file name (`upload <run> <32 hex>`) is never a title: the schedule dialog refuses it,
+`detailsApplied: false` in `upload.json` marks details still owed to an existing video ID, and
+`python3 -m tools.ytbot repair-details --channel <slug>` re-applies them without uploading anything.
 
 Never re-upload a video that already has an `upload.json` video ID: schedule the existing
 draft. An unconfirmed `upload-attempt.json` is settled from Studio's drafts view by `upload_reconcile` (complete draft: resume by ID; only incomplete rows or none: set the attempt aside and upload again; anything unclear keeps the fence). If checks do not finish, leave the draft, record the video ID and slot, and report;

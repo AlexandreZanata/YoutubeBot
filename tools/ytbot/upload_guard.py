@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import time
 from pathlib import Path
 
@@ -14,12 +15,24 @@ def log(message: str) -> None:
     print(f"[upload] {message}", flush=True)
 
 
+# Studio names a new draft after the file it received. `upload_staging` sends `upload-<run>-<32 hex>.mp4`,
+# which Studio shows as "upload <run words> <32 hex>" until the real title is saved.
+_STAGED_TITLE = re.compile(r"(?:^|[\s_-])[0-9a-f]{32}(?:\.[a-z0-9]{2,4})?$", re.IGNORECASE)
+
+
+def placeholder_title(title: str) -> bool:
+    """True when a title is still the staged upload file name, which must never be scheduled or published."""
+    return bool(_STAGED_TITLE.search(" ".join((title or "").split())))
+
+
 def preflight(run_dir: Path, meta: dict) -> None:
     video = run_dir / "video.mp4"
     if not video.is_file() or video.stat().st_size == 0:
         raise UploadBlocked("video.mp4 is missing; render the topic before uploading")
     if not (meta.get("title") or "").strip():
         raise UploadBlocked("metadata title is missing; regenerate metadata before uploading")
+    if placeholder_title(meta["title"]):
+        raise UploadBlocked("metadata title is an upload file name; regenerate metadata before uploading")
     if not (meta.get("description") or "").strip():
         raise UploadBlocked("metadata description is missing; regenerate metadata before uploading")
     thumbnail = run_dir / "thumbnail.png"

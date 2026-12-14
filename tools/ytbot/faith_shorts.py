@@ -1141,6 +1141,13 @@ def _open_studio(cdp_port):
                     site_cta.pin_published(context, limit=3)
             except Exception as error:
                 log(f"call-to-action pin warning: {error}")
+            try:
+                from . import details_repair  # Shorts scheduled before Studio kept their title (never a file name)
+                details_repair.repair_pending(context, config.DATA_DIR / "shorts")
+            except runtime.DeferredLogin:
+                raise
+            except Exception as error:
+                log(f"details repair warning: {error}")
             return playwright, browser, context, published_longs(context)
     except Exception:
         playwright.stop()
@@ -1165,6 +1172,9 @@ def _publish_short(context, run_dir, meta, slot, topic, started, longs, used_lin
         if not video_id or not result.get("scheduled"):
             raise RuntimeError("Studio did not confirm the scheduled Short")
         log(f"scheduled {topic} at {logic.slot_label(slot)} ({time.time() - started:.0f}s)")
+        if result.get("detailsApplied") is False:
+            from . import details_repair  # scheduled, but Studio did not keep the title: journal it for the repair
+            details_repair.note_pending(run_dir, video_id)
         if longs:
             target = longs[len(used_links) % len(longs)]
             try:

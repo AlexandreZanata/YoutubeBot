@@ -19,6 +19,9 @@ algorithms are preserved; new account/adapter modules compose them.
   [community](COMMUNITY.md).
 - `tools/ytbot/site_cta.py`: storyandprayer.com link in the descriptions and a pinned comment of
   the three religion channels, resumable and paced; see [landing-page call to action](SITE-CTA.md).
+- `tools/ytbot/details_repair.py`: re-applies a run's own title, description and tags to an existing
+  video ID whose Studio title is still the staged upload file name or whose receipt says
+  `detailsApplied: false`; never uploads, schedules or publishes. See [upload recovery](UPLOAD-RECOVERY.md).
 - `tools/ytbot/shorts.py`: vertical Shorts pipeline for Zaflas with short scripts, portrait
   render, upload-only account and 09:00/18:00 scheduling. See [Shorts](SHORTS.md).
 - `tools/ytbot/shorts_video/`: Shorts-only AI video storyboard planner, Google Flow isolated
