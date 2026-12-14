@@ -78,3 +78,41 @@ class UniqueThumbnailTests(TestCase):
             Image.linear_gradient("L").resize((320, 180)).convert("RGB").save(first / "thumbnail.png")
             Image.linear_gradient("L").rotate(90).resize((320, 180)).convert("RGB").save(second / "thumbnail.png")
             self.assertIsNone(assets.duplicate_thumbnail(second))
+
+    def test_same_layout_but_different_scene_passes(self):
+        """Two golden-hour farm photos share a bright-sky/dark-field layout (same brightness hash) but are not copies."""
+        import tempfile
+        from pathlib import Path
+        from PIL import Image
+        from tools.ytbot import assets
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            first = root / "one"
+            second = root / "two"
+            first.mkdir(); second.mkdir()
+            for run, field in ((first, 40), (second, 100)):
+                image = Image.new("L", (320, 180), 220)
+                image.paste(field, (0, 90, 320, 180))
+                image.convert("RGB").save(run / "thumbnail.png")
+            self.assertEqual(
+                assets.thumbnail_signature(first / "thumbnail.png"),
+                assets.thumbnail_signature(second / "thumbnail.png"))
+            self.assertIsNone(assets.duplicate_thumbnail(second))
+
+    def test_reencoded_copy_is_still_a_duplicate(self):
+        import tempfile
+        from pathlib import Path
+        from PIL import Image, ImageDraw
+        from tools.ytbot import assets
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            first = root / "one"
+            second = root / "two"
+            first.mkdir(); second.mkdir()
+            image = Image.new("RGB", (640, 360), (230, 170, 90))
+            ImageDraw.Draw(image).rectangle((0, 200, 640, 360), fill=(40, 90, 30))
+            image.save(first / "thumbnail.png")
+            image.resize((320, 180)).save(second / "thumbnail.png")
+            self.assertEqual(assets.duplicate_thumbnail(second), first / "thumbnail.png")
