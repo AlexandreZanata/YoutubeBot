@@ -690,6 +690,92 @@ for _slug, _topics in QUEUE_EXTENSION_7.items():
     CHANNELS[_slug]["topics"] = CHANNELS[_slug]["topics"] + _topics
 
 
+# 2026-12-13: a fourth 60-Short distribution. Only 49 fresh topics were left; Reflection (four a day) needs about 24
+# of the 60, so it gets the most new topics. Every channel gets its share plus margin for the attempts that fail
+# once. Zaflas topics are Brazilian Portuguese; Sepia Atlas and Bathylora stay factual (no invented discoveries).
+QUEUE_EXTENSION_8 = {
+    "reflection": (
+        "Enoch Walked With God: When Daily Steps Become a Life",
+        "Noah and the Rainbow: When a Promise Is Painted in the Sky",
+        "Abraham and the Three Visitors: When Hospitality Hosts Heaven",
+        "Rachel and Leah: When You Are Seen Beyond Comparison",
+        "The Bronze Serpent: When You Look Up and Live",
+        "Balaam's Donkey: When the Unlikely Voice Speaks Truth",
+        "Samuel Anoints David: When God Looks at the Heart",
+        "David's Psalm of Repentance: When You Finally Say I Have Sinned",
+        "Elijah on Mount Carmel: When Fire Answers a Quiet Prayer",
+        "Elisha and the Floating Axe Head: When Small Losses Matter to God",
+        "The Four Lepers at the Gate: When Nothing to Lose Becomes Good News",
+        "Josiah Finds the Book: When a Forgotten Word Changes a Nation",
+        "Job on the Ash Heap: When You Praise Without Answers",
+        "Hosea and Gomer: When Love Keeps Calling You Back",
+        "John the Baptist in the Wilderness: When You Prepare the Way",
+        "The Wise Men's Journey: When You Follow a Star Into the Unknown",
+        "Jesus at Twelve in the Temple: When Questions Find a Home",
+        "Nathanael Under the Fig Tree: When You Are Known Before You Speak",
+        "The Wedding at Cana: When the Wine Runs Out",
+        "Nicodemus by Night: When Questions Come in the Dark",
+        "The Boy's Lunch: When a Little Is Enough for Five Thousand",
+        "The Sower: When the Seed Finds Good Soil",
+        "The Pearl of Great Price: When You Hold Nothing Back for One Thing",
+        "The Widow's Offering: When the Smallest Gift Is the Greatest",
+        "Gethsemane: When Prayer Sounds Like Not My Will",
+        "Paul on the Damascus Road: When Light Interrupts a Plan",
+        "Cornelius in Caesarea: When a Prayer Is Heard Across Borders",
+        "Priscilla and Aquila: When a Couple Opens Their Home",
+    ),
+    "zaflas": (
+        "Como a época da poda muda a produção do cafezal?",
+        "O que a análise foliar mostra que a análise de solo não mostra?",
+        "Como o vazio sanitário reduz a ferrugem da soja?",
+        "Por que o plantio direto exige rotação de culturas?",
+        "Quando o creep feeding compensa na cria do bezerro?",
+    ),
+    "infinite-random-worlds": (
+        "The Harbor Where Ships Arrive From Yesterday",
+        "A Village That Sleeps Through Every Third Day",
+        "The Bell Tower That Rings for Distant Stars",
+        "A Planet Where Every Door Leads to a Different Season",
+    ),
+    "bathylora": (
+        "How Hadal Amphipods Thrive Under Crushing Pressure",
+        "The Lanternfish Migration: The Largest Daily Movement of Life on Earth",
+        "How Deep-Sea Corals Record the History of the Ocean",
+        "What the Floor of the Mariana Trench Looks Like",
+    ),
+    "sepia-atlas": (
+        "A Cobbler's Window on a Crowded Street, 1905",
+        "Coal Delivery Day on a City Street, 1907",
+        "The Ice Harvest on a Frozen Pond, 1904",
+        "A Cable Car Climbing a City Hill in 1900",
+        "The Penny Postcard and the Rise of Letters Home",
+    ),
+    "story-and-prayer": (
+        "A Prayer for When You Are Too Tired to Pray",
+        "When You Are Afraid for Someone You Love: A Quiet Prayer",
+        "The Verse for When You Feel Forgotten",
+        "A Prayer for the New Year Ahead",
+    ),
+    "zanata": (
+        "The Myth of Sisyphus by Camus: Finding Joy in the Climb",
+        "The Metamorphosis by Kafka: When You Become a Burden to Your Own Family",
+        "Letters From a Stoic by Seneca: The Shortness of Time",
+        "The Social Contract by Rousseau: Freedom Under Shared Rules",
+    ),
+    "vocal-pages": (
+        "The Jacket That Still Smells Like Them",
+        "The Last Time You Walked Down the Old Street",
+        "The Compliment You Never Forgot",
+    ),
+    "midnight-tales": (
+        "The Beekeeper of the Silent Orchard",
+        "The Lantern Seller of the Quiet Harbor",
+    ),
+}
+for _slug, _topics in QUEUE_EXTENSION_8.items():
+    CHANNELS[_slug]["topics"] = CHANNELS[_slug]["topics"] + _topics
+
+
 
 def log(message: str) -> None:
     print(f"[faith-shorts] {message}", flush=True)
